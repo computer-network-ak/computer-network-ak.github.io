@@ -4,28 +4,27 @@
   const qsa = (selector, root = document) => [...root.querySelectorAll(selector)];
   const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-  const briefed = new WeakSet();
-  const briefSpecs = [
-    [".formula-panel:not(.compact)", "Select one delay term to isolate the work performed at a router or link.", "The definition changes while the end-to-end sum remains the same four-part model.", "Given packet length, link rate, distance, and traffic, identify which delay term each quantity controls."],
-    ["#quicExplorer", "Encrypted QUIC packets move between endpoints.", "Packet numbers, keys, stream offsets, congestion state, and path validation change.", "Explain why packet loss or an address change does not require every stream to restart."],
-    ["#dnsExplorer", "A query or response moves between the stub, recursive resolver, and hierarchy.", "The resolver cache, TTL, question, and response code change after each message.", "Explain who performs recursion, who returns referrals, and when the hierarchy is skipped."],
-    [".lab-shell", "DATA, ACK, retry, and window messages cross the channel.", "Sequence state, timers, sender window, and receiver buffer change.", "Compare what is retransmitted and what the receiver keeps after loss."],
-    ["#routingLab", "The algorithm finalizes one lowest-cost unsettled node.", "Tentative distances shrink and shortest-path-tree edges become permanent.", "For every step, name the chosen node and the relaxation that improved a distance."],
-    ["#switchLab", "A frame enters a switch from one host and leaves toward a destination.", "The source MAC is learned before the destination lookup is performed.", "Predict whether the switch forwards to one port, filters, or floods."],
-    [".prefix-lab", "A destination address is compared with every forwarding prefix.", "All matching routes qualify; the longest prefix becomes the winner.", "Explain why the most specific match overrides an aggregate or default route."],
-    ["#wifiLab", "One station progresses from sensing to a link-layer acknowledgment.", "The contention timer pauses on a busy medium and grows after failure.", "Explain why Wi-Fi avoids collisions instead of detecting them while transmitting."],
-    ["#tlsLab", "Handshake flights move between client and server.", "The transcript, peer identity, handshake keys, and traffic keys become established.", "State what is authenticated at each flight and when application data is safe."],
-    ["[data-stepper]", "The highlighted stage is the operation currently executing.", "Completed stages remain marked while the caption explains the state transition.", "Describe the input, output, and responsibility of each stage before advancing."]
+  // Keep the task next to its controls, without a separate block of objectives.
+  const prompts = [
+    ['.formula-panel:not(.compact)', 'Choose a term to see what contributes to the delay.'],
+    ['#quicExplorer', 'Watch which stream pauses when a packet is lost.'],
+    ['#dnsExplorer', 'Compare a fresh lookup with a cached reply.'],
+    ['.lab-shell', 'Lose an acknowledgment. Which data does the sender repeat?'],
+    ['#routingLab', 'Predict which node will have the lowest cost next.'],
+    ['#switchLab', 'Predict which ports will receive the frame.'],
+    ['.prefix-lab', 'Choose a destination and find the longest matching prefix.'],
+    ['#wifiLab', 'Watch the countdown pause while the channel is busy.'],
+    ['#tlsLab', 'Find the step where the server proves its identity.']
   ];
-  briefSpecs.forEach(([selector, observe, state, takeaway]) => qsa(selector).forEach((element) => {
-    if (briefed.has(element)) return;
-    briefed.add(element);
-    const brief = document.createElement("aside");
-    brief.className = "animation-brief";
-    brief.setAttribute("aria-label", "How to read this animation");
-    brief.innerHTML = `<div><b>OBSERVE</b><span>${observe}</span></div><div><b>STATE TRANSITION</b><span class="brief-action">${state}</span></div><div><b>LEARNING OUTCOME</b><span class="brief-result">${takeaway}</span></div>`;
-    element.before(brief);
-  }));
+  for (const [selector, prompt] of prompts) {
+    const target = qs(selector);
+    if (target) {
+      const tip = document.createElement('p');
+      tip.className = 'lab-prompt';
+      tip.textContent = prompt;
+      target.before(tip);
+    }
+  }
 
   qsa("[data-stepper]").forEach((stepper) => {
     const steps = qsa("[data-flow-step]", stepper);

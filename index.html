@@ -1,36 +1,95 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A complete top-down course in computer networks with eight detailed chapters, visual explanations, worked examples, and interactive protocol simulations.">
-  <title>Computer Networks · Complete Learning Guide</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="stylesheet" href="styles.css?v=35">
-</head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn computer networks with illustrated tutorials, interactive labs and 73 essential answers across eight chapters.">
+  <title>Computer Networks</title>
+  <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="tutorial.css?v=10">
+  <script src="lessons.js?v=6" defer></script>
+  <script src="studio.js?v=3" defer></script><script src="cutaways.js?v=3" defer></script><script src="mechanisms.js?v=4" defer></script><script src="diagrams.js?v=11" defer></script>
+  <script src="tutorial.js?v=14" defer></script>
+  <link rel="stylesheet" href="mechanisms.css?v=4">
+<link rel="stylesheet" href="header.css?v=3"></head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a><div class="reading-progress" aria-hidden="true"><span id="progressBar"></span></div>
-  <header class="site-header"><nav class="nav" aria-label="Main navigation"><a class="brand" href="index.html"><span class="brand-mark">CN</span><span class="brand-text"><strong>Computer Networks</strong><span>Complete Learning Guide</span></span></a><ul class="nav-links"><li><a class="active" aria-current="page" href="index.html">Home</a></li><li><a href="topics.html">Chapters</a></li><li><a href="chapter3.html#reliability">Visual Labs</a></li></ul></nav></header>
-  <main id="main">
-    <section class="hero">
-      <svg class="network-background" viewBox="0 0 1200 520" aria-hidden="true"><g fill="none" stroke="currentColor"><path d="M90 390L260 250 430 330 610 145 790 265 985 105 1120 245"/><path d="M260 250L300 85M430 330L540 430M610 145L790 265M790 265L870 440M985 105L1120 245"/></g><g fill="currentColor"><circle cx="90" cy="390" r="8"/><circle cx="260" cy="250" r="10"/><circle cx="300" cy="85" r="7"/><circle cx="430" cy="330" r="9"/><circle cx="540" cy="430" r="7"/><circle cx="610" cy="145" r="11"/><circle cx="790" cy="265" r="9"/><circle cx="870" cy="440" r="7"/><circle cx="985" cy="105" r="10"/><circle cx="1120" cy="245" r="8"/></g></svg>
-      <div class="hero-inner"><span class="eyebrow">TOP-DOWN COMPUTER NETWORKING</span><h1>See the whole network.<br>Understand every layer.</h1><p class="lede">A professional, chapter-by-chapter course that begins with familiar applications and follows their data through transport, routing, local links, wireless systems, and security.</p><div class="hero-meta"><span class="meta-chip">8 guided chapters</span><span class="meta-chip">73 essential answers</span><span class="meta-chip">Interactive visual labs</span><span class="meta-chip">32 animated technical questions</span></div><div class="hero-actions"><a class="btn btn-primary" href="topics.html">Explore the course</a><a class="btn btn-ghost" href="chapter1.html#critical-questions">Try a technical question →</a></div></div>
+  <a href="#main" class="skip">Skip to lesson</a>
+  <header class="top">
+    <button class="square mobile" id="menu" aria-label="Open course menu" aria-expanded="false" data-icon="menu"></button>
+    <a class="logo" href="index.html"><img width="34" height="34" src="favicon.svg" alt=""><span>Computer Networks</span></a>
+    <nav class="tabs" aria-label="Study areas">
+      <button class="active" data-icon="book" data-action="course">Tutorials</button>
+      <button data-icon="play" data-panel="Playground">Playground</button>
+      <button data-icon="braces" data-panel="Exercises">Exercises</button>
+      <button data-icon="layers" data-panel="Reference">Reference</button>
+    </nav>
+    <button class="search" id="search" data-icon="search" aria-label="Search topics" aria-haspopup="dialog"><span>Search topics…</span><kbd>⌘ K</kbd></button>
+    <button class="square" id="theme" aria-label="Dark theme"></button>
+    <button class="square" id="focus" aria-label="Focus mode" title="Focus mode" data-icon="expand"></button>
+    <a class="author-link" href="https://alakesh-kalita.github.io/" target="_blank" rel="noopener noreferrer" title="Alakesh Kalita’s personal website (opens in a new tab)">Alakesh Kalita<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12 12 4M4 4h8v8"/></svg></a>
+  </header>
+  <div class="curtain" hidden></div>
+  <aside id="course" aria-label="Course">
+    <div class="row course-title"><strong data-icon="book">Course outline</strong><small id="count"></small><button class="mobile" data-icon="close" aria-label="Close course menu"></button></div>
+    <nav class="mobile" id="mobile-tabs" aria-label="Study areas"></nav>
+    <nav id="contents" aria-label="Lessons"></nav>
+    <div id="progress" class="card"></div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <section class="stage" aria-labelledby="title">
+      <div class="intro">
+        <div class="trail">
+          <button data-action="course" id="chapter"></button>
+          <span data-icon="right"></span>
+          <span id="lesson-pos"></span>
+        </div>
+        <h1 id="title">What Is a Computer Network?</h1>
+        <p id="subtitle"></p>
+      </div>
+      <section id="canvas" aria-label="Interactive figure">
+        <div class="figure-head">
+          <div id="scenario" role="group" aria-label="Compare network paths" hidden>
+            <button aria-pressed="true" data-icon="print">Print a photo</button>
+            <button aria-pressed="false" data-icon="globe">Open a website</button>
+          </div>
+          <span id="figure-name" hidden></span>
+          <a id="see-how" hidden>See how it works →</a>
+          <button id="connection" role="switch" aria-checked="true" aria-label="Simulated internet connection" title="Toggle the simulated internet connection" hidden>Internet <span></span></button>
+          <button id="enlarge" data-icon="expand" title="Enlarge diagram" aria-label="Enlarge diagram" aria-pressed="false"></button>
+        </div>
+        <div id="diagram"></div>
+        <div id="experiment" class="experiment" hidden></div>
+        <div id="zoom" role="group" aria-label="Diagram zoom">
+          <button id="zoom-out" aria-label="Zoom out">−</button>
+          <button id="zoom-reset" aria-label="Fit diagram" title="Fit diagram">100%</button>
+          <button id="zoom-in" aria-label="Zoom in">+</button>
+          <small id="pan-hint" hidden>Scroll to explore</small>
+        </div>
+        <div id="detail" hidden><button data-icon="close" aria-label="Close detail"></button><div aria-live="polite"></div></div>
+        <div class="player" aria-label="Animation controls">
+          <button id="motion" aria-label="Pause animation"></button>
+          <button id="replay" data-icon="replay" aria-label="Replay animation" title="Replay animation"></button>
+          <input id="seek" type="range" min="0" value="0" max="800" step="1" aria-label="Animation position">
+          <span id="clock"></span>
+          <button id="speed" title="Change playback speed" aria-label="Change playback speed">1×</button>
+        </div>
+      </section>
     </section>
-    <section class="portal page" aria-label="Study areas">
-      <a class="portal-card" href="topics.html"><span>Course map</span><h2>Eight chapters <i>→</i></h2><p>Move from Internet foundations to applications, transport, both network planes, LANs, wireless networks, and security.</p></a>
-      <a class="portal-card" href="chapter3.html#reliability"><span>Interactive lab</span><h2>Reliable transfer <i>→</i></h2><p>Replay Stop-and-Wait, Go-Back-N, Selective Repeat, receiver flow control, loss, ACKs, and timeouts.</p></a>
-      <a class="portal-card" href="chapter6.html#journey"><span>Integrated story</span><h2>One web request <i>→</i></h2><p>Connect DHCP, DNS, ARP, Ethernet, IP, routing, TCP, TLS, and HTTP into one packet journey.</p></a>
-    </section>
-    <section class="page home-section"><p class="section-kicker">01 · HOW TO LEARN</p><h2 class="section-title">Build one connected mental model</h2><p class="section-sub">Each chapter explains what a mechanism does, follows its state and packets, and then shows the engineering tradeoff.</p><div class="overview-grid"><article class="summary-card"><span>FOLLOW THE DATA</span><h3>Message → segment → datagram → frame → bits</h3><p>Encapsulation gives every layer the information it needs. At the receiver, each layer removes and interprets its own header.</p><div class="chip-row"><i>Structure</i><i>State</i><i>Path</i></div></article><article class="summary-card"><span>REASON FROM CONSTRAINTS</span><h3>Reliability, latency, scale, and cost</h3><p>Protocols make different choices because applications, links, and administrative domains impose different requirements.</p><div class="chip-row"><i>Why?</i><i>How?</i><i>Tradeoff</i></div></article></div><div class="definition-box"><span>THE END-TO-END VIEW</span><p>An application asks transport to communicate with a process. Transport asks IP to reach a host. IP asks each link to reach the next hop. Every layer provides a service while hiding lower-level details.</p></div></section>
-    <section class="page home-section"><div class="study-shortcuts"><h3>Start with the questions that cause confusion</h3><ul><li><a href="chapter4.html#router-ip-count">How many IP addresses does a router have?</a></li><li><a href="chapter3.html#flow-control-layers">Which layers perform flow control?</a></li><li><a href="chapter4.html#gateway-ip">Why does a remote packet use the gateway’s MAC address?</a></li><li><a href="chapter2.html#socket-practice">Run your first TCP and UDP programs</a></li></ul><p>Designed for undergraduate study and interview preparation. Start with the numbered lessons, check the essential details, and use the technical reference when you need more depth. Basic binary arithmetic helps with subnetting; Python is only needed for the optional programming lab.</p></div><p class="section-kicker">02 · COMPLETE COURSE</p><h2 class="section-title">Applications first, infrastructure next</h2><p class="section-sub">The sequence follows the top-down path used to understand modern Internet systems.</p><div class="path-list">
-      <a href="chapter1.html"><b>01</b><span><strong>Computer Networks and the Internet</strong><small>Edge, access, core, delay, throughput, layering, attacks, and history</small></span><i>→</i></a>
-      <a href="chapter2.html"><b>02</b><span><strong>Application Layer</strong><small>Sockets, HTTP/1–3, QUIC, e-mail, DNS, streaming, CDNs, and programming</small></span><i>→</i></a>
-      <a href="chapter3.html"><b>03</b><span><strong>Transport Layer</strong><small>UDP, reliable transfer, TCP, flow and congestion control, ECN, BBR, and QUIC</small></span><i>→</i></a>
-      <a href="chapter4.html"><b>04</b><span><strong>Network Layer: Data Plane</strong><small>Router internals, scheduling, IPv4/IPv6, NAT, match-action, and middleboxes</small></span><i>→</i></a>
-      <a href="chapter5.html"><b>05</b><span><strong>Network Layer: Control Plane</strong><small>Link state, distance vector, OSPF, BGP, SDN, ICMP, and management</small></span><i>→</i></a>
-      <a href="chapter6.html"><b>06</b><span><strong>Link Layer and LANs</strong><small>Error detection, shared media, Ethernet, ARP, switches, VLAN, MPLS, VXLAN, and data centers</small></span><i>→</i></a>
-      <a href="chapter7.html"><b>07</b><span><strong>Wireless and Mobile Networks</strong><small>Wireless channels, Wi-Fi, 5G RAN and core, mobility, Bluetooth, satellite, and IoT</small></span><i>→</i></a>
-      <a href="chapter8.html"><b>08</b><span><strong>Security in Computer Networks</strong><small>Cryptography, integrity, authentication, TLS 1.3, IPsec, WPA3, 5G security, and defenses</small></span><i>→</i></a>
-    </div></section>
+    <aside id="guide" aria-label="Step details">
+      <article class="card" id="step" aria-live="polite"></article>
+      <section class="card" id="quiz" aria-label="Quick check"></section>
+    </aside>
+    <nav class="card" id="controls" aria-label="Lesson navigation"></nav>
+    <noscript>Enable JavaScript for interactive tutorials or <a href="topics.html">browse all eight chapters</a>.</noscript>
   </main>
-  <footer class="site-footer"><div><strong>Computer Networks Learning Guide</strong><span>Eight chapters · one connected understanding of modern networks.</span></div><a href="topics.html">Browse all chapters →</a></footer><button class="back-top" id="backTop" type="button" aria-label="Back to top">↑ <span>Back to top</span></button><script src="interactions.js?v=35"></script><script src="app.js?v=35"></script>
-</body></html>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="row"><h2 id="panel-title"></h2><button data-icon="close" aria-label="Close"></button></div>
+    <div id="library-mode" role="group" aria-label="Playground collection" hidden>
+      <button aria-pressed="true">Live examples</button><button aria-pressed="false">Chapter labs</button>
+    </div>
+    <input type="search" id="query" aria-label="Search lessons" placeholder="Find a lesson, protocol or topic…">
+    <div id="results"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,54 @@
+/* Shared course identity on the tutorial, course map and readers. */
+.top .logo, .site-header .brand {flex-shrink:0;white-space:nowrap;gap:9px}
+.top .logo {width:auto;margin-right:0;padding-left:var(--gap);font-size:clamp(17px,1.5vw,21px)}
+.top .search {white-space:nowrap;flex-shrink:0}
+.top .logo img {width:34px;height:34px}
+.author-link {
+  display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;
+  flex-shrink:0;min-height:36px;padding-inline:14px 2px;position:relative;
+  color:var(--brand,#5845ca);font-size:14px;font-weight:700;line-height:1.16;
+  letter-spacing:-.015em;text-align:right;text-decoration:none;white-space:nowrap;
+}
+.author-link::before {content:"";position:absolute;left:0;height:22px;width:1px;background:var(--line,#dfe2ef)}
+.author-link svg {width:15px;height:15px;flex:none}
+.author-link:hover,.author-link:focus-visible {text-decoration:underline;text-underline-offset:4px}
+.site-header .nav-links {margin-left:auto}
+@media (max-width:1360px) {
+  .top {gap:8px}
+  .top .tabs button {padding-inline:10px;font-size:14px;gap:6px}
+  .top .search {max-width:210px}
+}
+@media (max-width:1220px) {
+  .top .search {width:40px;padding:0;justify-content:center}
+  .top .search span,.top .search kbd {display:none}
+}
+@media (max-width:1100px), (max-height:580px) {
+  .top .logo {padding-left:0}
+  .top .tabs .icon {display:none}
+}
+@media (max-width:800px) {
+  .top .search {width:34px}
+  .site-header .nav {display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+  .site-header .nav-links {grid-column:1/-1;grid-row:2;justify-content:space-between;width:100%}
+  .site-header .brand-text strong {font-size:17px}
+  .author-link {padding-left:9px;font-size:13px;gap:3px}
+  .site-header .author-link::before {display:none}
+}
+@media (max-width:520px) {
+  .top {gap:6px;padding-inline:10px}
+  .top .logo, .site-header .brand {gap:6px;white-space:normal;line-height:1.06}
+  .top .logo img,.site-header .brand img {width:28px;height:28px}
+  .top .logo span {max-width:83px;font-size:15px;letter-spacing:-.035em}
+}
+@media (max-width:412px) {
+  .site-header .brand-text strong {max-width:94px;font-size:16px}
+}
+@media (max-width:385px) {
+  .top {padding-inline:6px;gap:4px}
+}
+@media (max-width:365px) {
+  .top .author-link {white-space:normal;max-width:79px;gap:2px}
+  .top .logo img {display:none}
+  .site-header .nav {padding-inline:10px}
+  .site-header .author-link {padding-left:0}
+}

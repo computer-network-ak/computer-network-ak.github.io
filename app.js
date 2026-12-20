@@ -5,12 +5,172 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
+  // Link each long-form section back to its matching illustration.
+  const chapter = Number(location.pathname.match(/chapter(\d+)\.html$/)?.[1]);
+  if (chapter && typeof courseLessons !== "undefined") {
+    const lessons = courseLessons.filter(l => l.chapter === chapter);
+    const tutorial = (lesson,step=1) => `index.html#/${chapter}-${lesson.slug}/${step}`;
+    const home = $('.nav-links a');
+    home.href = tutorial(lessons[0]);
+    const players = new Map();
+    const visible = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const model = players.get(entry.target);
+        model.visible = entry.isIntersecting;
+        model.sync();
+      }
+    }, {threshold:.15});
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const modal = document.createElement('dialog');
+    modal.className = 'figure-modal';
+    modal.setAttribute('aria-label','Enlarged lesson illustration');
+    document.body.append(modal);
+    const glyph = d => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="${d}"/></svg>`;
+    const play = glyph('M6 4 19 12 6 20Z'), pause = glyph('M8 5v14M16 5v14');
+    for (const lesson of lessons) {
+      const reading = document.getElementById(lesson.slug)?.querySelector('.reading');
+      if (!reading) continue;
+      const player = document.createElement('figure');
+      player.className = 'reading-figure';
+      const intro = lesson.number===1;
+      let offline=false,selected=0,choice;
+      const tabs = intro ? ['Print a photo','Open a website'] : ['Concept','How it works','Example'];
+      player.innerHTML = `<div class="figure-tabs" role="group" aria-label="Diagram view">
+        ${tabs.map(name=>`<button type="button">${name}</button>`).join('')}
+        <button type="button" class="expand-view" aria-label="Enlarge figure">${glyph('M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5')}</button>
+      </div>
+      <div class="illustration"></div><div class="experiment" hidden></div>
+      <div class="figure-inspect" hidden role="status"><span></span><button type="button" aria-label="Close explanation">×</button></div>
+      <figcaption><button type="button" class="playback"></button>
+        <input type="range" min="0" max="800" step="1" aria-label="Animation position">
+        <a class="open-lesson" href="${tutorial(lesson)}">Tutorial →</a>
+      </figcaption>`;
+      reading.append(player);
+      player.setAttribute('aria-label',lesson.title);
+      const viewport = $('.illustration',player), detail = $('.figure-inspect',player);
+      const control = $('.playback',player), seek = $('input',player);
+      const expand = $('.expand-view',player), buttons = $$('.figure-tabs button:not(.expand-view)',player);
+      const experiment=$('.experiment',player);
+      let svg,frame,duration=8;
+      if(intro) {
+        const toggle=document.createElement('button');
+        toggle.className='connection-switch';
+        toggle.setAttribute('role','switch');
+        toggle.setAttribute('aria-label','Simulated internet connection');
+        toggle.setAttribute('aria-checked','true');
+        toggle.innerHTML='Internet <span></span>';
+        toggle.onclick=()=>{
+          offline=!offline;
+          toggle.setAttribute('aria-checked',String(!offline));
+          display(selected);
+        };
+        expand.before(toggle);
+      }
+      const state = {
+        visible:false, playing:!reduced.matches,
+        sync() {
+          cancelAnimationFrame(frame);
+          const run=this.visible && this.playing && !document.hidden && (!modal.open||modal.contains(player));
+          if(run) {
+            svg.unpauseAnimations();
+            frame=requestAnimationFrame(tick);
+          } else svg.pauseAnimations();
+          control.innerHTML=this.playing?pause:play;
+          control.setAttribute('aria-label',this.playing?'Pause figure':'Play figure');
+        }
+      };
+      function tick(){
+        const t=svg.getCurrentTime()%duration;
+        mechanisms.sync(experiment,t);
+        seek.value=Math.round(t*100);
+        frame=requestAnimationFrame(tick);
+      }
+      function display(index) {
+        const fraction=svg&&!state.playing&&(intro||index===selected)?(svg.getCurrentTime()%duration)/duration:null;
+        if(!intro && index!==selected)choice=undefined;
+        selected=index;
+        buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+        detail.hidden=true;
+        // Give each inline SVG its own set of paint servers.
+        viewport.innerHTML=networkDiagram.render(lesson,intro?0:index,intro&&index===1,offline,choice)
+          .replaceAll('id="', 'id="lesson-' + lesson.number + '-')
+          .replaceAll('url(#', 'url(#lesson-' + lesson.number + '-');
+        svg=$('svg',viewport);
+        duration=Number(svg.dataset.duration||8);
+        seek.max=duration*100;
+        const time=fraction===null?1.4:fraction*duration;
+        mechanisms.bind(experiment,svg,intro,value=>{choice=value;display(selected);},t=>{
+          seek.value=Math.round(t*100);
+          seek.oninput();
+        });
+        mechanisms.sync(experiment,time);
+        svg.pauseAnimations();
+        svg.setCurrentTime(time);
+        seek.value=Math.round(time*100);
+        $('.open-lesson',player).href=tutorial(lesson,intro?1:index+1);
+        state.sync();
+      }
+      function inspectDevice(e) {
+        const target=e.target.closest('[data-device]');
+        if(!target) return;
+        $('span',detail).textContent=target.dataset.device+' · '+target.dataset.note;
+        detail.hidden=false;
+      }
+      viewport.onclick=inspectDevice;
+      viewport.onkeydown=e=>{
+        if(e.key==='Enter'||e.key===' ') {e.preventDefault();inspectDevice(e);}
+        if(e.key==='Escape')detail.hidden=true;
+      };
+      $('button',detail).onclick=()=>{detail.hidden=true;};
+      buttons.forEach((b,i)=>b.onclick=()=>display(i));
+      control.onclick=()=>{state.playing=!state.playing;state.sync();};
+      seek.oninput=()=>{
+        state.playing=false;
+        state.sync();
+        const t=Math.min(duration-.001,Number(seek.value)/100);
+        svg.setCurrentTime(t);
+        mechanisms.sync(experiment,t);
+      };
+      expand.onclick=()=>{
+        if(modal.open){modal.close();return;}
+        const time=svg.getCurrentTime();
+        reading.style.minHeight=reading.offsetHeight+'px';
+        modal.append(player);
+        modal.showModal();
+        expand.setAttribute('aria-label','Return to reading');
+        expand.innerHTML=glyph('M5 5 19 19M5 19 19 5');
+        expand.focus();
+        svg.setCurrentTime(time);
+        for(const model of players.values()) model.sync();
+        modal.onclose=()=>{
+          const t=svg.getCurrentTime();
+          reading.append(player);
+          reading.style.minHeight='';
+          expand.setAttribute('aria-label','Enlarge figure');
+          expand.innerHTML=glyph('M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5');
+          expand.focus({preventScroll:true});
+          svg.setCurrentTime(t);
+          for(const model of players.values()) model.sync();
+        };
+      };
+      // Show the worked path beside the cost calculation in the text.
+      display(intro||lesson.number===23?0:2);
+      players.set(player,state);
+      visible.observe(player);
+    }
+    document.addEventListener('visibilitychange',()=>players.forEach(model=>model.sync()));
+  }
+
   // Deep links must reveal answers inside native disclosures before scrolling.
   function revealHashTarget() {
     let id;
     try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
     const target = document.getElementById(id);
     if (!target) return;
+    const current = target.closest('.chapter-section');
+    const lesson = current?.querySelector('.open-lesson');
+    if (lesson) $('.nav-links a').href = lesson.href;
+    if (id === 'master-reference') target.querySelector('details')?.setAttribute('open', '');
     let ancestor = target;
     while (ancestor) {
       if (ancestor.tagName === "DETAILS") ancestor.open = true;
@@ -34,7 +194,7 @@
 
   if (!document.querySelector('script[src^="interactions.js"]')) {
     const interactionScript = document.createElement("script");
-    interactionScript.src = "interactions.js?v=35";
+    interactionScript.src = "interactions.js?v=36";
     document.head.appendChild(interactionScript);
   }
 
@@ -54,6 +214,7 @@
 
   addEventListener("scroll", updateReadingProgress, { passive: true });
   addEventListener("resize", updateReadingProgress);
+  document.addEventListener("toggle", updateReadingProgress, true);
   $("#backTop")?.addEventListener("click", () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }));
   updateReadingProgress();
 
