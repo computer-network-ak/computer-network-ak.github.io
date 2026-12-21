@@ -183,9 +183,14 @@
   const answers=new Map();
   function quiz() {
     const first=lesson.number===1;
-    const [prompt,yes,no,why]=first&&position ? extraChecks[position-1] : first&&web ? webCheck : lesson.check;
-    const choices=(lesson.number+(first?position:0))%2===1?[yes,no]:[no,yes];
-    $('quiz').innerHTML=`<div class="row"><strong>${icon('target')}Quick check</strong></div>
+    const applying=first ? position===0&&web&&!offline : position===2;
+    const [prompt,yes,no,why]=applying ? lesson.apply : first&&position ? extraChecks[position-1] : first&&web ? webCheck : lesson.check;
+    // Keep the order stable on replay without alternating the key by lesson number.
+    const rightFirst=Array.from(prompt).reduce((sum,c)=>sum+c.codePointAt(0),0)%2;
+    const choices=rightFirst?[yes,no]:[no,yes];
+    const label=applying?'Apply it':'Quick check';
+    $('quiz').setAttribute('aria-label',label);
+    $('quiz').innerHTML=`<div class="row"><strong>${icon('target')}${label}</strong></div>
       <p>${prompt}</p><div class="options">${choices.map((answer,i)=>`<button><span>${'AB'[i]}</span>${answer}</button>`).join('')}</div>
       <div role="status" class="feedback" hidden></div>`;
     const buttons=[...$('quiz').querySelectorAll('button')];
@@ -319,18 +324,21 @@
   function entry(href,label,section) {
     return `<a href="${href}"><div><small>${section}</small><strong>${label}</strong></div>${icon('right')}</a>`;
   }
+  function searchable(value) {
+    return value.toLowerCase().replace(/wi[ -]?fi/g,'wifi').replace(/e-mail/g,'email');
+  }
   function search() {
-    const q=$('query').value.trim().toLowerCase();
+    const q=searchable($('query').value.trim());
     if(!$('library-mode').hidden){
       const examples=$('library-mode').firstElementChild.getAttribute('aria-pressed')==='true';
       const entries=examples?courseLessons.map(l=>[url(l,l.number===1?0:2),l.number===1?'Print a photo or open a website':l.captions[2],l.title,chapters[l.chapter-1]+' '+l.text[2]]):
         labs.map(([n,id,name])=>['chapter'+n+'.html#'+id,name,chapters[n-1],'']);
-      $('results').innerHTML=entries.filter(row=>row.slice(1).join(' ').toLowerCase().includes(q))
+      $('results').innerHTML=entries.filter(row=>searchable(row.slice(1).join(' ')).includes(q))
         .map(([href,title,section])=>entry(href,title,section)).join('')||'<p>No matches. Try a different topic.</p>';
       $('results').scrollTop=0;
       return;
     }
-    $('results').innerHTML=courseLessons.filter(l=>[l.title,chapters[l.chapter-1],l.subtitle,...l.text,...l.captions].join(' ').toLowerCase().includes(q))
+    $('results').innerHTML=courseLessons.filter(l=>searchable([l.title,chapters[l.chapter-1],l.subtitle,...l.text,...l.captions,...l.check,...l.apply].join(' ')).includes(q))
       .map(l=>entry(url(l),l.title,chapters[l.chapter-1])).join('')||'<p>No lessons found. Try another topic.</p>';
     $('results').scrollTop=0;
   }

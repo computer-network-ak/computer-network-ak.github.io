@@ -179,7 +179,7 @@ const mechanisms = (() => {
       case 14: {
         const chunks=b?['HELLO']:['HE','LLO'];
         if(!ex)return experiment(['Listen','Connect'],checks('TCP echo server','server',[
-          ['bind()','Port 7000','p'],['listen()','Ready','g'],['accept()',b?'New socket':'Waiting',b?'g':'o']]),
+          ['bind()','Port 5050','p'],['listen()','Ready','g'],['accept()',b?'New socket':'Waiting',b?'g':'o']]),
           'Bind the server to its local port.','Listen for incoming connections.',b?'Use the accepted socket for this client.':'Accept waits until a connection is available.');
         return experiment(['Split read','One read'],f=>heading('Echo service   ·   expected length = 5')+
           row(96,['H','E','L','L','O'],Array(5).fill('p'))+down(340,139)+

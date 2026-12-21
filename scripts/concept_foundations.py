@@ -1,71 +1,322 @@
-"""Definition-first introductions for core lessons; rendered before existing detail."""
-# chapter: section id: (definition, mechanism, example)
+"""Tutorial copy in reading order. Each lesson introduces an idea, explains it,
+then asks the reader to test a prediction in the live example.
+"""
+
 FOUNDATIONS = {
-1: {
-'mental-model': ('A computer network connects devices so they can exchange data using agreed rules called protocols. The Internet is a global interconnection of networks that communicate using the Internet Protocol (IP).', 'Hosts originate or consume application data; routers forward packets between networks. A protocol specifies message format, meaning, and the actions taken when messages arrive or timers expire.', 'When a laptop opens a website, the laptop and server are hosts; the intervening routers carry their packets without running the browser application.'),
-'access': ('An access network connects an end system to the wider network. An Internet service provider (ISP) operates networks that provide Internet connectivity.', 'A local access link leads to provider networks. Providers exchange traffic through transit agreements or peering; the actual path follows connectivity and routing policy rather than a fixed number of hierarchy levels.', 'A home device can use Wi-Fi to reach its home gateway, then fiber to reach its ISP. Wi-Fi and fiber describe different parts of the same journey.'),
-'delay': ('Delay is the time data takes to reach a specified point. Throughput is the rate successfully delivered at a specified layer. Packet loss occurs when a packet fails to arrive, often because of a drop or transmission error.', 'Processing, queueing, serialization, and propagation contribute different delays. A bottleneck limits sustained rate; buffers absorb temporary bursts but can increase waiting time.', 'A 10 Mb/s bottleneck cannot sustain a 100 Mb/s transfer merely because the sender has a 1 Gb/s local link. A faster link also does not remove long-distance propagation delay.'),
-'layers': ('Layering organizes communication into responsibilities with defined interfaces. Encapsulation wraps higher-layer data in the headers, and sometimes trailers, required by lower-layer protocols; decapsulation interprets and removes those wrappers at the receiver.', 'An application message can become TCP data, then an IP payload, then an Ethernet payload. Each header serves its own scope; routers normally replace link framing while forwarding the IP packet.', 'For a web request, HTTP describes the request, TCP identifies the connection, IP identifies network endpoints, and Ethernet identifies the local next hop.'),
-'security-history': ('Network security protects communication and systems against unauthorized access, alteration, disclosure, and disruption. A threat is a possible harmful action; a vulnerability is a weakness that makes an attack possible.', 'Defenses act at multiple places: authentication checks identities, encryption protects content, updates remove weaknesses, and filtering controls allowed traffic. No single layer protects every asset.', 'HTTPS can protect traffic in transit, but it cannot prevent malware on a laptop from reading data before encryption. Endpoint and network protection address different risks.')},
-2: {
-'processes': ('A process is a running instance of a program. A socket is an operating-system communication endpoint through which a process sends or receives network data.', 'A server commonly binds a socket to a local address and port. A client addresses that service; transport protocols deliver the data to the appropriate socket. A socket is software, not a physical port.', 'A browser process can maintain several connections to a web server. They can share the server port while using different connection tuples.'),
- 'transport-choice': ('An application’s transport requirements describe the delivery behavior it needs: reliability, ordering, latency, throughput, and protection. TCP, UDP, and QUIC offer different combinations of mechanisms.', 'Choose based on what late, missing, or reordered data means to the application. UDP leaves more responsibilities to the application; TCP supplies an ordered byte stream; QUIC supplies secure streams over UDP.', 'A file download needs all bytes eventually. A live call may prefer to skip an old audio sample rather than delay later speech while recovering it.'),
-'http': ('HTTP, the Hypertext Transfer Protocol, defines requests for resources and responses to those requests. A cache stores reusable responses; a cookie carries application state between appropriate requests.', 'A request supplies a method and target. The response supplies a status and metadata, with content when applicable. Cache rules decide reuse or revalidation; cookies and server records can identify a session despite stateless HTTP semantics.', 'A browser can revalidate a cached image. A 304 response permits reuse of the cached representation; it is not a new response body containing the image.'),
-'quic': ('QUIC is a secure transport protocol carried in UDP datagrams. It provides connections containing independent streams, loss recovery, congestion control, and cryptographic protection.', 'QUIC endpoints handle functions that UDP does not supply. Stream independence prevents missing data in one stream from directly blocking delivery in another, although streams still share network capacity and connection-level controls.', 'HTTP/3 carries HTTP over QUIC. A missing packet containing one resource need not prevent an unrelated stream’s already-received data from being delivered.'),
-'dns': ('The Domain Name System (DNS) is a distributed naming database that maps domain names to typed records. A resolver looks up records; an authoritative server publishes records for a zone.', 'A recursive resolver follows delegations when needed and caches answers for their allowed lifetime. Records can describe IPv4 addresses, IPv6 addresses, aliases, mail destinations, and other information.', 'Looking up an A record for a website name requests an IPv4 address. It does not look up the URL path or download the page itself.'),
-'mail-cdn': ('Electronic mail is an application service that transfers and stores messages. A content delivery network (CDN) is a distributed set of delivery servers that brings content closer to users.', 'SMTP transfers mail between relevant clients and servers; mailbox-access protocols serve a different role. A CDN directs requests to suitable delivery locations and caches or retrieves content from an origin.', 'An email can remain in a mailbox while its recipient is offline. A popular video can be served from a nearby CDN cache instead of repeatedly crossing the entire path to its origin.'),
-'streaming': ('Adaptive bitrate streaming delivers media in segments available at multiple quality levels. The player changes the selected representation as throughput and playback-buffer conditions change.', 'A manifest describes available media. The client downloads segments, buffers them, and balances visual quality against the risk of running out of playable data.', 'If a player estimates that a 6 Mb/s stream is unsustainable, it can request later segments at 3 Mb/s instead of repeatedly pausing playback.'),
-'programming': ('Socket programming is the use of an operating system’s networking API to implement communicating applications. Client and server describe interaction roles, not necessarily different kinds of hardware.', 'A TCP server typically binds, listens, and accepts; a client connects. Both read and write the resulting stream. UDP sends and receives datagrams without a TCP-style accept operation.', 'An echo server receives data and sends it back. A TCP client must loop until its application-level message is complete because one read need not contain everything sent.')},
-3: {
- 'transport-model': ('The transport layer provides communication between application endpoints on hosts. Multiplexing combines traffic from multiple sockets for transmission; demultiplexing delivers incoming traffic to the appropriate socket.', 'Transport headers carry ports and protocol-specific state. IP gets data to a host interface; transport processing selects the application endpoint and applies the service its protocol defines.', 'A computer can browse the web while using DNS because the operating system distinguishes traffic by protocol, addresses, ports, and connection state.'),
-'udp': ('UDP, the User Datagram Protocol, is a connectionless transport that sends separate messages called datagrams. It preserves message boundaries but does not itself guarantee arrival, ordering, or duplicate suppression.', 'An endpoint adds ports, a length, and a checksum to the message. Delivery uses IP; the application must handle missing messages or add recovery when needed.', 'A small DNS request can fit in one UDP datagram. If no answer arrives, the resolver may retry; UDP itself does not perform that retry.'),
-'reliability': ('Reliable data transfer uses error detection and recovery to deliver data according to an agreed service. Automatic Repeat reQuest (ARQ) recovers from detected loss or damage using feedback and retransmission.', 'Stop-and-Wait permits one outstanding unit. Go-Back-N pipelines units and retransmits a range after loss in the textbook model; Selective Repeat selectively retransmits and buffers out-of-order units. Sequence numbers distinguish new data from duplicates.', 'If a receiver gets data but its ACK is lost, a sender may retransmit. The receiver needs sequence state to acknowledge again without delivering the same data twice.'),
- 'tcp': ('TCP, the Transmission Control Protocol, provides a connection-oriented, reliable, ordered byte stream between endpoints. It does not preserve application message boundaries or guarantee a delivery deadline.', 'TCP numbers bytes, acknowledges receipt, detects loss, retransmits, and controls the amount in flight using receiver and congestion limits. An application still needs its own message framing and success semantics.', 'A 5000-byte application write may span several TCP segments. The receiver can obtain those bytes through multiple reads even when no data is lost.'),
-'handshake': ('A TCP handshake establishes endpoint connection state, including initial sequence numbers and supported options. Connection termination closes the two directions of the byte stream.', 'The usual opening exchange is SYN, SYN-ACK, ACK. FIN signals that one sender has no more bytes; RST aborts a connection. This state is maintained by endpoints, not reserved bandwidth in every router.', 'One endpoint can finish sending a request with an orderly half-close while continuing to receive the reply in the other direction.'),
- 'congestion': ('Congestion occurs when traffic demand exceeds available network service, causing queues and potentially loss. Congestion control adapts sending behavior to the network; flow control protects the receiver.', 'A sender uses a congestion window and possibly pacing to bound traffic in flight. Feedback such as loss, acknowledgments, or explicit marks affects its rate; the receiver advertises a separate receive window.', 'A receiver may have plenty of free memory while a shared router link is overloaded. Increasing the receive window does not solve that network bottleneck.'),
-'evolution': ('ECN is explicit network congestion signaling. BBR is a family of congestion-control algorithms that model delivery rate and propagation time. QUIC is an extensible transport over UDP; these names describe different kinds of mechanisms.', 'ECN-capable equipment can mark traffic to signal congestion. Model-based senders estimate path conditions. QUIC moves transport evolution into endpoints while retaining congestion-control responsibilities.', 'A congestion mark can prompt a sender to reduce pressure before a queue overflows. It is a network signal, not evidence that an application has consumed its data.')},
-4: {
-'overview': ('The data plane performs actions on individual packets, such as forwarding, dropping, or marking. The control plane computes and installs the rules used for those actions.', 'On arrival, a device inspects relevant headers, selects a matching forwarding rule, and applies its action. Ordinary forwarding does not recompute the whole network’s routes for each packet.', 'A router can forward many packets using one installed prefix entry while a routing protocol separately reacts to a failed link.'),
-'router': ('A router connects IP networks and forwards packets according to network-layer information. Its input ports, switching fabric, output ports, and control processor perform different parts of this job.', 'An input accepts a frame and performs lookup. The fabric moves the packet toward an output; queues hold it until transmission is possible. Control software maintains routes and device state.', 'Two packets arriving on different inputs for the same busy output must share its transmission capacity even when the internal fabric is fast.'),
-'queues': ('A packet queue is temporary storage for traffic awaiting service. Scheduling decides which queued packet to serve next; buffer management decides what to admit, drop, or mark.', 'Queues form when arrivals temporarily outpace service. FIFO preserves queue order; priority and fair scheduling choose by other rules. Larger buffers absorb bursts but can also create long delays.', 'When several inputs feed a 100 Mb/s output at a combined 150 Mb/s, sustained demand exceeds service. Scheduling changes who waits; it cannot manufacture the missing capacity.'),
-'ipv4': ('IPv4 is the Internet Protocol version that uses 32-bit addresses. A subnet groups addresses under a prefix; CIDR notation states the number of prefix bits explicitly.', 'An IPv4 header identifies source and destination and carries forwarding fields. A host or router compares the destination with route prefixes and selects the longest matching installed prefix.', '192.168.10.0/24 fixes the first 24 bits. It describes an address block, whereas 192.168.10.7 names one address within that block.'),
-'nat-ipv6': ('NAT, Network Address Translation, rewrites addresses between address realms; NAPT also translates ports. IPv6 is a separate IP version with 128-bit addresses and a different header format.', 'A translator maintains or applies mappings for returning traffic. IPv6 expands addressing and changes protocol mechanisms; dual stack or translation can support coexistence. IPv6 is not simply NAT with longer addresses.', 'Two private clients can share one public IPv4 address using different translated ports. An IPv6 host may instead have a globally scoped address, still subject to firewall policy.'),
-'match-action': ('Match–action forwarding selects packets by header fields or metadata and applies configured actions. It generalizes forwarding beyond a lookup based only on destination IP.', 'Rules can combine fields such as ingress port, protocol, address, and transport port. A matching rule can forward, drop, rewrite, count, or copy traffic; precedence resolves overlapping rules.', 'A rule may drop incoming TCP traffic to a protected service while permitting traffic to another destination. A separate counter records how many packets matched.'),
-'architecture': ('The Internet’s hourglass architecture places a common IP layer between many applications and many link technologies. The end-to-end principle asks which functions can only be fully verified at the communicating endpoints.', 'Stable interfaces let applications and links evolve independently. Lower layers can assist with reliability or security, but only the application can verify some outcomes, such as a complete valid file.', 'Link error recovery can improve a wireless hop. A file-transfer application still needs to know that the full intended file reached the intended destination.')},
-5: {
-'overview': ('The control plane is the part of a network that determines forwarding behavior and installs the state needed to carry traffic. Routing finds paths; forwarding uses the resulting rules.', 'Distributed routers exchange protocol messages and calculate routes. An SDN design places some decisions in controller software. Both must keep installed state consistent with topology and policy changes.', 'After a link fails, control software finds an alternative and updates forwarding entries. Until convergence, some packets may be dropped or take an outdated path.'),
-'algorithms': ('A routing algorithm computes paths using topology information, costs, or neighbor advertisements. Convergence means that routing state settles after a change, assuming the network and inputs stop changing.', 'Link-state algorithms use a topology view; distance-vector algorithms learn destination costs through neighbors. Their information exchange and failure behavior differ, even when both seek low-cost paths.', 'A router can learn that a neighbor offers a route of cost 4, add its own link cost 2, and obtain a candidate cost of 6. Stale neighbor information can make this estimate wrong.'),
-'routing-lab': ('Dijkstra’s algorithm computes shortest paths from a source in a graph with nonnegative edge costs. A network graph represents routers as vertices and links as weighted edges.', 'It repeatedly settles the smallest tentative distance and relaxes outgoing edges, improving neighboring estimates. The resulting predecessor relationships form a shortest-path tree.', 'If A–B costs 2, B–C costs 3, and A–C costs 8, the path through B reaches C at cost 5. Lowest cost does not necessarily mean fewest hops.'),
-'ospf': ('OSPF, Open Shortest Path First, is a link-state routing protocol used within a routing domain. An OSPF area limits the scope of detailed topology information.', 'Routers form neighbor relationships, exchange link-state information, and calculate paths from their area database. Areas and border routers allow hierarchical organization; costs describe routing preference within the protocol.', 'If one internal link’s cost increases, affected routers can calculate another lower-cost path after the updated advertisement is distributed.'),
-'bgp': ('BGP, Border Gateway Protocol, exchanges IP-prefix reachability with path attributes. An autonomous system (AS) is a network or group of networks under a common routing administration and policy.', 'Routers apply import, selection, and export policies. eBGP operates between ASes; iBGP distributes BGP information inside an AS. Policy can prefer a route that is not geographically shortest.', 'An operator may prefer a customer route over a provider route for business reasons. Successfully receiving a BGP update does not prove the announced route is authorized.'),
-'sdn': ('Software-defined networking (SDN) separates aspects of network-control logic from packet-forwarding devices and exposes programmable interfaces between them.', 'A controller combines network information and policy to install rules. The controller may be logically centralized while implemented by several machines for scale and resilience.', 'An application can request a traffic policy, and a controller can translate it into forwarding entries across multiple switches rather than requiring separate manual commands on each.'),
-'icmp': ('ICMP is a network-layer protocol for control messages, diagnostics, and error reports associated with IP delivery. It is not an application transport like TCP or UDP.', 'Devices generate message types such as Echo Reply, Time Exceeded, and Destination Unreachable. Error messages quote information from the triggering packet so the sender can relate the failure to its traffic.', 'Traceroute varies TTL or Hop Limit and observes replies. A missing reply may mean filtering or rate limiting; it does not by itself prove that forwarding at that hop failed.'),
-'management': ('Network management is the work of observing device state, changing configuration, detecting faults, and maintaining service. Telemetry is measured operational data exported for analysis.', 'Management systems collect counters, events, and configuration state, then compare them with intended behavior. Protocols and APIs support monitoring and controlled updates; validation checks the actual result.', 'Rising interface-drop counters can identify a congested output. A successful configuration command alone does not prove that the user’s application now works.')},
-6: {
-'service': ('The data-link layer delivers frames over a link or bridged link domain. A frame is a protocol-defined wrapper containing payload and information for local delivery and error detection.', 'Adapters frame data, address it where the technology requires, and transmit using the local medium’s rules. Different hops may use different link protocols while carrying the same IP packet.', 'A laptop can send over Wi-Fi to an access point while an onward segment uses Ethernet. The IP service spans both even though their frame formats differ.'),
-'errors': ('Error detection adds redundancy so a receiver can identify some corrupted data. Error correction uses sufficient redundancy to recover from certain errors without a retransmission.', 'Parity, checksums, and cyclic redundancy checks (CRCs) detect different error patterns. Recovery may discard and retransmit a damaged frame or use forward error correction. Detection is not a guarantee against every error.', 'Ethernet’s FCS can flag a corrupted frame. It does not itself resend the frame or authenticate that the sender is trustworthy.'),
-'access': ('A multiple-access protocol coordinates senders that share a transmission medium. It decides when each may transmit to reduce or resolve conflicting use of that medium.', 'Channel partitioning assigns resources, random access uses contention, and taking-turns methods coordinate opportunities. Efficiency and delay depend on load, overhead, and the medium.', 'Two wireless stations may both sense idle and start transmitting close together. Backoff and recovery help them retry, but do not make collisions impossible.'),
-'ethernet': ('Ethernet is a family of wired LAN technologies that carries link-layer frames. ARP maps an IPv4 next-hop address to a local link-layer address on networks such as Ethernet.', 'A sender determines the IP next hop, resolves its MAC address when necessary, and sends the frame. The remote IP destination and the local Ethernet destination have different scopes.', 'To reach a remote web server, a host normally resolves its gateway’s MAC address, not the distant server’s MAC address.'),
-'switch-lab': ('An Ethernet switch bridges frames between ports using a forwarding database indexed by MAC address and VLAN context. Learning builds this database from observed source addresses.', 'The switch records where sources arrived, then looks up destinations. Flooding is confined to eligible ports in the relevant VLAN; spanning-tree and other policy can restrict forwarding.', 'After learning that host A is on port 1, the switch can send frames for A directly there. An unknown destination may first require flooding.'),
-'virtualization': ('Network virtualization creates logical networks over shared infrastructure. A VLAN separates a bridged domain, MPLS forwards using labels, and VXLAN carries an overlay Ethernet network across an IP underlay.', 'These mechanisms change how traffic is classified or encapsulated. Their scope and overhead differ; an overlay still depends on working underlay connectivity and adequate packet-size budgets.', 'Two tenant networks can use separate logical segments on the same physical fabric. Isolation must be configured correctly; shared hardware alone does not establish it.'),
-'datacenter': ('A data-center network interconnects servers, storage, and services within or between facilities. A leaf-spine fabric provides many short paths between server-facing leaf switches.', 'Equal-cost multipath can spread flows across paths. Load balancers distribute application requests or connections among replicas, while queues and congestion control handle competing traffic.', 'Many workers responding to one server at once can overload its receiving link even when the overall fabric has substantial capacity. This many-to-one pattern is called incast.'),
-'journey': ('An end-to-end web request is a sequence of cooperating protocols, each solving a different part of delivery. Configuration, naming, local forwarding, transport, security, and application exchange are separate tasks.', 'A host obtains configuration, resolves the server name when needed, reaches its next hop, and establishes the required transport and security state before exchanging HTTP messages. Cached state can skip some exchanges.', 'A working Wi-Fi connection does not prove that DNS or HTTPS works. Diagnose the step that fails instead of treating every failure as loss of Internet connectivity.')},
-7: {
-'wireless': ('Wireless networking transmits information using electromagnetic waves rather than a guided cable between each communicating pair. Mobility means a device changes its point of attachment or location while requiring service.', 'Receivers cope with noise, interference, attenuation, and multipath. Shared access and changing signal quality affect delivery; mobility adds discovery, handover, and reachability decisions.', 'A stationary laptop on Wi-Fi is wireless but not moving. A device that moves between attachment points has mobility concerns in addition to radio transmission concerns.'),
-'physical': ('Modulation maps information to signal variations. Channel coding adds structured redundancy for error recovery. A modulation and coding scheme selects a combination suited to channel conditions.', 'More distinguishable symbols can carry more bits per symbol but need better signal quality. Added redundancy consumes capacity while improving recovery under suitable error conditions.', 'When a device moves farther from an access point, it may switch to a lower-rate, more robust scheme to maintain communication rather than keep a fast but unreliable one.'),
-'wifi': ('Wi-Fi is wireless LAN networking based on IEEE 802.11. An access point connects associated stations to a distribution system; association is not the same as obtaining IP configuration or Internet access.', 'Stations discover a network, perform the required access/security exchanges, and contend or follow applicable scheduling rules for airtime. Local acknowledgments and retries assist frame delivery.', 'A phone may associate successfully with an access point but still fail to obtain a DHCP lease. Radio association and network-layer configuration are distinct stages.'),
-'ran': ('A radio access network (RAN) connects user devices to a mobile operator’s core through base stations. In 5G, the gNodeB is the base-station role and UE means user equipment.', 'The base station schedules shared radio resources using channel feedback and service requirements. Coding, modulation, and retransmission adapt delivery to radio conditions.', 'Two phones near the same base station may obtain different rates because their signal conditions, demand, and scheduling allocations differ.'),
-'core': ('The mobile core manages subscriber connectivity and carries user traffic between the radio network and external data networks. Control-plane functions manage sessions and mobility; user-plane functions forward traffic.', 'Authentication and session procedures authorize connectivity and create forwarding state. Separating control from user traffic allows these responsibilities to scale and be placed differently.', 'A phone’s application data can pass through a user-plane function while separate signaling manages its session. The signaling is not the application payload.'),
-'mobility': ('Mobility management maintains reachability as a device changes attachment points. Handover transfers an active connection or service context to another access point or base station.', 'The system updates radio or forwarding state and may use anchors or tunnels to preserve continuity. Whether an IP address changes depends on the network design and boundary crossed.', 'Walking between coverage areas during a call may trigger a handover. Switching to an unrelated Wi-Fi network can also change the IP path and disrupt sessions.'),
-'other': ('Wireless technologies choose different tradeoffs among range, power use, rate, cost, and topology. A short-range peripheral link and a long-lived remote sensor do not have the same requirements.', 'Designers choose spectrum, duty cycle, channel access, and protocol overhead for the workload. Sleeping saves energy but can increase the time before a device can receive data.', 'A battery sensor sending a small reading every hour may favor low energy use over video-rate throughput; a headset instead needs timely continuous audio.')},
-8: {
-'goals': ('Confidentiality limits disclosure; integrity protects against unauthorized alteration; availability keeps a service usable. Authentication checks a claimed identity, while authorization decides what that identity may do.', 'A threat model identifies assets, adversaries, and trust boundaries. Security mechanisms must address the stated threats and be combined with operational controls.', 'A correctly authenticated user can still lack permission to read a file. Encrypting that file in transit does not decide access rights.'),
-'crypto': ('Symmetric cryptography uses shared secret-key material. Public-key cryptography uses a related public/private key pair for operations such as signatures or key establishment, depending on the algorithm.', 'Protocols commonly use public-key mechanisms to establish trust or keys, then symmetric authenticated encryption for bulk data. Algorithms, key handling, and protocol design all affect security.', 'Knowing a server’s public key can help verify its signature. It does not give the verifier the private key or permission to impersonate the server.'),
-'integrity': ('A cryptographic hash maps data to a fixed-size digest. A message authentication code uses a secret key to authenticate data. A digital signature uses a private signing key and public verification key.', 'A digest alone cannot prove origin because an attacker can replace both data and digest. A MAC authenticates among secret holders; signatures can be checked without sharing the signing secret.', 'A file hash from the same compromised download server is not independent proof of authenticity. A valid signature is useful only when the verifying key is trusted for that purpose.'),
-'authentication': ('Authentication establishes evidence that a peer controls the credentials associated with an identity. Replay is reuse of an earlier valid message; a man-in-the-middle attack interposes between communicating peers.', 'Fresh challenges, transcript binding, and authenticated key establishment prevent specific reuse or substitution attacks. Authorization and secure credential storage remain separate requirements.', 'A fresh random challenge can make yesterday’s response unusable today, provided the response securely binds the challenge to the intended identity and protocol exchange.'),
-'email': ('End-to-end secure email protects message content for intended recipients and can authenticate the sender’s signed content. This differs from encrypting only a connection between two mail servers.', 'Hybrid encryption uses a symmetric content key and protects that key for recipients. Signatures let recipients check integrity and signing-key ownership, subject to their trust in the key binding.', 'A mail server using TLS may still store readable messages. Content encryption can limit what intermediaries can read, although some metadata remains visible.'),
- 'tls': ('TLS is a protocol for authenticating peers and protecting application communication against eavesdropping and tampering. HTTPS combines HTTP with a secure transport using TLS-related mechanisms.', 'A handshake negotiates parameters, authenticates as configured, and derives traffic keys. Record protection then encrypts and authenticates application bytes; certificate validation checks the expected service identity.', 'A valid certificate for one domain does not authenticate a different domain. The client must validate both trust and the requested server name.'),
-'ipsec': ('IPsec is a suite of mechanisms for protecting IP traffic. A VPN creates a logical private connection over another network; a tunnel carries an inner packet within an outer packet.', 'Security associations define protection state. ESP can protect content and integrity according to its configuration; tunnel mode wraps an inner IP packet. Key establishment and policy select which traffic is protected.', 'A site-to-site VPN can protect traffic between gateways. Protection outside those tunnel endpoints depends on the remaining protocols and network policy.'),
-'wireless-security': ('Wireless access security authenticates participants and protects communication over the wireless access link. Its scope is different from end-to-end application security.', 'Access protocols establish keys and enforce admission policy. Wi-Fi and cellular systems use different mechanisms; protection on the radio hop does not automatically protect every later hop.', 'A password-protected Wi-Fi link can encrypt the local radio traffic while HTTPS separately protects a connection from the browser to the website.'),
-'operations': ('A firewall enforces traffic policy. Intrusion detection identifies suspicious activity; intrusion prevention may block it. Segmentation limits communication between defined network or workload groups.', 'Rules, inspection, logs, patching, and response procedures work together. Visibility has limits, especially with encrypted traffic, and alerts require interpretation rather than automatic assumptions of compromise.', 'Separating a guest network from an administrative network reduces direct reachability. It does not replace authentication, updates, or application-level access controls.')}
+    1: {
+        'mental-model': (
+            'A network connects devices so they can share data. Your home Wi-Fi is one example.',
+            'A router connects your local network to other networks. Your devices can still talk locally when the internet connection fails.',
+            'Turn off the internet. Can you still print a photo? Try loading a remote website next.'
+        ),
+        'access': (
+            'Your laptop reaches the internet in stages. Wi-Fi connects it to your home gateway. An internet service provider (ISP) connects your home to other networks.',
+            'A request can travel by radio to the gateway, then by light through a fiber cable. Your provider passes traffic to other networks when the destination lies beyond its own.',
+            'The fiber link carries 50 Mb/s. Change Wi-Fi from 100 to 12 Mb/s. Which link now limits the transfer?'
+        ),
+        'switching': (
+            'A video call and a download can share a link. Packet switching gives each waiting packet a turn. Circuit switching reserves capacity for each conversation.',
+            'A packet switch picks another waiting packet whenever the link is free. In a circuit with fixed time slots, a silent sender leaves its turns unused.',
+            'Give A and B six turns to share. Then silence B. Count how many times A sends under each rule.'
+        ),
+        'delay': (
+            'Delay is the time it takes data to reach a destination. Throughput is the amount delivered each second. Packet loss is the fraction of sent packets that never arrive.',
+            'A router takes time to read each packet. The packet may wait in a queue, then takes time to enter the link and travel across it. A full queue can force a drop.',
+            'A sender offers 100 megabits each second. The exit carries only 10. How much data must wait or be dropped in one second? Now widen the exit.'
+        ),
+        'layers': (
+            'Five layers share the work of loading a page. The application asks for content. Transport serves the right program. IP routes packets. The link and physical layers carry them to the next device.',
+            'Each layer adds the information it needs. This wrapping is called encapsulation. The receiver reads and removes the wrappers to recover the original message.',
+            'Compare the first hop with the next. Which addresses change when the router puts the same IP packet into a new frame?'
+        ),
+        'security-history': (
+            'Imagine someone reading your messages on public Wi-Fi. That risk is a threat. Sending private text without protection leaves a weakness they could exploit.',
+            'Encryption hides content in transit. Authentication helps you check who is at the other end. Software updates fix known weaknesses on your device.',
+            'Look at the same message on the wire and on the laptop. Where can you read it? Why does the browser need access to the original text?'
+        )
+    },
+    2: {
+        'processes': (
+            'A running program is a process. It asks the operating system for a socket, a software endpoint it can use to send and receive data.',
+            'A web server listens on a port. For each TCP connection, the system tracks both endpoints, including their IP addresses and ports. This keeps simultaneous conversations separate.',
+            'Two clients contact port 443 on the same server. Switch between them and find the part of the address pair that tells their connections apart.'
+        ),
+        'transport-choice': (
+            'A missing byte can ruin a file. A late syllable can interrupt a call. The best way to deliver data depends on what the application can afford to lose or wait for.',
+            'TCP delivers bytes in order and retries missing data. UDP sends separate messages and leaves recovery to the app. QUIC uses UDP to carry multiple reliable streams.',
+            'Lose a piece of a file, then a piece of live audio. Which application should wait for a replacement? Which can keep going?'
+        ),
+        'http': (
+            'HTTP sets the rules for asking a server for content. A browser can save a response in its cache. A cookie can help a site recognize a returning session.',
+            'A browser can ask whether its saved copy is current. The server checks the version and replies with a status code. It sends fresh content if the copy has changed.',
+            'Reload the photo with and without an update. Compare 304 and 200. Which response carries the image itself?'
+        ),
+        'quic': (
+            'A single page may need text, photos and scripts. HTTP/3 uses QUIC to carry them in separate streams within one secure connection.',
+            'QUIC tracks missing bytes for each stream. It can deliver complete data from one stream while another waits for a retry. All streams still share the connection’s capacity.',
+            'A piece of the photo goes missing. Compare QUIC with one ordered TCP byte stream. In which case can the browser use the text immediately?'
+        ),
+        'dns': (
+            'You type a website name. Your device needs an address. The Domain Name System (DNS) lets it look up records for that name.',
+            'A resolver checks its saved records first. If needed, it follows referrals from the root to the domain’s authoritative server, which publishes the answer.',
+            'Look up the IPv4 address for www.example.com. Compare an expired record with a cached one. How many outside queries does the second lookup save?'
+        ),
+        'mail-cdn': (
+            'A mail server holds a message until you read it. A content delivery network (CDN) stores copies of popular files closer to viewers. Both let you retrieve content later.',
+            'Mail servers use SMTP to pass messages along. A CDN checks a nearby server for a usable copy. If none is available, it fetches the file from another server.',
+            'Play the same video with a cache hit and a cache miss. When does the nearby server need to contact the original source?'
+        ),
+        'streaming': (
+            'A streaming player downloads short pieces of video called segments. It keeps a few seconds ready in a buffer so playback can continue while the next segment arrives.',
+            'The player estimates download speed and checks the buffer. If time is running out, it can choose a smaller version of the next segment and trade some detail for smoother playback.',
+            'You have two seconds buffered and a 4 Mb/s link. Try a two-second segment at 6 Mb/s, then at 3 Mb/s. Which one arrives before the buffer empties?'
+        ),
+        'programming': (
+            'An echo server sends back what it receives. The client starts the conversation. Both programs use sockets to exchange data through the operating system.',
+            'The server binds to a port, listens and accepts a connection. The client connects and sends bytes. Each side may need several reads to collect a complete message.',
+            'Send HELLO once. Compare a single read with two shorter reads. When does the server have all five bytes to echo back?'
+        )
+    },
+    3: {
+        'transport-model': (
+            'Your computer can browse a page and look up a name at the same time. The transport layer helps the operating system deliver each reply to the right socket.',
+            'The system checks the transport protocol and destination port. For an established TCP connection it also matches the local and remote addresses and ports.',
+            'Switch between a web reply and a DNS reply. Follow the protocol and port numbers to the program that receives each one.'
+        ),
+        'udp': (
+            'UDP sends one message at a time. Each message, called a datagram, keeps its boundaries. Datagrams can arrive late, out of order or never at all.',
+            'Ports identify the endpoints. A checksum helps detect damage. If the receiver discards a damaged message, UDP leaves the decision to retry to the application.',
+            'Lose the DNS reply and watch the timer. Who starts a second request? Compare that with a reply that arrives on time.'
+        ),
+        'reliability': (
+            'A sender can ask for confirmation that data arrived. That confirmation is an acknowledgment, or ACK. What if the data arrives but the ACK gets lost?',
+            'A timer tells the sender when to retry. A sequence number lets the receiver recognize a repeated piece, acknowledge it again and deliver it to the app only once.',
+            'Lose the ACK for item 7. Count the copies that reach the receiver and the copies passed to the app. Then let the ACK through.'
+        ),
+        'tcp': (
+            'TCP gives programs a stream of bytes in order. A program can write a whole block at once, even when the network needs several packets to carry it.',
+            'TCP labels each segment with the position of its first byte. The receiver can spot gaps, hold later bytes and deliver a continuous stream after recovery.',
+            'Split 5,000 bytes into segments of 1,250 bytes, then 1,000. Does the receiving program have to read the data in those same sizes?'
+        ),
+        'handshake': (
+            'A TCP connection carries two streams, one in each direction. Either end can finish sending while it continues to receive.',
+            'The SYN, SYN-ACK and ACK exchange sets starting sequence numbers. A FIN ends one direction after its data. A reset (RST) aborts the connection.',
+            'The client finishes its request. Try a half-close, then an abort. Can the server still send a reply in both cases?'
+        ),
+        'congestion': (
+            'A sender can overwhelm either the receiver or the network. Flow control protects the receiver’s buffer. Congestion control adjusts to conditions along the path.',
+            'TCP tracks two limits called windows. Take the smaller of the receiver and congestion windows, then subtract the data already sent but still awaiting confirmation.',
+            'With 12 KB in flight and a 20 KB limit, how much more can you send? Switch to a clear path and see which limit takes over.'
+        ),
+        'evolution': (
+            'A growing queue can warn a sender about congestion before any packets are lost. Explicit Congestion Notification (ECN) lets a router mark packets to signal that pressure.',
+            'When both ends support ECN, the receiver reports the mark to the sender. The sender adjusts its congestion window. The size of that adjustment depends on the algorithm.',
+            'Start with room for eight segments and three already in flight. Compare the sender’s remaining allowance with and without an ECN mark.'
+        )
+    },
+    4: {
+        'overview': (
+            'Every router makes a local decision. It checks the packet’s destination and uses its forwarding table to choose the next link. This work belongs to the data plane.',
+            'Each table entry describes a group of addresses with the same starting bits, called a prefix. If several entries match, the router uses the longest matching prefix.',
+            'Follow two packets that match the same network prefix. Now fail a link. After the table updates, does the next packet take the same exit?'
+        ),
+        'router': (
+            'Two packets arrive at once. Can both leave immediately? A router reads each destination, chooses an output port and checks whether that port is free.',
+            'Inside the router, a switching fabric connects inputs to outputs. Packets heading to different outputs may cross together. Two packets that need the same busy exit must take turns.',
+            'Send A and B to the same output, then to separate outputs. Count how many turns they need. Where does B wait when A goes first?'
+        ),
+        'queues': (
+            'A router holds packets in a queue when they arrive faster than the outgoing link can send them. A short burst can fit. A lasting overload eventually fills the available space.',
+            'A scheduler picks the next packet to send. It can serve the oldest packet first or divide turns among traffic classes. The link still has a fixed capacity.',
+            'Feed a 100 Mb/s link at 150 Mb/s, then at 80 Mb/s. Watch the queue for one second. When can the router catch up?'
+        ),
+        'ipv4': (
+            'An IPv4 address has 32 bits, usually written as four numbers separated by dots. A packet carries both a source address and a destination address.',
+            'The number after the slash counts the leading bits in a network prefix. A /24 fixes three groups of eight bits. The last eight bits can vary within that network.',
+            'Keep the address fixed and change /24 to /16. Which part of the address stops identifying the network?'
+        ),
+        'nat-ipv6': (
+            'Several home devices can share one public IPv4 address through network address translation (NAT). IPv6 offers a much larger address space, reducing the need to share.',
+            'A home gateway can replace a private address and port with a public pair. It records the mapping so it can send each reply back to the right device.',
+            'Two replies arrive at the same public IP address. Change the port from 40001 to 40002. Which device receives the second reply?'
+        ),
+        'match-action': (
+            'A network device can inspect more than the destination address. A match-action rule names the fields to check and the action to take when they match.',
+            'Rules can check the incoming port, protocol or destination service. The winning rule might forward the packet, change a field or drop it.',
+            'Keep the destination fixed. Try SSH on TCP port 22 and web traffic on port 443. Which rule decides whether each request gets through?'
+        ),
+        'architecture': (
+            'A file can cross Wi-Fi, fiber and Ethernet on one trip. IP gives these links a shared way to carry packets, so an app can work across all three.',
+            'A Wi-Fi acknowledgment confirms one local delivery. Only the receiving application can check that the whole file arrived and is usable.',
+            'Lose the second piece after the first hop. Which checks can still pass? Restore it and see when the receiver can confirm the complete file.'
+        )
+    },
+    5: {
+        'overview': (
+            'When a link breaks, routers need a new path. The control plane learns about network changes and decides which routes to install. The data plane uses those routes.',
+            'Routers exchange reachability information or receive updates from a controller. While updates spread, different routers may briefly disagree about the best path.',
+            'Break the link through B, then restore it. Compare the direct path from A to C with the route through B. When does A change its next hop?'
+        ),
+        'algorithms': (
+            'How can a router find a low-cost path? Link-state routing builds a map of the network. Distance-vector routing uses cost estimates from neighbors.',
+            'For each neighbor, add the cost of reaching it to its advertised cost for the rest of the path. Compare the totals to choose a next hop.',
+            'B first reports a cost of 4, then 9. Include the cost of reaching B. At which value does the direct route become cheaper?'
+        ),
+        'routing-lab': (
+            'A direct link can cost more than two short links combined. Dijkstra’s algorithm finds the lowest total cost from one starting point when all link costs are nonnegative.',
+            'Start at cost zero. Select the closest unsettled node, finalize its cost and check whether going through it improves the route to any neighbor. Repeat.',
+            'A to B costs 2. Change B to C from 3 to 9. Add the two costs and compare them with the direct route to C.'
+        ),
+        'ospf': (
+            'OSPF lets routers within one organization learn how links connect. Each router uses that information to calculate its own routes.',
+            'A router advertises changes to its links. Other routers in the area pass the update along, refresh their maps and run the shortest-path calculation again.',
+            'Raise the link cost from 3 to 9. Watch which router announces the change and when the next hop changes.'
+        ),
+        'bgp': (
+            'The internet connects networks run by different organizations. They use BGP to advertise which address groups they can reach and to choose routes that fit their policies.',
+            'A network can assign a higher local preference to customer routes. If those preferences and earlier criteria tie, the route through fewer independent networks can win.',
+            'Compare a three-hop customer path with a two-hop provider path. Give both the same priority, then favor the customer. Which route wins each time?'
+        ),
+        'sdn': (
+            'Suppose a campus wants the same guest access policy on many switches. Software-defined networking (SDN) lets a controller coordinate those decisions.',
+            'The controller turns policy into rules for each switch. A switch can then handle matching packets locally without asking the controller about every arrival.',
+            'Allow web traffic, then isolate the guest. Look for the first rule that changes. Does the same policy require identical output ports on every switch?'
+        ),
+        'icmp': (
+            'When a router cannot forward a packet, it may send a message explaining why. The Internet Control Message Protocol (ICMP) carries this feedback.',
+            'Each router reduces an IPv4 packet’s time to live (TTL). At zero, it discards the packet and may report that time expired. Traceroute increases the starting TTL to reveal successive hops.',
+            'Make one router stay silent. Can a later hop still reply? A missing reply alone does not tell you where traffic stopped.'
+        ),
+        'management': (
+            'A router reports thousands of dropped packets. Are packets still being lost? A total records past events. Two readings show what changed in between.',
+            'Configuration sets how a device behaves. Telemetry reports what happened. To find drops per second, subtract the earlier counter from the later one and divide by elapsed seconds.',
+            'Read port 3 at zero and ten seconds. How many new drops occurred? Repeat after the fix and compare the rates.'
+        )
+    },
+    6: {
+        'service': (
+            'A link connects neighboring devices. To carry an IP packet across one link, the sender places it inside a local unit called a frame.',
+            'The frame adds information such as local addresses and an error check. A router removes the incoming frame, checks the IP packet and builds a frame for the next link.',
+            'Compare a Wi-Fi frame with an Ethernet frame. Which fields describe this hop? Which address still points to the final destination?'
+        ),
+        'errors': (
+            'If one bit changes in transit, how can a receiver tell? Ethernet adds a frame check sequence (FCS), a short value calculated from the frame data.',
+            'The sender computes a cyclic redundancy check (CRC). The receiver checks the incoming bits using the same rule. A mismatch reveals damage, though some error patterns can escape detection.',
+            'Send an intact frame, then flip bit 4. Compare the received and calculated checks. What happens to the damaged frame?'
+        ),
+        'access': (
+            'Two devices can interfere if they transmit on a shared channel at the same time. A multiple access protocol sets the rules for sharing that channel.',
+            'Some systems assign turns. Others let devices compete for a turn. After a collision, choosing different random delays makes another collision less likely.',
+            'Start both senders in the same slot. Watch their retry times. Then stagger their starts and count how many attempts each one needs.'
+        ),
+        'ethernet': (
+            'An IP address names the destination across networks. An Ethernet frame also needs the local hardware address, called a MAC address, of the next device.',
+            'For a local IPv4 destination, your device looks up the peer. For a remote destination, it looks up the gateway. ARP asks which MAC address belongs to that next-hop IP.',
+            'Choose a remote server, then a local device. Whose MAC address goes on the frame for each trip?'
+        ),
+        'switch-lab': (
+            'An Ethernet switch learns where devices are connected by watching frames arrive. Its table pairs each source MAC address with the port where it appeared.',
+            'The switch looks up the destination. If it knows the port, it can send the frame there. For an unknown destination it sends copies to other eligible ports in the same local network.',
+            'Send a frame from A to B, then let B reply. Why does the third port see the first frame but miss the reply?'
+        ),
+        'virtualization': (
+            'Two teams can use one physical switch and still have separate local networks. A virtual LAN (VLAN) defines which ports belong to each group.',
+            'A shared trunk link can carry frames for several VLANs. A tag identifies the group. The switch uses that group to decide which ports may receive the frame.',
+            'Send a broadcast tagged VLAN 10, then VLAN 20. Which ports receive a copy? Watch how one tag changes the audience.'
+        ),
+        'datacenter': (
+            'A search request can trigger many servers to reply to one collector. Even if each reply is small, the combined burst can overwhelm the last link. This is called incast.',
+            'A data center can spread traffic over parallel paths. If those paths meet at one busy output, replies still compete for the same queue.',
+            'Compare four workers replying together with two. When does the queue start to grow? Would more waiting space solve a lasting overload?'
+        ),
+        'journey': (
+            'Opening a website depends on several earlier steps. Your device joins the network, obtains an address, looks up the site name and makes a connection.',
+            'On a typical home network, DHCP supplies an address and gateway. DNS finds a server address. The browser then sets up a protected connection and requests the page.',
+            'Make DNS fail while Wi-Fi stays connected. Find the first step that cannot finish. Restore DNS and follow the request to the website.'
+        )
+    },
+    7: {
+        'wireless': (
+            'A laptop can lose signal when a door closes, even if the laptop stays still. Wireless describes how data travels. Mobility describes a device changing location or its connection point.',
+            'Distance, obstacles and reflections affect the signal that reaches a receiver. Nearby transmitters can add interference. A receiver has to distinguish the intended signal from this background.',
+            'Keep the laptop still and add an obstacle. Watch the reading in dBm. A more negative number means less received power.'
+        ),
+        'physical': (
+            'A radio sends patterns called symbols. If the receiver can distinguish four patterns, each can represent two bits. With two patterns, each carries one bit.',
+            'Modulation maps bits to signal patterns. Coding adds extra information to help recover from errors. When noise rises, a radio can choose patterns that are easier to tell apart.',
+            'Move the phone away from the tower. Count the signal levels before and after the change. How many bits does each symbol carry now?'
+        ),
+        'wifi': (
+            'Your phone can join a Wi-Fi network and still fail to load a page. Reaching a website also takes a usable network address, a route and a way to find the server.',
+            'A device associates with an access point. To share airtime, it listens for activity and waits a random number of idle slots before transmitting when contention rules require it.',
+            'Join Wi-Fi but withhold the DHCP lease that supplies IPv4 settings. What still works? Grant the lease and look for the next step that succeeds.'
+        ),
+        'ran': (
+            'Phones in the same cell share radio resources. A 5G base station schedules which phone can use each block of time and radio frequencies.',
+            'The scheduler considers demand and channel quality. A phone with a clearer signal may carry more bits in one block than a phone near the edge of the cell.',
+            'Give A and B equal time and count the bits each receives. Then give A an extra block. What happens to the total and to B’s share?'
+        ),
+        'core': (
+            'Before a phone can stream video over 5G, the mobile network checks its identity and sets up a data session. The 5G core coordinates these steps behind the radio link.',
+            'Control functions handle registration, access and session setup. The User Plane Function (UPF) forwards application traffic between the radio network and external networks.',
+            'Compare an authorized session with a denied one. At which step does the second attempt stop? Find the function that carries the video.'
+        ),
+        'mobility': (
+            'During a call, your phone may leave one cell and enter another. A handover transfers the radio connection so the call can continue.',
+            'The phone reports measurements. The network can prepare a target cell, move the connection and update the path for data. Real networks also use timing and thresholds to avoid switching too often.',
+            'Move from tower A toward B. Which signal becomes stronger first? In this simplified model, watch when the call changes towers.'
+        ),
+        'other': (
+            'A temperature sensor may send one reading an hour. A headset needs a steady supply of audio. Their radios have very different demands for power, range and delay.',
+            'A sensor can wake briefly to send a reading and sleep between updates. A headset needs frequent opportunities to receive audio before playback runs out.',
+            'Count the active slots for each device. If the headset slept as long as the sensor, what would you hear?'
+        )
+    },
+    8: {
+        'goals': (
+            'Think of an online gradebook. Confidentiality limits who can read marks. Integrity protects them from unauthorized changes. Availability keeps the service accessible when needed.',
+            'Authentication checks who signed in. Authorization checks whether that person may perform a specific action, such as editing a grade.',
+            'Sign in as a student, then as a teacher. Both accounts are valid. Which one has permission to open the answer key?'
+        ),
+        'crypto': (
+            'Two parties can use a shared secret key to protect messages. A public and private key pair also lets someone prove they signed a message while keeping the signing key private.',
+            'A signer uses a private key to create a digital signature. A reader checks the signature against the message using a trusted public key. Encryption is a separate step that keeps content private.',
+            'The reader has the publisher’s public key. Try to verify a signature, then try to sign. Which operation needs the publisher’s private key?'
+        ),
+        'integrity': (
+            'A digest is a short value computed from a file. Comparing it with a trusted reference helps detect changes. The source of that reference matters.',
+            'If the file and digest come from the same untrusted source, they can agree even when the file is wrong. A publisher’s signature gives you evidence you can check with a trusted public key.',
+            'Verify the same download with a digest alone and then with a trusted key. Which check ties the file to its publisher?'
+        ),
+        'authentication': (
+            'A service needs evidence that the person or device signing in can prove its identity now. A saved reply from an earlier sign-in should fail.',
+            'The service sends a fresh challenge. The device uses its credential to produce a response tied to that challenge. The service verifies the proof for this session.',
+            'The service issues challenge R2. Compare a saved reply to R1 with a fresh reply to R2. Which one belongs to this sign-in?'
+        ),
+        'email': (
+            'Email can sit on a server long after the sender disconnects. To know who can read it, check where encryption begins and ends.',
+            'Transport Layer Security (TLS) protects a connection to a mail server. With end-to-end encryption, the sender protects the message itself for the intended reader.',
+            'Pause at the mailbox. Compare transport protection with an encrypted message. Which version keeps the message body private from the mail provider?'
+        ),
+        'tls': (
+            'HTTPS uses TLS to protect communication between your browser and a website. The browser must also check that it reached the site you asked for.',
+            'The browser checks the certificate’s trust chain, validity and site name. The server proves it holds the matching private key. The handshake establishes keys to protect application data.',
+            'Request news.example. Compare a certificate for another site with one for the requested name. Why should the browser stop on a mismatch?'
+        ),
+        'ipsec': (
+            'A site-to-site VPN can connect two offices over the internet. With IPsec, gateways can protect packets while they cross the network between offices.',
+            'The sending gateway wraps the original packet in a protected packet for the remote gateway. That gateway checks it, removes the wrapper and forwards the original packet locally.',
+            'Find the endpoints of the tunnel. Now add HTTPS. Which parts of the trip from the computer to the site gain protection?'
+        ),
+        'wireless-security': (
+            'Joining a protected Wi-Fi or cellular network gives you protection over the radio link. A website request usually continues across several more links.',
+            'The access network checks credentials and sets up radio protection. HTTPS adds a separate encrypted connection between your browser and the website.',
+            'Follow the request past the Wi-Fi access point. Switch on HTTPS. Which protection continues all the way to the website?'
+        ),
+        'operations': (
+            'A guest should be able to visit a public website without gaining access to the campus administration network. Segmentation separates services with different access needs.',
+            'A firewall applies rules to traffic crossing a boundary. Monitoring helps operators notice unusual activity and investigate which rule allowed or blocked a request.',
+            'Keep the same guest device and change the destination from the admin network to the public web. Find the rule that changes the outcome.'
+        )
+    }
 }

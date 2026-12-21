@@ -100,8 +100,7 @@ function createStudio(kit){
     const local=n===2;
     const first=local?(b?12:100):100,second=local?50:b?100:10;
     const limit=Math.min(first,second),excess=first-limit;
-    const count=local?5:10;
-    const art=guide(37,local?'One download, two links':'Throughput is limited by the slowest link','Offered traffic   '+first+' Mb/s    ·    Output capacity   '+second+' Mb/s')+
+    const art=guide(37,local?'One upload, two links':'Throughput is limited by the slowest link','Offered traffic   '+first+' Mb/s    ·    Output capacity   '+second+' Mb/s')+
       device('laptop',117,224,137,local?'Wi-Fi':'Source')+device('router',380,224,135,'Gateway')+device('server',643,224,130,local?'Fiber':'Destination')+
       each(2,i=>{
         const x=i?460:195;
@@ -113,10 +112,10 @@ function createStudio(kit){
     return record(local?['Fast Wi-Fi','Weak Wi-Fi']:['10 Mb/s','100 Mb/s'],['Offer','Compare','Subtract','Limit','Queue','Result'],[
       'The first link offers '+first+' megabits per second.',
       'The next link can carry '+second+' megabits per second.',
-      'The difference leaves '+excess+' Mb/s of excess demand.',
+      excess?'Demand exceeds capacity by '+excess+' Mb/s.':'The second link can serve all incoming traffic.',
       'The smaller rate sets the upper bound of '+limit+' Mb/s.',
       excess?'Excess data must wait, drop or be sent later.':'The output can keep up with these arrivals.',
-      local?(first<second?'Wi-Fi is now the bottleneck.':'The fiber link limits this example.'):'Faster local access cannot raise the path limit.'
+      local?(first<second?'Wi-Fi limits the transfer to 12 Mb/s.':'Fiber caps the transfer at 50 Mb/s.'):(b?'The exit now carries all 100 Mb each second.':'Every second, 90 Mb must wait or be dropped.')
     ],art);
   }
   function turns(b){
@@ -159,7 +158,7 @@ function createStudio(kit){
       'IP adds the source and destination addresses.',
       'The link adds local addresses and a frame check.',
       'The IP packet sits inside the link frame.',
-      b?'A router rebuilds the frame for the outgoing link.':'Only the frame addresses refer to this local hop.'
+      b?'The router replaces the local header and FCS.':'The local frame carries the entire IP packet.'
     ],art);
   }
   function streams(n,b){
@@ -180,7 +179,7 @@ function createStudio(kit){
       })+events([[0,'Sender'],[3,'Receiver buffer'],[4.6,recover?b?'Complete   ·   verify the file':'Recover part 2':unlock?multi?'Render text B now':'Play 3 and 4 now':'Wait for item 2']],s=>label(380,382,s,22,ink));
     return record(multi?['QUIC','TCP stream']:call?['File','Live call']:['Part 2 lost','Complete'],['Start','Gap','Arrivals','Buffer','Decide','Deliver'],[
       'The first item arrives normally.',missing?'The receiver is missing the second item.':'All items cross the link successfully.',
-      'Later items arrive independently.',multi?'Only resource A has a gap.':missing?'The receiver records the gap.':'The receiver has a complete sequence.',
+      'Later items arrive independently.',multi?'Resource A is missing its second piece.':missing?'The receiver records the gap.':'The receiver has a complete sequence.',
       multi?unlock?'QUIC orders bytes separately in each stream.':'All bytes share one TCP ordering constraint.':call&&unlock?'The call can skip expired audio.':'A complete file needs every piece.',
       recover?b?'Now the destination can check the file.':'A link ACK cannot prove the file arrived.':unlock?multi?'Page text can appear while the photo waits.':'Play the current audio without waiting.':'Later bytes wait for the missing data.'
     ],art);
@@ -204,7 +203,7 @@ function createStudio(kit){
       'Playback consumes one second of buffer each second.',
       b?'The next segment arrives in 1.5 seconds.':'At two seconds the buffer runs dry.',
       b?'The player still has video ready to show.':'The next segment arrives at three seconds.',
-      b?'The segment arrived with 0.5 s left to play.':'The buffer empties one second too soon.'
+      b?'6 Mb ÷ 4 Mb/s takes 1.5 s, leaving 0.5 s to play.':'The buffer empties at 2 s. The 12 Mb arrive at 3 s.'
     ],art);
   }
   function bytes(n,b){
@@ -226,7 +225,7 @@ function createStudio(kit){
       'The sender writes one block of bytes.',tcp?'TCP divides the stream into segments.':'TCP treats the message as ordered bytes.',
       tcp?'Each range begins where the last one ended.':'Every letter has a position in the stream.',
       'Contiguous bytes become available to the receiver.',tcp?'The app can read across segment boundaries.':b?'One read supplies all five bytes.':'The first read gets HE. Read again for LLO.',
-      tcp?'All 5,000 bytes arrived in two application reads.':'Echo only when the message is complete.'
+      tcp?count+' segments, two reads, the same 5,000 bytes.':b?'One read supplies all five bytes of HELLO.':'HE plus LLO gives the server all five bytes.'
     ],art);
   }
   function windows(n,b){
@@ -242,9 +241,9 @@ function createStudio(kit){
           label(671,y,value+' '+unit,20,ink,112));
       })+
       slide(line('M0 95V321',coral,3,'6 7'),[[0,226,0],[2.86,226+382*limit/scale,0],[6,226+382*limit/scale,0]])+
-      rail(367,[[0,mark?b?'No CE mark':'Router sets CE':'Compare both windows','gray'],[2.9,'Use the smaller window','purple'],[4.06,limit+' − '+inFlight+' = '+(limit-inFlight)+' '+remaining+' available','green']]);
+      rail(367,[[0,mark?b?'No congestion mark':'CE = congestion experienced':'Compare both windows','gray'],[2.9,'Use the smaller window','purple'],[4.06,limit+' − '+inFlight+' = '+(limit-inFlight)+' '+remaining+' available','green']]);
     return record(mark?['ECN mark','No mark']:['Busy path','Clear path'],['Path','Receiver','Limit','In flight','Subtract','Send'],[
-      mark?b?'No congestion mark reaches the receiver.':'The receiver echoes the congestion mark.':'The network limits outstanding data.',
+      mark?b?'No congestion mark reaches the receiver.':'The receiver reports the CE mark to the sender.':'The sender limits how much data is in flight.',
       mark&&!b?'This example halves the congestion window.':'The receiver reports its available space.',
       'Take the smaller of the two windows.',inFlight+' '+unit+' already in flight.',
       'Subtract data already sent but unacknowledged.',
@@ -286,8 +285,8 @@ function createStudio(kit){
       n===33?'Compare the two eligible advertisements.':n===40?'Choose the IP address of the next hop.':'Compare the relevant entries in the table.',
       n===33?b?'Preference ties. Two AS hops beat three.':'The higher preference beats a shorter path.':'The highlighted entry selects '+targets[idx]+'.',
       n===26?'Rewrite the reply’s destination address and port.':n===27?'Only the selected rule increments its counter.':n===40?'Use its MAC address on the local frame.':rule,
-      n===26?'Deliver to '+targets[idx]+':5100.':n===40?'IP keeps the original destination.':
-      ({7:'Deliver to '+targets[idx]+'. Both clients use port 443.',15:targets[idx]+' receives the reply.',27:deny?'Drop the SSH request.':'Permit the web request.',33:'Select the '+targets[idx].toLowerCase()+' route.',42:'Forward this broadcast to '+targets[idx].toLowerCase()+' only.',60:deny?'The guest cannot reach the admin service.':'The guest can reach the public website.'})[n]
+      n===26?'Deliver to '+targets[idx]+':5100.':n===40?b?'The frame goes to the local peer’s MAC address.':'The frame goes to the gateway’s MAC address.':
+      ({7:'Deliver to '+targets[idx]+'. Both clients use port 443.',15:targets[idx]+' receives the reply.',27:deny?'Drop the SSH request.':'Permit the web request.',33:'Select the '+targets[idx].toLowerCase()+' route.',42:b?'Only port B belongs to VLAN 20 here.':'Ports A and C receive the VLAN 10 broadcast.',60:deny?'The guest cannot reach the admin service.':'The guest can reach the public website.'})[n]
     ],art);
   }
   // Requests and responses share a time axis; the center records the state change.
@@ -313,22 +312,22 @@ function createStudio(kit){
       rail(313,[[0,cdn?'Check local storage':'If-None-Match: “v1”','gray'],[1.53,action,b?'gold':yes],[4,cdn?b?'1 origin request':'0 origin requests':b?'200 + new image':'304 · no body',yes]])+
       during(4,6,label(380,376,b?'Save response bytes':'Reuse stored bytes',21,green));
     return record(cdn?['Cache hit','Cache miss']:['Unchanged','New image'],['Request','Check','Compare','Reply','Store','Use'],
-      cdn?['The player needs the next video segment.','Check whether a fresh local copy exists.',b?'The edge requests the missing segment.':'The edge already has a fresh copy.',b?'The origin supplies the bytes.':'The origin sees no request.',b?'The edge saves a copy for reuse.':'Use the local segment.','Serve the viewer from the edge.']:
+      cdn?['The player needs the next video segment.','Check whether a fresh local copy exists.',b?'The edge requests the missing segment.':'The edge already has a fresh copy.',b?'The origin supplies the bytes.':'The origin sees no request.',b?'The edge saves a copy for reuse.':'Use the local segment.',b?'One origin request fills the edge cache.':'A fresh copy saves a trip to the origin.']:
       ['The browser saved a tag with its copy.','Send that tag in a conditional GET.',b?'The server has a newer version.':'The stored and current tags match.',b?'A 200 response carries the new image.':'The server returns 304 without an image body.',b?'Store the response under the new tag.':'Keep the saved photo bytes.',b?'Display the replacement photo.':'Display the local photo. No image download.'],art);
   }
   function conversation(n,b){
     const config={
-      16:[['Reply lost','Reply arrives'],'DNS over UDP','Resolver','DNS server',['Query 41',b?'Answer 41':'No reply',b?'Finish':'Retry query 41'],['Start timer',b?'Matched':'Timed out',b?'Complete':'App retries'],b?'The reply matches the pending question.':'The resolver chooses to retry. UDP does not.'],
+      16:[['Reply lost','Reply arrives'],'DNS over UDP','Resolver','DNS server',['Query 41',b?'Answer 41':'Reply lost',b?'Finish':'Retry query'],['Start timer',b?'Matched':'Timed out',b?'Complete':'App retries'],b?'The reply matches the pending question.':'The resolver chooses to retry. UDP does not.'],
       19:[['Half-close','Abort'],'Can the server still reply?','Client','Server',['Request bytes',b?'RST':'FIN',b?'No reply':'Reply bytes'],['Open',b?'Aborted':'Send closed',b?'Reset':'Can receive'],b?'A reset ends the whole connection.':'FIN closes one sending direction only.'],
-      35:[['All reply','Silent hop'],'Traceroute   ·   three probes','Source','Destination',['TTL 1','TTL 2','TTL 3'],['Router 1',b?'* timeout':'Router 2','Destination'],'A later reply can arrive past a silent hop.'],
+      35:[['All reply','Silent hop'],'Traceroute   ·   three probes','Source','Destination',['TTL 1','TTL 2','TTL 3'],['Router 1',b?'* timeout':'Router 2','Destination'],b?'Hop 3 replies even though hop 2 stayed silent.':'All three probes get replies from different hops.'],
       55:[['Old response','Fresh response'],'A challenge for this sign-in','Device','Service',['New challenge R2',b?'Reply for R2':'Reply for R1','Check freshness'],['Expect R2',b?'R2 = R2':'R1 ≠ R2',b?'Match':'Reject'],b?'The verified reply matches this session.':'An earlier reply fails the fresh challenge.']
     }[n];
     const [opts,title,left,right,actions,status,summary]=config;
-    const dir=n===19?[1,1,-1]:n===16?[1,-1,1]:n===55?[-1,1,0]:n===35?[1,1,1]:[1,0,-1];
+    const dir=n===19?[1,1,b?0:-1]:n===16?[1,-1,b?0:1]:n===55?[-1,1,0]:n===35?[1,1,1]:[1,0,-1];
     const art=label(380,35,title,28)+device(n===55?'phone':'laptop',107,217,144,left)+device('server',650,217,142,right)+
       each(3,i=>{
         const t=i*1.67,yy=104+80*i,d=dir[i];
-        const lost=(i===1&&(n===16&&!b||n===35&&b))||i===2&&n===19&&b;
+        const lost=(i===1&&(n===16&&!b||n===35&&b));
         const from=d===1?193:567,to=lost?254:760-from;
         const center=n===35?245+i*141:380;
         return (d?line('M193 '+yy+'H567','#ABB4CB',2,'5 6'):'')+
@@ -339,7 +338,7 @@ function createStudio(kit){
       })+
       rail(362,[[0,'Start','gray'],...status.map((s,i)=>[1+i*1.67,s,['Reset','Reject','Timed out','* timeout'].includes(s)?no:yes])]);
     const prompts={
-      16:['Send one DNS question in a UDP datagram.','The application starts its timer.',b?'The reply returns.':'The reply is lost.',b?'The question ID matches.':'The timer expires.',b?'Stop the timer.':'The app sends a new datagram.'],
+      16:['Send one DNS question in a UDP datagram.','The application starts its timer.',b?'The reply returns.':'The reply is lost.',b?'The reply matches the server, ID and question.':'The timer expires.',b?'Stop the timer.':'The app sends a new datagram.'],
       19:['Send a request over a TCP connection.','The server receives the last request bytes.',b?'The client aborts using RST.':'The client sends FIN.',b?'The connection is gone.':'The client can still receive bytes.',b?'The server can no longer send its response.':'The response uses the other direction.'],
       35:['Router 1 reduces a TTL of 1 to zero.','Its ICMP reply identifies the first hop.','The second probe lasts two hops.',b?'No reply arrives. Filtering is one possibility.':'The second router reports expiry.','TTL 3 reaches the destination here.'],
       55:['The service issues a fresh challenge.','This session expects R2.','Check the response in this session.',b?'This reply is bound to R2.':'The saved reply was bound to R1.','Check the authenticated response and context.']
@@ -377,7 +376,7 @@ function createStudio(kit){
     const sent=checksum();
     if(b)frame[14]^=16;
     const received=checksum(),bad=sent!==received;
-    const art=guide(35,'Ethernet frame check','One payload byte shown   ·   FCS covers the full frame')+
+    const art=guide(35,'Ethernet frame check','One byte shown   ·   FCS covers header, data and padding')+
       strip(45,139,670,[...'11001010'].map(x=>[x,'purple']))+
       each(8,i=>{
         const x=87+83.75*i,t=.84+i*.28;
@@ -412,21 +411,22 @@ function createStudio(kit){
       device(upper?'switch':'router',643,259,120,manage?'Port 3 at 10 s':policy?'Switch 2':'Router C')+
       tag(232,139,policy?'Rule 1':manage?'Before':'Cost 2','gray',106)+
       tag(529,139,policy?'Rule 2':manage?'After':down?'Down':'Cost '+weight,down?no:'gray',108)+
-      (upper?slide(unit('','mint'),[[1,346,117],[1.87,153,230]])+slide(unit('','mint'),[[2,414,117],[2.87,601,230]]):
+      (upper?slide(unit('','mint'),manage?[[1,153,230],[1.87,346,117]]:[[1,346,117],[1.87,153,230]])+
+        slide(unit('','mint'),manage?[[2,601,230],[2.87,414,117]]:[[2,414,117],[2.87,601,230]]):
         slide(unit('IP','mint'),via?[[4.2,147,223],[4.98,380,119],[5.74,617,223]]:[[4.2,147,244],[5.67,617,244]]))+
       (upper?field(296,244,policy?'Guest VLAN':'Before',[[0,'—'],[1.8,policy?b?'Drop':'Port 3':'120'] ],148)+
         field(468,244,policy?'Guest VLAN':'After',[[0,'—'],[2.8,policy?b?'Drop':'Port 4':b?'123':'168']],148):
       tag(380,281,'Direct   ·   8','gray',158))+
       rail(366,policy?[[0,'Controller reads policy','purple'],[3,b?'Both switches block guests':'Switch 1 → port 3   ·   Switch 2 → port 4',b?no:yes]]:
         manage?[[0,'10 seconds between readings','gray'],[3,b?'123 − 120 = 3 new drops':'168 − 120 = 48 new drops',b?yes:no]]:
-        [[0,n===22?'10.1.2.0/24   →   B':'Current route   A → B → C','gray'],[1.74,down?'Via B   ×':'Via B   ·   2 + '+weight+' = '+(2+weight),down?no:'purple'],[3.45,via?'Next hop B   ·   cost '+(2+weight):'Next hop C   ·   cost 8',yes]]);
+        [[0,n===22?'10.1.2.0/24   →   B':n===29&&b?'Current route   A → C':n===30?'Compare both routes':'Current route   A → B → C','gray'],[1.74,down?'Via B   ×':'Via B   ·   2 + '+weight+' = '+(2+weight),down?no:'purple'],[3.45,via?'Next hop B   ·   cost '+(2+weight):'Next hop C   ·   cost 8',yes]]);
     const notes={
       22:['The destination 10.1.2.7 matches the installed /24.','Use B as the next hop for this prefix.',b?'B loses its connection to C.':'The route is still valid.',b?'Control software installs the direct route.':'No route calculation is needed for every arrival.','10.1.2.8 matches the same /24.','The next packet uses '+(via?'B.':'the updated next hop C.')],
-      29:['A originally reaches C through B.',down?'The B–C link fails.':'The B–C link comes back.',down?'Remove the broken edge from the map.':'B advertises its restored connection.','Recompute the lowest available path cost.','Forward using the new next hop.',via?'The restored path costs 5.':'Only the direct route remains.'],
+      29:[b?'A currently uses the direct link to C.':'A originally reaches C through B.',down?'The B–C link fails.':'The B–C link comes back.',down?'Remove the broken edge from the map.':'B advertises its restored connection.','Recompute the lowest available path cost.','Forward using the new next hop.',via?'The restored path costs 5.':'Only the direct route remains.'],
       30:['A knows its local cost to B is 2.','B reports a distance of '+weight+' to C.','Add the local cost and the reported distance.','Compare the sum with the direct cost of 8.','Select the smaller estimate.',via?'Use B with an estimated total of 6.':'Use C directly. 8 beats 11.'],
       32:['The old path via B costs 5.','B reports the current B–C link cost.','Flood the updated information.','Each router computes its own shortest paths.','A updates its forwarding entry if needed.',via?'Cost 5 still beats the direct route.':'The direct route now beats cost 11.'],
       34:['An application asks for a policy change.','The controller creates a rule for switch 1.','It creates the corresponding rule for switch 2.','Install both rules.','The switches handle traffic locally.',b?'Both switches enforce guest isolation.':'Different output ports implement one policy.'],
-      36:['Read the cumulative drop counter.','Record 120 drops on the monitored interface.','Sample that same interface 10 seconds later.','Subtract the earlier value.','A rising count calls for investigation.',b?'Fewer drops. Still check the app itself.':'48 new drops indicate an ongoing problem.']
+      36:['Read the cumulative drop counter.','Record 120 drops on the monitored interface.','Sample that same interface 10 seconds later.','Subtract the earlier value.','A rising count calls for investigation.',b?'3 drops in 10 s is 0.3 drops per second.':'48 drops in 10 s is 4.8 drops per second.']
     };
     return record(opts[n],upper?['Start','First','Second','Compare','Apply','Check']:['Route','Learn','Update','Compare','Install','Forward'],notes[n],art);
   }
@@ -454,12 +454,12 @@ function createStudio(kit){
       still&&b?'An obstacle attenuates the signal.':'Measure the received signal again.',
       mobile?'Compare candidates. Less negative dBm is stronger.':'Weaker signals are harder to distinguish from noise.',
       mobile&&b?'B is stronger. Prepare a handover.':noise&&b?'Use fewer, more widely separated signal levels.':'The receiver tracks the current conditions.',
-      mobile?b?'Move the call to B in this simplified example.':'Stay attached to A.':noise?b?'Greater noise margin costs one bit per symbol.':'Four levels encode two bits per symbol.':'A wireless link can be stationary.'
+      mobile?b?'Move the call to B in this simplified example.':'Stay attached to A.':noise?b?'Two levels carry one bit per symbol here.':'Four levels encode two bits per symbol.':b?'The obstacle cuts received power by 35 dB.':'With a clear path, the reading stays at −45 dBm.'
     ],art);
   }
   function airtime(n,b){
     const collide=n===39,sleep=n===51;
-    const cells=collide?[['Wait','TX',b?'Done':'×','Idle','Idle','Idle'],b?['Wait','Hold','Wait','TX','Done','Idle']:['Wait','TX','×','Wait','Wait','TX']]:
+    const cells=collide?[['Wait','TX',b?'Done':'×',b?'Idle':'Wait',b?'Idle':'Wait',b?'Idle':'Hold'],b?['Wait','Hold','Wait','TX','Done','Idle']:['Wait','TX','×','Wait','Wait','TX']]:
       sleep?[['Read','Sleep','Sleep','Sleep','Sleep','Sleep'],Array(6).fill('Audio')]:
       [Array.from({length:6},(_,i)=>i<(b?4:3)?'A':'B'),Array.from({length:6},(_,i)=>i<(b?4:3)?'4 bits':'2 bits')];
     const art=guide(33,collide?'Who gets the radio channel?':sleep?'Radio wake time':'Six resource blocks',
@@ -475,10 +475,10 @@ function createStudio(kit){
       }).join('')+
       cursor(93,Array.from({length:6},(_,i)=>[i+.35,191+i*97]))+
       events(Array.from({length:6},(_,i)=>[i+.08,i+1]),t=>tag(380,363,collide?(b?['Sense idle','A transmits','B resumes','B transmits','Both delivered','No collision'][t-1]:['Sense idle','Both start','Collision','Choose backoff','Wait','Retry'][t-1]):
-        sleep?(b?'Headset   '+t+' active slots':'Sensor   1 active slot'):'A   '+Math.min(b?4:3,t)*4+' bits     ·     B   '+Math.max(0,t-(b?4:3))*2+' bits','dark',424));
+        sleep?(b?'Headset   '+t+(t===1?' active slot':' active slots'):'Sensor   1 active slot'):'A   '+Math.min(b?4:3,t)*4+' bits     ·     B   '+Math.max(0,t-(b?4:3))*2+' bits','dark',424));
     return record(collide?['Same slot','Staggered']:sleep?['Sensor','Headset']:['Equal time','More for A'],['Slot 1','Slot 2','Slot 3','Slot 4','Slot 5','Slot 6'],
-      collide?['Both stations sense an idle channel.',b?'A starts first. B freezes its timer.':'Both counters reach zero together.',b?'B resumes after A finishes.':'The simultaneous frames interfere.',b?'B sends in a later slot.':'A missing ACK triggers another backoff.','Wait for the chosen interval.',b?'Both succeed in separate turns.':'B retries. Contention can still happen.']:
-      sleep?['A sensor wakes to measure.','The reading is complete. The sensor sleeps.','Live audio needs frequent radio access.','Sleep saves energy but delays incoming work.','Count active slots for each device.',b?'Long pauses would interrupt the headset.':'The sensor can stay asleep between readings.']:
+      collide?['Both stations sense an idle channel.',b?'A starts first. B freezes its timer.':'Both counters reach zero together.',b?'B resumes after A finishes.':'The simultaneous frames interfere.',b?'B sends in a later slot.':'A missing ACK triggers another backoff.',b?'Both transmissions have finished.':'Wait for the chosen interval.',b?'Both succeed in separate turns.':'B retries. Contention can still happen.']:
+      sleep?['The sensor wakes to take one reading.','The reading is complete. The sensor sleeps.','Live audio needs frequent radio access.','Sleep saves energy but delays incoming work.','Count active slots for each device.',b?'The headset uses all six slots for audio.':'The sensor sleeps for five of the six slots.']:
       ['Allocate the first block to A.','Each scheduled block adds useful bits.','A now has 12 bits.',b?'Give one additional block to A.':'B receives its first block.','B carries two bits per block.',b?'A has 16 bits. B has 4.':'Equal time gives A 12 bits and B 6.'],art);
   }
   // Visible endpoints and a moving observation point show the actual coverage of a control.
@@ -501,18 +501,18 @@ function createStudio(kit){
       slide(round(-83,0,166,155,'none',18,'#9281ea',3),[[0,x(0),60],[1.5,x(span[0]),60],[2.75,x(span[1]),60],[3.65,x(focus),60],[6,x(focus),60]])+
       rail(370,[[0,'Follow the protected span','gray'],[3.6,nodes[focus]+'   ·   '+(covered?'encrypted content':'readable content'),covered?yes:'gold']]);
     return record(opts,['Compose','Protect','Boundary','Inspect','Observe','Result'],[
-      'The application starts with readable content.',span[2]+' starts at the '+nodes[span[0]]+'.',
+      'Start with the original message at the sender.',span[2]+' starts at the '+nodes[span[0]]+'.',
       extra?'A second layer extends across both endpoints.':span[2]+' ends at the '+nodes[span[1]]+'.',
       'Check the view at the '+nodes[focus]+'.',
-      covered?'The content is still protected at this point.':'No other protection is shown at this point.',
-      n===6?(b?'The laptop can see data before encryption.':'HTTPS protects the content on the path.'):covered?'The extra layer keeps the body private.':'Protection ends at the marked boundary.'
+      covered?'The content is still protected at this point.':n===6?'The browser needs the original content.':'No other protection is shown at this point.',
+      n===6?(b?'The laptop can see data before encryption.':'HTTPS protects the content on the path.'):covered?n===56?'The mail server stores an encrypted message.':n===58?'HTTPS still protects the content past the gateway.':'HTTPS protects the content past the access point.':n===56?'The mail server can read the delivered message.':n===58?'The gateway decrypts the tunnel traffic.':'The access point decrypts the Wi-Fi frame.'
     ],art);
   }
   function gates(n,b){
     const [opts,title,kind,checks,values,pass,result]={
-      44:[['DNS fails','DNS works'],'Open a website','laptop',['Wi-Fi','Address','DNS','HTTPS'],['Joined','Lease OK',b?'Resolved':'No reply',b?'Page loads':'Blocked'],b?4:2,b?'All stages completed.':'Fix DNS first. The radio link is working.'],
+      44:[['DNS fails','DNS works'],'Open a website','laptop',['Wi-Fi','Address','DNS','HTTPS'],['Joined','Lease OK',b?'Resolved':'No reply',b?'Page loads':'Blocked'],b?4:2,b?'DNS supplies the address. HTTPS can now start.':'Fix DNS first. The radio link is working.'],
       49:[['Authorized','Denied'],'Start a cellular data session','tower',['Subscriber','Session','UPF rule','Video'],[b?'Denied':'Valid',b?'None':'Created',b?'Missing':'Installed',b?'Blocked':'Flowing'],b?0:4,b?'No session means no forwarding rule.':'The user plane now carries the video.'],
-      52:[['Student','Teacher'],'Open the answer key','lock',['Login','Account','Permission','File'],['Valid',b?'Teacher':'Student',b?'Granted':'Denied',b?'Open':'Closed'],b?4:2,b?'The teacher can read the file.':'A valid login alone cannot grant permission.'],
+      52:[['Student','Teacher'],'Who can open the answer key?','lock',['Login','Account','Permission','File'],['Valid',b?'Teacher':'Student',b?'Granted':'Denied',b?'Open':'Closed'],b?4:2,b?'The teacher can read the file.':'A valid login alone cannot grant permission.'],
       53:[['Verify','Sign'],'Use the server’s public key','lock',['Key','Operation','Key type','Outcome'],['Public',b?'Sign':'Verify',b?'Wrong type':'Suitable',b?'Blocked':'Verified'],b?2:4,b?'Only the matching private key can sign.':'A trusted public key can verify a valid signature.'],
       54:[['Digest only','Trusted key'],'Verify a downloaded file','server',['Download','Digest','Evidence','Origin'],['Saved','Matches',b?'Signature':'Same site',b?'Verified':'Unproven'],b?4:2,b?'A trusted key verifies the publisher’s signature.':'A matching digest alone cannot prove origin.']
     }[n];
@@ -523,7 +523,7 @@ function createStudio(kit){
           label(445,y,checks[i],21,ink,154)+badge(617,y,[[0,'…','gray'],[i+.25,values[i],i<pass?yes:i===pass?no:'gray']],172);
       })+slide(dot(323,0,10,purple),[[0,0,109],...Array.from({length:Math.max(pass,1)},(_,i)=>[.96+i,0,109+Math.min(i+1,pass,3)*72])])+
       during(4,6,tag(380,380,pass===4?'Checks passed':checks[pass]+' needs attention',pass===4?yes:no,386));
-    return record(opts,[...checks,'Evaluate','Result'],[...checks.map((s,i)=>i>pass?'The earlier check prevents completion.':s+'   →   '+values[i]+'.'),pass===4?'All required checks pass here.':'The first unmet condition determines the result.',result],art);
+    return record(opts,[...checks,'Evaluate','Result'],[...checks.map((s,i)=>i>pass?'This step cannot run until the earlier check passes.':s+'   →   '+values[i]+'.'),pass===4?'All required checks pass here.':'The first unmet condition determines the result.',result],art);
   }
   const examples=new Map();
   const add=(ids,draw)=>ids.forEach(id=>examples.set(id,draw));

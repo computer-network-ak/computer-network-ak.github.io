@@ -195,3 +195,12 @@ body:has(.figure-modal[open]) {overflow:hidden}
   .figure-tabs:has(.connection-switch) button {font-size:11px;padding-inline:4px}
   .figure-tabs:has(.connection-switch) {padding-inline:4px;gap:1px}
 }
+
+/* Each reading includes a self-check that also works without JavaScript. */
+.reading-check {margin-top:14px;border-top:1px solid var(--line);font-size:.94rem;line-height:1.48}
+.reading-check summary {display:block;position:relative;cursor:pointer;padding:12px 24px 6px 0;font-weight:600}
+.reading-check summary::-webkit-details-marker {display:none}
+.reading-check summary::after {content:"+";position:absolute;top:9px;right:3px;color:var(--accent);font-size:1.2rem}
+.reading-check[open] summary::after {content:"−"}
+.reading-check strong {display:block;color:var(--accent-dark);font-size:.9rem;margin-bottom:3px}
+.reading-check p {padding:9px 12px;background:var(--accent-soft);border-radius:10px}

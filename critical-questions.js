@@ -41,10 +41,10 @@
         takeaway: "HTTP/3 removes transport ordering between streams; it does not make loss free or give every stream an independent congestion controller."
       },
       {
-        q: "A DNS reply contains a referral. Which records let the resolver continue safely?",
+        q: "A DNS reply contains a referral. Which records point the resolver to the next server?",
         setup: "The resolver asks a parent zone for a name delegated to a child zone.",
         steps: [["Refer", "NS records", "The parent returns the child zone's authoritative name-server names in the authority section."], ["Bootstrap", "glue if needed", "For an in-bailiwick name server, the parent includes address glue so resolving the server name does not loop back into the child."], ["Query child", "authoritative path", "The resolver contacts a child authoritative server and asks for the original name."], ["Validate/cache", "TTL + DNSSEC", "It caches records for their TTL and, when validating DNSSEC, verifies the delegation chain and signed data."]],
-        answer: "The referral is formed by NS records, with A/AAAA glue when an in-bailiwick server name needs bootstrapping. Glue is a routing hint from the parent, not authoritative child data.",
+        answer: "NS records name the servers for the child zone. When a server name is inside that zone, the parent supplies address records called glue so the resolver can reach it. Glue alone does not authenticate the answer.",
         takeaway: "A referral does not contain the final application answer; it tells the resolver where authority continues."
       },
       {
@@ -73,15 +73,15 @@
       {
         q: "A TCP sender has cwnd = 64 KiB and the receiver advertises rwnd = 12 KiB. How much new data may be outstanding?",
         setup: "Ignore bytes already in flight and any sender-side application limitation.",
-        steps: [["Congestion bound", "cwnd = 64 KiB", "The network path currently permits up to 64 KiB according to congestion control."], ["Receiver bound", "rwnd = 12 KiB", "The receive buffer can accept only 12 KiB beyond the acknowledged sequence."], ["Combine", "min(cwnd, rwnd)", "TCP must obey both independent limits."], ["Transmit", "12 KiB", "The smaller receive window controls until the application drains data and advertises more space."]],
+        steps: [["Congestion bound", "cwnd = 64 KiB", "The network path currently permits up to 64 KiB according to congestion control."], ["Receiver bound", "rwnd = 12 KiB", "The receive buffer can accept only 12 KiB beyond the acknowledged sequence."], ["Combine", "min(cwnd, rwnd)", "TCP must obey both independent limits."], ["Transmit", "12 KiB", "The smaller receive window controls until the receiving application drains data and TCP advertises more space."]],
         answer: "At most 12 KiB of new unacknowledged data. The usable send window is bounded by min(cwnd, rwnd), further reduced by bytes already in flight.",
         takeaway: "Flow control protects the receiver; congestion control protects the network. They solve different overload problems."
       },
       {
         q: "Why can three duplicate TCP ACKs trigger repair before the retransmission timer expires?",
         setup: "A segment is lost, but later segments reach the receiver out of order.",
-        steps: [["Create gap", "missing sequence", "The receiver continues acknowledging the next byte it needs."], ["Observe progress", "duplicate ACKs", "Each later segment produces another ACK for the same sequence number, showing packets are still flowing."], ["Infer loss", "fast retransmit", "Repeated evidence makes isolated loss more likely than mere reordering, so the sender repairs early."], ["Control rate", "fast recovery", "The congestion controller reduces sending pressure without waiting for a long RTO and full restart."]],
-        answer: "Duplicate ACKs provide positive evidence that later data arrived around a gap. Fast retransmit uses that evidence to resend the missing range sooner than an RTO would.",
+        steps: [["Create gap", "missing sequence", "The receiver continues acknowledging the next byte it needs."], ["Observe progress", "duplicate ACKs", "In this example, each out-of-order segment prompts another ACK naming the same next expected byte."], ["Infer loss", "fast retransmit", "Repeated evidence makes isolated loss more likely than mere reordering, so the sender repairs early."], ["Control rate", "fast recovery", "The congestion controller reduces sending pressure without waiting for a long RTO and full restart."]],
+        answer: "Three duplicate ACKs suggest that later data reached the receiver while an earlier range is missing. Classic TCP fast retransmit can resend that range before the timer expires. Reordering can produce the same signal.",
         takeaway: "Modern TCP commonly uses SACK information as well, allowing the sender to identify several missing ranges precisely."
       },
       {
@@ -111,7 +111,7 @@
         q: "Why does an unsolicited inbound packet usually fail through a port-translating NAT?",
         setup: "The NAT has one public address and no static port-forwarding rule.",
         steps: [["Create outbound flow", "inside tuple", "An internal packet lets the NAT create a state mapping to a chosen public port."], ["Return traffic", "mapping hit", "Replies matching the expected external tuple can be translated back to the internal host."], ["Receive unsolicited", "no mapping", "A new inbound packet names only the public address and port; no state identifies an internal destination."], ["Drop", "ambiguous/policy", "The NAT discards it unless configuration or a traversal protocol established a mapping."]],
-        answer: "Translation is stateful. Without a matching dynamic entry or static forwarding rule, the NAT cannot determine an authorized internal endpoint.",
+        answer: "Translation is stateful. Without a matching dynamic entry or static forwarding rule, the NAT cannot identify a unique internal destination.",
         takeaway: "NAT incidentally restricts reachability but is not a substitute for an explicit firewall policy."
       },
       {
@@ -131,9 +131,9 @@
         takeaway: "A correct routing algorithm at steady state can still exhibit temporary inconsistency during convergence."
       },
       {
-        q: "Why does BGP often reject the path with the fewest AS hops?",
+        q: "Why might BGP choose a longer AS path?",
         setup: "A router learns several reachable paths for the same prefix.",
-        steps: [["Import", "apply policy", "Routes from customers, peers, and providers receive different local preferences."], ["Select", "LOCAL_PREF first", "A higher-policy route can win before AS-path length is compared."], ["Tie-break", "attributes", "AS path, origin, MED, eBGP/iBGP status, IGP cost, and deterministic tie-breaks may follow."], ["Export", "business policy", "The chosen route is advertised only where export policy permits, often following valley-free relationships."]],
+        steps: [["Import", "apply policy", "In this example the operator assigns a higher local preference to customer routes."], ["Select", "LOCAL_PREF first", "A higher-policy route can win before AS-path length is compared."], ["Tie-break", "attributes", "AS path, origin, MED, eBGP/iBGP status, IGP cost, and deterministic tie-breaks may follow."], ["Export", "business policy", "The chosen route is advertised only where export policy permits, often following valley-free relationships."]],
         answer: "BGP is policy routing between autonomous systems. AS-path length is one decision attribute, commonly considered after local preference.",
         takeaway: "The Internet path is an economic and administrative decision as well as a reachability calculation."
       },
@@ -145,11 +145,11 @@
         takeaway: "Distance vector exchanges conclusions; link state distributes evidence about topology."
       },
       {
-        q: "Why can traceroute show different forward and return paths?",
+        q: "Does traceroute reveal the route each reply took back?",
         setup: "Probes leave with increasing TTL values and routers return ICMP Time Exceeded messages.",
         steps: [["Expire", "TTL reaches zero", "A router discards the probe and generates an ICMP response."], ["Return", "independent routing", "That ICMP packet is routed back according to the router's own forwarding table."], ["Load balance", "flow hashing", "Different probe headers may select different equal-cost forward paths unless the tool preserves the flow key."], ["Observe", "one address per reply", "Displayed hops identify response sources, not a guaranteed symmetric circuit."]],
-        answer: "IP routing is destination based and can be asymmetric. Traceroute combines a forward probe path with independently routed return messages, and load balancing can add variation.",
-        takeaway: "Missing stars may mean filtering, rate limiting, or return-path failure; they do not prove the corresponding forward hop is absent."
+        answer: "No. Each response identifies a replying interface and gives a round-trip time. The reply can take a different route back. Ordinary traceroute does not list those return hops.",
+        takeaway: "An asterisk means a reply did not arrive in time. Filtering, rate limits or a lost reply can all produce one. A later hop may still respond."
       }
     ],
     6: [
@@ -235,10 +235,10 @@
         takeaway: "Forward secrecy does not protect a currently compromised endpoint or sessions whose live traffic keys were stolen."
       },
       {
-        q: "Why does signing a password once still permit replay authentication?",
+        q: "Why should a sign-in proof be tied to this session?",
         setup: "A client sends the same valid proof whenever it logs in.",
-        steps: [["Record", "valid proof", "An attacker captures the signed or MACed credential exchange."], ["Replay", "identical bytes", "The attacker resends it later without learning the secret or forging a signature."], ["Verify", "cryptography passes", "The server confirms authenticity but has no evidence that the proof belongs to the current session."], ["Add freshness", "nonce + context", "The server challenges with an unpredictable nonce; the client proves over the nonce, identities, role, and transcript."]],
-        answer: "Cryptographic validity proves who could create a message, not when it was created. A fresh challenge, sequence, timestamp policy, or channel-bound transcript is needed to reject reuse.",
+        steps: [["Record", "valid proof", "An attacker captures the signed or MACed credential exchange."], ["Replay", "identical bytes", "The attacker resends it later without learning the secret or forging a signature."], ["Verify", "cryptography passes", "The server confirms authenticity but has no evidence that the proof belongs to the current session."], ["Add freshness", "nonce + context", "The server sends a fresh, unpredictable challenge. The client authenticates that challenge together with the session context."]],
+        answer: "A valid old proof can still pass a signature check. The service also checks that the proof matches the current challenge and session, and accepts it only once.",
         takeaway: "Authentication must bind identity, freshness, negotiated parameters, and the intended session together."
       }
     ]

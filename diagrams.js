@@ -282,25 +282,25 @@ const networkDiagram = (() => {
   function domain(step) {
     return node(97,249,'laptop','Browser',166)+node(309,244,'server','Resolver',148)+
       send(171,227,238,227,iris,0,.11)+send(238,263,171,263,teal,.89,1)+
-      pill(197,117,'example.org?',lavender,21)+pill(194,410,step===2?'192.0.2.8':'Address?',mint,21)+
-      ['Root','.org','Authority'].map((name,i)=>{
+      pill(197,117,'example.com?',lavender,21)+pill(194,410,step===2?'192.0.2.8':'Address?',mint,21)+
+      ['Root','.com','Authority'].map((name,i)=>{
         const y=73+158*i,x=367,v=173+i*63;
         const query=`M${x} ${v}L545 ${y}`,answer=`M545 ${y+16}L${x} ${v+16}`;
         return track(query,iris)+track(answer,teal)+travel(query,iris,.11+i*.26,.24+i*.26)+
           travel(answer,teal,.24+i*.26,.37+i*.26)+node(612,y,'server',name,119)+
           pill(451,[75,174,421][i],['1  Root','2  TLD','3  Zone'][i],i===step?peach:paper,17);
-      }).join('')+note(['The browser asks its resolver for an address.','Each referral points to the next name server.','Example A record · example.org → 192.0.2.8'][step]);
+      }).join('')+note(['The browser asks its resolver for an address.','Each referral points to the next name server.','Example A record · example.com → 192.0.2.8'][step]);
   }
   function routes(l,k) {
-    const s=l.slug,bgp=s==='bgp',change=['overview','ospf'].includes(s),via=bgp||(change?k===2:k>0);
+    const s=l.slug,bgp=s==='bgp',change=['overview','ospf'].includes(s),via=bgp||change||k>0;
     const alternate='M211 239L302 146M418 146L506 239',direct='M236 309H488';
-    const cost=change?(via?s==='overview'?'Link down':'Cost 12':'Cost 4'):s==='algorithms'?'Cost 9':'Cost 8';
+    const cost='Cost 8';
     const a=bgp?'AS 1':'A', b=bgp?'Customer':'B',c=bgp?'AS 3':'C';
     const pin=(x,y,label,info)=>inspect(label,info,rect(x-92,y-158,184,165,'transparent')+pill(x,y,label,'#ffffff',22));
     const packet=dot(0,0,15,'#ffffff')+cube(via?teal:iris);
     let summary=k===2?l.example:l.captions[k];
     if(!bgp&&!change) summary=via?(s==='algorithms'?'Via B · 2 + 4 = 6':'Via B · 2 + 3 = 5') :
-      (s==='algorithms'?'First option · direct cost 9':'First option · direct cost 8');
+      (s==='algorithms'?'First option · direct cost 8':'First option · direct cost 8');
     if(!bgp&&!change&&k===2) summary=l.example;
     return artwork('routes')+
       (via?lane(alternate,'#007968')+path(direct,'#394873',4,'none','6 9'):lane(direct)+path(alternate,'#394873',4,'none','6 9'))+
@@ -309,7 +309,7 @@ const networkDiagram = (() => {
       pin(575,361,c,'This is the destination of the packet.')+
       pill(178,140,bgp?'Customer':'Cost 2',via?mint:paper,20)+
       pill(533,140,bgp?'Peer':s==='algorithms'?'Cost 4':'Cost 3',via?mint:paper,20)+
-      pill(360,via?309:265,bgp?'Provider':cost,change&&via?rose:peach,20)+
+      pill(360,via?309:265,bgp?'Provider':cost,peach,20)+
       (via?travel('M211 239L302 146',teal,0,.5,packet)+travel('M418 146L506 239',teal,.5,1,packet):travel(direct,iris,0,1,packet))+
       g(360,437,pill(0,0,summary,paper,20));
   }
@@ -330,7 +330,7 @@ const networkDiagram = (() => {
   function streams(l,k) {
     const tcp=l.slug==='tcp', file=l.slug==='transport-choice', video=l.slug==='streaming';
     const rows=tcp?['App write · 5,000 bytes','TCP segments · bytes']:file?['Live audio · skip late data','File · recover missing data']:
-      video?['High quality · 6 Mb/s','Lower quality · 3 Mb/s']:['Stream A · page','Stream B · photo'];
+      video?['High quality · 6 Mb/s','Lower quality · 3 Mb/s']:['Stream A · photo','Stream B · text'];
     return node(99,98,'server','Sender',154)+node(621,98,'laptop',video?'Player':'Receiver',167)+
       send(180,116,531,116)+pill(360,70,tcp?'5,000 bytes':video?'1 s segments':file?'Delivery needs':'QUIC streams',lavender)+
       rows.map((title,j)=>{

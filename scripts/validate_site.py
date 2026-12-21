@@ -1,5 +1,8 @@
 """Check published local links, lesson coverage, assets, and example code parity."""
 from collections import Counter
+from reader_copy import readings
+from lesson_checks import TRANSFER_CHECKS
+from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
@@ -33,6 +36,12 @@ class Page(HTMLParser):
 pages = {p.name: Page(p) for p in DIST.glob('*.html')}
 errors, checked = [], 0
 for name, p in pages.items():
+    html = p.path.read_text()
+    header = html.partition('<header')[2].partition('</header>')[0]
+    if ('>Computer Networks<' not in header or 'CN Visualized' in html
+            or header.count('href="https://alakesh-kalita.github.io/"') != 1
+            or '>Alakesh Kalita<' not in header):
+        errors.append(f'{name}: check the course title and author link')
     if p.h1 != 1 or not p.meta:
         errors.append(f'{name}: expected one h1 and a description')
     errors.extend(f'{name}: duplicate id {key}' for key, count in Counter(p.ids).items() if count > 1)
@@ -51,6 +60,19 @@ for name, p in pages.items():
             if required not in p.ids:
                 errors.append(f'{name}: missing {required}')
         raw = p.path.read_text()
+        chapter = int(p.path.stem.removeprefix("chapter"))
+        sections = readings(chapter)
+        if raw.count('class="reading-check"') != len(sections):
+            errors.append(f'{name}: expected one practice question per section')
+        for slug in sections:
+            prompt, answer, _, reason = TRANSFER_CHECKS[f'{chapter}-{slug}']
+            lesson_html = raw.partition('id="' + slug + '"')[2].partition('</section>')[0]
+            if not all(escape(s) in lesson_html for s in [prompt, answer, reason, *sections[slug]]):
+                errors.append(f'{name}: stale reading or answer for {slug}')
+            if slug not in p.ids or 'explore-' + slug not in p.ids:
+                errors.append(f'{name}: missing reading or details for {slug}')
+        if raw.count('class="reading-example"') != len(sections):
+            errors.append(f'{name}: expected one worked example per reading')
         for obsolete in ['ACK frames are not themselves acknowledged', 'one address per attached subnet', 'separate encryption spaces']:
             if obsolete in raw:
                 errors.append(f'{name}: obsolete explanation: {obsolete}')
@@ -60,7 +82,6 @@ assert len(re.findall(r'^\s+q:', bank, re.M)) == 32
 from content_supplements import QUESTIONS
 total = sum(map(len, QUESTIONS.values()))
 assert f'{total} essential answers' in (DIST / 'index.html').read_text()
-from html import escape
 for p in (DIST / 'examples').glob('*.py'):
     assert escape(p.read_text()) in (DIST / 'chapter2.html').read_text(), f'{p.name}: displayed and downloadable code differ'
     compile(p.read_text(), str(p), 'exec')

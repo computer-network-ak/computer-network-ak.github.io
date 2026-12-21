@@ -4,7 +4,8 @@ from pathlib import Path
 import re
 from content_supplements import QUESTIONS, REFERENCES
 from layer_details import LAYER_DETAILS
-from concept_foundations import FOUNDATIONS
+from reader_copy import CHAPTERS, readings
+from lesson_checks import TRANSFER_CHECKS
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist' if (ROOT / 'dist' / 'index.html').is_file() else ROOT
@@ -46,10 +47,9 @@ TABLES = {
 
 # Keep the byte budget beside the network-layer addressing examples.
 TABLES[4] += (
-    '<div id="mtu-header-budget"><h3>Why 1500-byte MTU and 1460-byte TCP MSS?</h3>'
-    '<p><strong>1500 bytes is the conventional Ethernet payload limit.</strong> When Ethernet carries IP directly, that payload is the entire IP packet, including its IP header. It is a standardized link-format choice, not a limit calculated from the IPv4 address size or the TCP header. Larger packets amortize framing and processing overhead; smaller packets limit the time one transmission occupies a link and require less buffering. These are the engineering tradeoffs behind choosing a bounded frame size; they do not mathematically single out 1500. Compatibility with the established Ethernet format explains why this value remains common.</p>'
-    '<p>MTU means <strong>Maximum Transmission Unit</strong>: here, the largest IP packet a link can carry without IP fragmentation. Other links, tunnels, and configured jumbo frames can have different MTUs. Path MTU is the smallest link MTU along the path. See <a href="https://www.rfc-editor.org/rfc/rfc894.html">RFC 894: IP over Ethernet</a>.</p>'
-    '<div class="worked-example"><h4>Follow the bytes: untagged Ethernet, IPv4, TCP, no options</h4>'
+    '<div id="mtu-header-budget"><h3>How much TCP data fits in a 1,500-byte packet?</h3>'
+    '<p>The <strong>maximum transmission unit (MTU)</strong> is the largest IP packet a link can carry without fragmentation. Standard Ethernet usually allows 1,500 bytes, including the IP header. The smallest link MTU on a route sets its path MTU. <a href="https://www.rfc-editor.org/rfc/rfc894.html">RFC 894</a> defines the Ethernet limit.</p>'
+        '<div class="worked-example"><h4>Untagged Ethernet with IPv4, TCP and no options</h4>'
     '<p><code>14 Ethernet + [20 IPv4 + 20 TCP + 1460 TCP data] + 4 FCS = 1518 bytes</code></p>'
     '<p>The bracketed IP packet is <strong>1500 bytes</strong>. TCP MSS counts only TCP data: <strong>1500 − 20 − 20 = 1460 bytes</strong>. The complete TCP segment is 1480 bytes. Do not subtract the Ethernet header or FCS again: both are already outside the IP MTU.</p></div>'
     + table('Which headers count toward the IP MTU?', ['Component', 'Size', 'Purpose and counting rule'], [
@@ -67,19 +67,18 @@ TABLES[4] += (
         ['IPv6, no extension headers or TCP options', '1500 − 40 − 20', '1440 bytes'],
         ['An effective IPv4 path MTU of 1492', '1492 − 20 − 20', '1452 bytes']])
     + '<p>The IPv6 base header is fixed at 40 bytes: version/traffic class/flow label, payload length, next header, hop limit, and two 16-byte addresses. Extension headers consume additional space. Unlike IPv4, its base header has no checksum. UDP has an 8-byte header and no TCP MSS option; with minimum IPv4 headers, its unfragmented payload budget at MTU 1500 is 1472 bytes.</p>'
-    '<p>Each endpoint advertises its receive MSS in a SYN-bearing segment; the values can differ by direction. The advertised value normally subtracts only fixed IP and TCP headers. The sender must then reduce actual data for options it uses and respect the path MTU as well as the peer limit. Thus an advertised MSS of 1460 can coexist with 1448-byte data segments when TCP options occupy 12 extra bytes. MSS is a ceiling, not a requirement to fill every segment. See <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.7.1">RFC 9293, section 3.7.1</a>.</p>'
+    '<p>Each endpoint can advertise its receive MSS in a SYN segment. The two limits can differ. The advertised value normally subtracts only fixed IP and TCP headers. The sender must then reduce actual data for options it uses and respect the path MTU as well as the peer limit. Thus an advertised MSS of 1460 can coexist with 1448-byte data segments when TCP options occupy 12 extra bytes. MSS is a ceiling, not a requirement to fill every segment. See <a href="https://www.rfc-editor.org/rfc/rfc9293.html#section-3.7.1">RFC 9293, section 3.7.1</a>.</p>'
     '<p>Tunnel headers consume outer-packet space and may lower the inner MTU. TCP segmentation happens at the sender; IP fragmentation is a separate operation. IPv4 routers may fragment if permitted, whereas IPv6 routers return Packet Too Big instead. Path MTU discovery helps the sender choose packets that fit.</p>'
     '<p><strong>Quick check:</strong> Is 1460 always the maximum? No. It is the familiar IPv4/TCP result for MTU 1500 with minimum headers. With a 9000-byte IP MTU and minimum headers, the corresponding budget is 8960 bytes, if the peer and path support it.</p></div>'
 )
 
 def render_essentials(n):
     out = ['<section class="chapter-section essentials" id="essential-details">',
-           '<h2><span>Essential details</span> Details that matter</h2>',
-           '<p>Check the short answer, then the scope and exceptions. These distinctions prevent common mistakes in exams, interviews, and troubleshooting.</p>',
+           '<h2><span>Essential details</span> Common questions</h2>',
+           '<p>Choose a question to see the answer.</p>',
            TABLES.get(n, ''), '<div class="qa-list">']
     for i, (slug, q, a) in enumerate(QUESTIONS[n], 1):
-        opened = ' open' if i == 1 else ''
-        out.append(f'<details class="qa-item" id="{slug}"{opened}><summary><span class="qa-number">{i:02}</span>{escape(q)}</summary><div class="qa-answer"><p>{a}</p><a class="answer-permalink" href="#{slug}">Link to this answer</a></div></details>')
+        out.append(f'<details class="qa-item" id="{slug}"><summary><span class="qa-number">{i:02}</span>{escape(q)}</summary><div class="qa-answer"><p>{a}</p><a class="answer-permalink" href="#{slug}">Link to this answer</a></div></details>')
     out.append('</div></section>')
     return '\n'.join(out)
 
@@ -94,17 +93,15 @@ def render_layer_details(n):
                          for label, url in lesson['sources'])
     return ('<section class="chapter-section scan-section" id="layer-details">'
             '<h2><span>Sizes, headers &amp; limits</span> ' + escape(lesson['title']) + '</h2>'
-            '<p>Understand the reason behind each number. Header sizes belong to specific protocols; '
-            'worked examples state the assumptions needed to use them.</p>'
             '<div class="scan-grid">' + cards + '</div>'
             '<div class="worked-example"><h3>' + escape(title) + '</h3><p>' + escape(body) + '</p></div>'
             '<p class="table-note">Primary references: ' + sources + '</p></section>')
 
 def render_sources(n):
     return ('<section class="chapter-section sources" id="sources"><h2><span>Further reading</span> Standards and references</h2>'
-            '<p>Use these primary references for protocol details and exceptions. Standards evolve; follow each RFC’s updates and errata for implementation work.</p><ul>' +
+            '<p>Check the standards for protocol details, updates and corrections.</p><ul>' +
             ''.join(f'<li><a href="{url}">{escape(title)}</a></li>' for title, url in REFERENCES[n]) +
-            '</ul><p class="review-date">Content reviewed September 2026. Examples state their simplifying assumptions; animations are teaching models.</p></section>')
+            '</ul><p class="review-date">The animations simplify real networks to show one concept at a time.</p></section>')
 
 def replace_block(text, key, markup, before):
     start, end = f'<!-- {key}:start -->', f'<!-- {key}:end -->'
@@ -114,27 +111,37 @@ def replace_block(text, key, markup, before):
     assert before in text, before
     return text.replace(before, block + '\n' + before, 1)
 
-def render_foundations(text, n):
-    for section_id, (definition, mechanism, example) in FOUNDATIONS[n].items():
-        key = 'foundation-' + section_id
-        start, end = f'<!-- {key}:start -->', f'<!-- {key}:end -->'
-        markup = ('<div class="concept-foundation">'
-                  '<p><strong>Definition.</strong> ' + escape(definition) + '</p>'
-                  '<p><strong>How it works.</strong> ' + escape(mechanism) + '</p>'
-                  '<p><strong>Example.</strong> ' + escape(example) + '</p></div>')
-        block = start + markup + end
-        if start in text:
-            text = re.sub(re.escape(start) + r'.*?' + re.escape(end), lambda _: block, text, flags=re.S)
-        else:
-            pattern = r'(<section[^>]*id="' + re.escape(section_id) + r'"[^>]*>\s*<h2>.*?</h2>)'
-            text, count = re.subn(pattern, lambda m: m.group(1) + block, text, count=1, flags=re.S)
-            assert count == 1, (n, section_id)
+def render_readings(text, n):
+    # Keep the hand-authored tables and simulations in the chapter HTML.
+    # Only the short reading and its navigation are generated.
+    text = re.sub(r'<p class="chapter-intro">.*?</p>',
+                  '<p class="chapter-intro">' + escape(CHAPTERS[n][0]) + '</p>', text, count=1, flags=re.S)
+    for slug, (title, explanation, example, more) in readings(n).items():
+        pattern = (r'(<section class="chapter-section[^"]*" id="' + re.escape(slug) +
+                   r'">\s*<h2><span[^>]*>.*?</span>).*?</h2>(.*?)</section>')
+        match = re.search(pattern, text, re.S)
+        assert match, (n, slug)
+        body = match[2].strip()
+        if body.startswith('<div class="reading">'):
+            body = body.split('<!-- lesson-material -->', 1)[1].strip()
+            body = body.split('</summary>', 1)[1].removesuffix('</details>').strip()
+        question, answer, _, reason = TRANSFER_CHECKS[f'{n}-{slug}']
+        brief = ('<div class="reading"><div class="reading-text"><p>' + escape(explanation) +
+                 '</p><p class="reading-example"><strong>Example</strong> ' + escape(example) +
+                 '</p><details class="reading-check"><summary><strong>Apply it</strong>' +
+                 escape(question) + '</summary><p><strong>' + escape(answer) +
+                 '</strong> ' + escape(reason) + '</p></details></div></div>')
+        extra = (f'<details class="lesson-extra" id="explore-{slug}"><summary>' + escape(more) +
+                 '</summary>\n' + body + '\n</details>')
+        section = (match[1] + ' ' + escape(title) + '</h2>\n' + brief +
+                   '\n<!-- lesson-material -->\n' + extra + '\n</section>')
+        text = text[:match.start()] + section + text[match.end():]
     return text
 
 def main():
     for n in QUESTIONS:
         path = DIST / f'chapter{n}.html'
-        s = render_foundations(path.read_text(), n)
+        s = render_readings(path.read_text(), n)
         marker = re.search(r'<section[^>]*id="book-scan"[^>]*>', s).group()
         s = replace_block(s, 'essentials', render_essentials(n), marker)
         s = replace_block(s, 'layer-details', render_layer_details(n), marker)
@@ -142,10 +149,10 @@ def main():
             s = s.replace('<li><a href="#book-scan">', '<li><a href="#layer-details">Sizes, headers &amp; limits</a></li><li><a href="#book-scan">', 1)
         s = replace_block(s, 'sources', render_sources(n), '<nav class="chapter-nav"')
         if '<a href="#essential-details">' not in s:
-            s = s.replace('<li><a href="#book-scan">', '<li><a href="#essential-details">Details that matter</a></li><li><a href="#book-scan">', 1)
+            s = s.replace('<li><a href="#book-scan">', '<li><a href="#essential-details">Common questions</a></li><li><a href="#book-scan">', 1)
             s = s.replace('</ol></div></aside>', '<li><a href="#sources">Standards &amp; references</a></li></ol></div></aside>', 1)
         # Count core lessons consistently, excluding the concept check and supplements.
-        lessons = len(re.findall(r'<span[^>]*>' + str(n) + r'\.\d+</span>', s)) - 1
+        lessons = len(readings(n))
         s = re.sub(r'\d+ (?:connected topics|core lessons)', f'{lessons} core lessons', s, count=1)
         # Preserve the full existing reference while removing it from the linear reading burden.
         match = re.search(r'(<section[^>]*id="master-reference"[^>]*>)(.*?)(</section>)', s, re.S)

@@ -200,7 +200,7 @@
 
   if (!document.querySelector('script[src^="critical-questions.js"]')) {
     const criticalScript = document.createElement("script");
-    criticalScript.src = "critical-questions.js?v=35";
+    criticalScript.src = "critical-questions.js?v=36";
     document.head.appendChild(criticalScript);
   }
 
@@ -228,25 +228,21 @@
   chapterSections.forEach((section) => observer.observe(section));
 
   const search = $("#chapterSearch");
-  let activeFilter = "all";
+  // Treat WiFi and Wi-Fi, and common spelling variants, as the same search.
+  const searchWords = text => text.toLowerCase().replace(/wi[ -]?fi/g, "wifi").replace(/e-mail/g, "email").trim().split(/\s+/);
   function filterChapters() {
     if (!search) return;
-    const query = search.value.trim().toLowerCase();
+    const terms = searchWords(search.value);
     let count = 0;
     $$(".chapter-card").forEach((card) => {
-      const matchesText = `${card.textContent} ${card.dataset.tags || ""}`.toLowerCase().includes(query);
-      const matchesFilter = activeFilter === "all" || (card.dataset.tags || "").includes(activeFilter);
-      card.hidden = !(matchesText && matchesFilter);
+      const words = searchWords(card.textContent + " " + (card.dataset.tags || "")).join(" ");
+      card.hidden = !terms.every(term => words.includes(term));
       if (!card.hidden) count += 1;
     });
     $("#emptyState").hidden = count > 0;
   }
   search?.addEventListener("input", filterChapters);
-  $$("[data-filter]").forEach((button) => button.addEventListener("click", () => {
-    activeFilter = button.dataset.filter;
-    $$("[data-filter]").forEach((item) => item.classList.toggle("active", item === button));
-    filterChapters();
-  }));
+
 
   $$(".formula-cards button").forEach((card) => {
     card.addEventListener("click", () => {
