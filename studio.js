@@ -135,7 +135,7 @@ function createStudio(kit){
             const empty=!share&&b&&i%2,slot=empty?'Idle':b||!(i%2)?'A':'B';
             const x=98+113*i;
             return round(x-52,y-33,104,66,'#8192b822',12,'#a7b4d0',1.5)+
-              label(x,y,share?'?':i%2?'B':'A',22,muted)+
+              during(0,i+(empty?.39:.07),label(x,y,share?'?':i%2?'B':'A',22,muted))+
               (empty?during(i+.39,6,tag(x,y,slot,'gold',103,66)):
                 slide(tag(0,0,slot,slot==='A'?'purple':'green',103,66),[[i+.07,x,y-35],[i+.4,x,y],[6,x,y]]));
           })+events(times,i=>label(714,y-59,(i+1-(!share&&b?Math.floor((i+1)/2):0))+' used',21,green,138,'end'))+
@@ -179,7 +179,7 @@ function createStudio(kit){
         const canUse=i===0||!missing||(unlock&&!recover&&i>1);
         return tag(x,126,labels[i]+(recover?' ✓':''),'purple',130,48)+line('M'+x+' 156v85','#a3acc5',3,'5 7')+
           round(x-66,254,132,57,'#99a5ce24',10,'#a3acc5')+
-          slide(unit(labels[i],i>1?'mint':'violet',51),[[t,x,150],[t+.36,x,202],...(!lost?[[t+.63,x,268]]:[])])+
+          slide(unit(labels[i],i>1?'mint':'violet',51),[[t,x,177],[t+.36,x,202],...(!lost?[[t+.63,x,268]]:[])])+
           during(t+.64,6,tag(x,282,lost?'Gap':labels[i],lost?no:canUse?yes:'gold',130,55))+
           (lost?during(t+.37,6,dot(x,204,16,coral)+label(x,204,'×',23,'white')):'')+
           during(3.35,6,label(x,340,lost?'Missing':canUse?'Ready':'Held',21,lost?red:canUse?green:muted));
@@ -226,10 +226,10 @@ function createStudio(kit){
     const names=tcp?Array.from({length:count},(_,i)=>i*chunk+'–'+((i+1)*chunk-1)):[...'HELLO'];
     const dx=650/count;
     const art=guide(36,tcp?'A 5,000-byte write':'One message   ·   five bytes',tcp?'Segment payload limit   '+chunk+' bytes':'Echo server expects five bytes')+
-      tag(380,133,tcp?'Byte offsets   0–4999':'H E L L O','purple',650,50)+
+      tag(380,119,tcp?'Byte offsets   0–4999':'H E L L O','purple',650,42)+
       each(count,i=>{
-        const x=55+dx*(i+.5),t=.65+i*.43;
-        return slide(tag(0,0,names[i],i%2?'gray':'purple',dx-5,48),[[t,x,133],[t+.46,x,222],[4.1,x,222]])+
+        const x=55+dx*(i+.5),t=1+i*.33;
+        return slide(tag(0,0,names[i],i%2?'gray':'purple',dx-5,48),[[t,x,169],[t+.38,x,222],[4.2,x,222]])+
           during(3.03+i*.13,6,tag(x,311,tcp?chunk+' B':names[i],yes,dx-5,49));
       })+changes([[0,label(380,367,'Application write',21,muted)],[3,label(380,367,'Receiver   ·   ordered bytes',21,green)],[4.2,
         (tcp||!b ? tag(185,222,tcp?'Read 2,000 B':'Read HE','gold',254,48)+

@@ -40,7 +40,8 @@ const remote = diagram.render(lessons[0],0,true);
 assert(home.includes('Explore Printer') && !home.includes('Explore Server'));
 assert(remote.includes('Explore Server') && !remote.includes('Explore Printer'));
 function checkAssets(svg, route) {
-  const stages = svg.match(/data-steps="([^"]+)"/)?.[1].split('|') || ['Start','Change','Result'];
+  const stages = svg.match(/data-steps="([^"]+)"/)?.[1].split('|');
+  assert(stages,route+' needs named playback stages');
   const captions = svg.match(/data-notes="([^"]+)"/)?.[1].split('|') || [];
   const duration = Number(svg.match(/data-duration="([\d.]+)"/)?.[1]);
   assert.equal(captions.length,stages.length,route+' needs a caption for each stage');
@@ -176,7 +177,9 @@ const quizPanel={
   setAttribute(){},querySelectorAll:()=>answerButtons,querySelector:()=>feedback
 };
 const renderQuiz=runInNewContext(quizSource+'\n( (l,p,w,o) => { lesson=l; position=p; web=w; offline=o; quiz(); } )',
-  {icon:()=>'', $:()=>quizPanel,matchMedia:()=>({matches:true})});
+  {icon:()=>'', $:id=>id==='quiz'?quizPanel:{},matchMedia:()=>({matches:true}),
+   courseLessons:lessons,key:l=>l.chapter+'-'+l.slug,intro:Array(6),total:lessons.length,
+   completed:new Set(),read:()=>null,save:()=>{}});
 for(const l of lessons) {
   for(const apply of [false,true]) {
     const [question,answer,distractor,reason]=apply?l.apply:l.check;
@@ -204,3 +207,49 @@ for(let n=1;n<=8;n++){
   }
 }
 console.log('PASS: both answers, feedback and replay in 120 questions, and complete steps for 32 lab problems.');
+
+// Practice reuses the lesson controls. Test every chapter and the retry queue
+// without relying on browser storage or a network connection.
+const answersForMock=()=>[0,1].map(()=>({firstElementChild:{},focus(){},setAttribute(){}}));
+const nextQuestion={},practiceAnswers=answersForMock();
+const practiceRoot={...quizPanel,querySelectorAll:()=>practiceAnswers,querySelector:s=>s==='button'?practiceAnswers[0]:feedback};
+const resultRoot={querySelector:s=>s==='.practice-next'?nextQuestion:s==='.practice-question'?practiceRoot:{focus(){}}};
+const tmpStore=new Map();
+const ids={results:resultRoot,quiz:quizPanel,progress:{},'panel-title':{},query:{value:''},'library-mode':{hidden:true}};
+const chapters=Array.from({length:8},(_,i)=>String(i+1));
+const context={
+  icon:()=>'', $:id=>ids[id],matchMedia:()=>({matches:true}),chapters,courseLessons:lessons,
+  key:l=>l.chapter+'-'+l.slug,url:l=>'lesson-'+l.number,intro:Array(6),total:lessons.length,
+  completed:new Set(),read:k=>tmpStore.get(k),save:(k,v)=>tmpStore.set(k,v),
+  lesson:lessons[0],position:0,web:false,offline:false
+};
+const quizAPI=()=>runInNewContext(quizSource+'\n({practice,review})',context);
+const {practice,review}=quizAPI();
+let rounds=0;
+for(let i=1;i<=8;i++){
+  practice(String(i));
+  for(const l of lessons.filter(l=>l.chapter===i)){
+    const [prompt,yes,no]=l.apply;
+    const html=practiceRoot.innerHTML;
+    assert(html.includes(prompt),prompt);
+    const right=Number(html.indexOf('</span>'+yes+'</button>')>html.indexOf('</span>'+no+'</button>'));
+    assert.equal(nextQuestion.disabled,true);
+    practiceAnswers[1-right].onclick();
+    assert(nextQuestion.disabled&&review.size===1);
+    assert.equal(tmpStore.get('review').length,1);
+    practiceAnswers[right].onclick();
+    assert(!nextQuestion.disabled&&review.size===0);
+    nextQuestion.onclick();
+    rounds++;
+  }
+  assert(resultRoot.innerHTML.includes('Round complete'));
+}
+assert.equal(rounds,60);
+const searchSource=tutorial.slice(tutorial.indexOf('  function entry('),tutorial.indexOf("  $('library-mode').querySelectorAll"));
+const searchAPI=runInNewContext(searchSource+'\nsearch',{...context});
+for(const [words,id] of [['transmission control protocol',18],['subnet mask',25],['Wi-Fi backoff',47],['Dijkstra',31],['TCP window',20],['TLS certificate',57]]){
+  ids.query.value=words;
+  searchAPI();
+  assert(resultRoot.innerHTML.startsWith('<a href="lesson-'+id+'">'),words+' has the wrong first result');
+}
+console.log('PASS: all 60 practice questions, retry tracking and topic search.');

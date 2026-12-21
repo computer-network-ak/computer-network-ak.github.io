@@ -204,3 +204,6 @@ body:has(.figure-modal[open]) {overflow:hidden}
 .reading-check[open] summary::after {content:"−"}
 .reading-check strong {display:block;color:var(--accent-dark);font-size:.9rem;margin-bottom:3px}
 .reading-check p {padding:9px 12px;background:var(--accent-soft);border-radius:10px}
+/* Long DNS names and example URLs must not set the chapter's column width. */
+.deep-grid .deep-card {min-width:0;overflow-wrap:anywhere}
+.deep-grid .deep-card code {white-space:normal;overflow-wrap:anywhere}

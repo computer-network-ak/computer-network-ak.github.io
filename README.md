@@ -6,6 +6,12 @@ Work through 60 lessons and 183 animated steps. Each lesson has a live example, 
 
 Try [Inside a Router](https://computer-network-ak.github.io/#/4-router/3). Predict whether two packets can leave in the same turn. Compare the shared and separate output settings, then check your prediction.
 
+## Explore and practice
+
+Open the [Playground](https://computer-network-ak.github.io/?playground) for eight hands-on experiments. Try [subnet boundaries](https://computer-network-ak.github.io/#/4-ipv4/3/lab) or [Wi-Fi contention](https://computer-network-ak.github.io/#/7-wifi/3/lab). Use the transcript button beside playback speed to read the sequence and jump to a stage.
+
+Exercises offers one practice round per chapter. The progress panel lists unfinished lessons and questions to retry. The browser stores progress locally.
+
 ## Preview and publish
 
 Run `python3 -m http.server 8000 --bind 127.0.0.1` from the repository root and open [the local preview](http://127.0.0.1:8000/). Press Ctrl+C to stop.
@@ -26,6 +32,7 @@ python3 scripts/render_lessons.py
 python3 scripts/render_supplements.py
 python3 scripts/validate_site.py
 node scripts/check_diagrams.mjs
+node scripts/check_labs.mjs
 ```
 
 Commit the generated pages and `lessons.js` with your edits. Update asset version query strings in the HTML and `app.js` when their dependencies change.

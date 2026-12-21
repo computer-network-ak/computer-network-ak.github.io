@@ -79,6 +79,10 @@
           control.setAttribute('aria-label',this.playing?'Pause figure':'Play figure');
         }
       };
+      mechanisms.addTranscript($('figcaption',player),experiment,()=>lesson.title,()=>{
+        state.playing=false;
+        state.sync();
+      });
       function tick(){
         const t=svg.getCurrentTime()%duration;
         mechanisms.sync(experiment,t);
@@ -161,6 +165,14 @@
     document.addEventListener('visibilitychange',()=>players.forEach(model=>model.sync()));
   }
 
+  // Keep anchored headings visible even after a navigation row wraps or the font loads.
+  const topbar=document.querySelector('.site-header');
+  if(topbar){
+    const measureHeader=()=>document.documentElement.style.setProperty('--reader-offset',
+      Math.ceil(topbar.getBoundingClientRect().height+16)+'px');
+    measureHeader();
+    if('ResizeObserver' in window)new ResizeObserver(measureHeader).observe(topbar);
+  }
   // Deep links must reveal answers inside native disclosures before scrolling.
   function revealHashTarget() {
     let id;

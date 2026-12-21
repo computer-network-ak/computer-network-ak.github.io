@@ -52,3 +52,18 @@
   .site-header .nav {padding-inline:10px}
   .site-header .author-link {padding-left:0}
 }
+html:has(.site-header) {scroll-padding-top:var(--reader-offset,96px)}
+@media (max-width:800px) {
+  .site-header .nav-links {align-items:center;gap:4px;flex-wrap:nowrap}
+  .site-header .nav-links a {font-size:13px;white-space:nowrap;padding:7px 8px}
+  .site-header .nav-links:has(li:nth-child(4)) a {padding-inline:4px;font-size:clamp(11px,3.3vw,13px)}
+  .site-header .nav {padding-block:8px}
+  .chapter-page .back-top {position:static;display:flex;align-items:center;gap:6px;opacity:1;pointer-events:auto;transform:none;margin:0 auto 20px}
+  .chapter-page .back-top span {display:inline}
+  .chapter-page .toc {scroll-margin-top:0}
+}
+@media (min-width:801px) and (max-width:1000px) {
+  .site-header .nav {gap:10px}
+  .site-header .nav-links {gap:4px}
+  .site-header .nav-links a {padding-inline:7px}
+}

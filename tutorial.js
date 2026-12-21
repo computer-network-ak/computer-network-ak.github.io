@@ -73,6 +73,17 @@
   const save = (k,v) => {try {localStorage.setItem('cn-'+k,JSON.stringify(v));} catch {}};
   const completed=new Set(read('completed') || []);
   let lesson, position, steps, paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const labDialog=$('lab-dialog');
+  let stopLab;
+  const labUrl=(l,step=2)=>url(l,step)+'/lab';
+  labDialog.onclose=()=>{
+    stopLab?.();
+    if(location.hash.endsWith('/lab')){
+      history.replaceState(null,'',url(lesson,position));
+      document.querySelector('.lab-link')?.focus({preventScroll:true});
+    }
+    motion();
+  };
   const panel=$('panel'), drawer=matchMedia('(max-width: 1100px), (max-height: 580px)');
   const lessonsFor = i=>courseLessons.filter(l=>l.chapter===i+1);
   const total=courseLessons.length;
@@ -85,7 +96,7 @@
       <small>${list.filter(l=>completed.has(key(l))).length}/${list.length}</small></summary>
       <ul>${list.map(l=>`<li><a href="${url(l)}" ${l===lesson?'aria-current="page"':''}><i class="${completed.has(key(l))?'done':''}">${completed.has(key(l))?icon('check'):''}</i>${l.title}</a></li>`).join('')}</ul></details>`;
     }).join('');
-    $('progress').innerHTML=`<div class="row"><strong>Progress</strong><small>${completed.size} / ${total}</small></div><progress aria-label="Completed lessons" value="${completed.size}" max="${total}"></progress>`;
+    progress();
     $('contents').querySelector('[aria-current]').scrollIntoView({block:'nearest'});
   }
   function showMenu(open) {
@@ -122,7 +133,7 @@
   }
   function motion() {
     cancelAnimationFrame(frame);
-    if(!paused && !document.hidden && !panel.open) {
+    if(!paused && !document.hidden && !panel.open && !labDialog.open) {
       lastTick=performance.now();
       frame=requestAnimationFrame(tick);
     }
@@ -132,6 +143,9 @@
   }
   document.addEventListener('visibilitychange',motion);
   panel.addEventListener('close',motion);
+  mechanisms.addTranscript(document.querySelector('.player'),$('experiment'),
+    ()=>$('figure-name').hidden?'Your home network':$('figure-name').textContent,
+    ()=>{paused=true;motion();});
   $('seek').oninput=()=>{paused=true;motion();seek(Number($('seek').value)/100);};
   $('replay').onclick=()=>{paused=false;seek(0);motion();};
   $('speed').onclick=()=>{
@@ -181,23 +195,35 @@
   ];
   const webCheck=['Which trip needs your internet provider?','Visiting the remote website','Printing to the local printer','Both trips start on Wi-Fi. Only the website request has to leave your local network.'];
   const answers=new Map();
-  function quiz() {
-    const first=lesson.number===1;
-    const applying=first ? position===0&&web&&!offline : position===2;
-    const [prompt,yes,no,why]=applying ? lesson.apply : first&&position ? extraChecks[position-1] : first&&web ? webCheck : lesson.check;
-    // Keep the order stable on replay without alternating the key by lesson number.
-    const rightFirst=Array.from(prompt).reduce((sum,c)=>sum+c.codePointAt(0),0)%2;
-    const choices=rightFirst?[yes,no]:[no,yes];
-    const label=applying?'Apply it':'Quick check';
-    $('quiz').setAttribute('aria-label',label);
-    $('quiz').innerHTML=`<div class="row"><strong>${icon('target')}${label}</strong></div>
+  const deck=courseLessons.flatMap(l=>[
+    {lesson:l,question:l.check,step:0,id:key(l)+'-check'},
+    {lesson:l,question:l.apply,step:l.number===1?0:2,id:key(l)+'-apply'}
+  ]);
+  [...extraChecks,webCheck].forEach((question,i)=>deck.push({
+    lesson:courseLessons[0],question,step:(i+1)%intro.length,id:'intro-'+i
+  }));
+  const byPrompt=new Map(deck.map(card=>[card.question[0],card]));
+  const storedReview=read('review');
+  const review=new Set((Array.isArray(storedReview)?storedReview:[]).filter(id=>deck.some(c=>c.id===id)));
+  function progress(){
+    $('progress').innerHTML=`<button data-panel="Progress" aria-haspopup="dialog">
+      <span class="row"><strong>Progress</strong><small>${completed.size} / ${total} ${icon('right')}</small></span>
+      <progress aria-label="Completed lessons" value="${completed.size}" max="${total}"></progress>
+      ${review.size?'<span class="retry-count">'+review.size+' to review</span>':''}</button>`;
+  }
+  function drawQuestion(root,card,label,practice=false,onAnswer){
+    const [prompt,yes,no,why]=card.question;
+    const order=Array.from(prompt).reduce((sum,c)=>sum+c.codePointAt(0),0)%2;
+    const choices=Boolean(order)!==practice?[yes,no]:[no,yes];
+    root.setAttribute('aria-label',label);
+    root.innerHTML=`<div class="row"><strong>${icon('target')}${label}</strong></div>
       <p>${prompt}</p><div class="options">${choices.map((answer,i)=>`<button><span>${'AB'[i]}</span>${answer}</button>`).join('')}</div>
       <div role="status" class="feedback" hidden></div>`;
-    const buttons=[...$('quiz').querySelectorAll('button')];
+    const buttons=[...root.querySelectorAll('button')];
     function select(index,show) {
       const correct=choices[index]===yes;
       answers.set(prompt,choices[index]);
-      const feedback=$('quiz').querySelector('.feedback');
+      const feedback=root.querySelector('.feedback');
       buttons.forEach((b,i)=>{
         b.className=i!==index?'':correct?'right':'wrong';
         b.setAttribute('aria-pressed',i===index);
@@ -205,11 +231,55 @@
       });
       feedback.hidden=false;
       feedback.classList.toggle('retry',!correct);
-      feedback.innerHTML=correct?`<b>Correct!</b> ${why}`:`<b>Try again.</b> ${why}`;
-      if(show)feedback.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      feedback.innerHTML=correct?`<b>Correct.</b> ${why}`:`<b>Try again.</b> ${why}`;
+      if(show){
+        if(correct)review.delete(card.id);
+        else review.add(card.id);
+        save('review',[...review]);
+        progress();
+        onAnswer?.(correct);
+        feedback.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      }
     }
     buttons.forEach((b,i)=>b.onclick=()=>select(i,true));
-    if(answers.has(prompt))select(choices.indexOf(answers.get(prompt)),false);
+    if(!practice&&answers.has(prompt))select(choices.indexOf(answers.get(prompt)),false);
+  }
+  function quiz(){
+    const first=lesson.number===1;
+    const applying=first?position===0&&web&&!offline:position===2;
+    const q=applying?lesson.apply:first&&position?extraChecks[position-1]:first&&web?webCheck:lesson.check;
+    drawQuestion($('quiz'),byPrompt.get(q[0]),applying?'Apply it':'Quick check');
+  }
+  const reviewButton=()=>review.size?`<button class="review-button" data-practice="review">${icon('replay')} Retry ${review.size} question${review.size===1?'':'s'}${icon('right')}</button>`:'';
+  function practice(mode){
+    const chapter=Number(mode);
+    const cards=deck.filter(c=>mode==='review'?review.has(c.id):c.lesson.chapter===chapter&&c.question===c.lesson.apply);
+    if(!cards.length)return;
+    $('panel-title').textContent=mode==='review'?'Try again':chapters[chapter-1]+' practice';
+    let index=0;
+    const step=()=>{
+      const card=cards[index];
+      if(!card) {
+        $('results').innerHTML=`<div class="practice-end">${icon('check')}<strong>Round complete</strong><p>You worked through ${cards.length} question${cards.length===1?'':'s'}.</p></div>
+          ${reviewButton()}<button class="review-button" data-panel="Exercises">More exercises ${icon('right')}</button>`;
+        $('results').querySelector('button').focus();
+        return;
+      }
+      $('results').innerHTML=`<section class="practice-question"></section>
+        <div class="practice-nav"><a href="${url(card.lesson,card.step)}">${icon('book')} Review lesson</a>
+        <button class="practice-next">${index===cards.length-1?'Finish':'Next question'} ${icon('right')}</button></div>`;
+      const root=$('results').querySelector('.practice-question');
+      const next=$('results').querySelector('.practice-next');
+      next.disabled=true;
+      drawQuestion(root,card,'Question '+(index+1)+' of '+cards.length,true,correct=>{
+        next.disabled=!correct;
+        quiz();
+      });
+      next.onclick=()=>{index++;step();};
+      root.querySelector('button').focus();
+      $('results').scrollTop=0;
+    };
+    step();
   }
   let web=false,offline=false,choice;
   $('connection').onclick=()=>{
@@ -224,11 +294,13 @@
     };
   });
   function render() {
-    const [,id,n]=location.hash.split('/');
+    const [,id,n,mode]=location.hash.split('/');
     const old=lesson,oldPosition=position;
     const keepFocus=$('controls').contains(document.activeElement) && document.activeElement.id;
     lesson=courseLessons.find(l=>key(l)===id)||courseLessons[0];
     const first=lesson.number===1;
+    const lab=networkLabs.find(lesson);
+    if(labDialog.open&&mode!=='lab')labDialog.close();
     const guidance={
       22:'Change the destination. A longer matching prefix wins even when several entries match.',
       41:'The switch learns from the source, then looks up the destination. Compare an empty table with a known address.'
@@ -236,6 +308,7 @@
     const tips=[guidance[lesson.number]||lesson.prompt,lesson.example];
     steps=first?intro:lesson.captions.map((h,i)=>[h,h,lesson.text[i],'',tips[i]]);
     position=Math.max(0,Math.min(steps.length-1,parseInt(n,10)-1||0));
+    if(id===key(lesson)||!read('last')) save('last',{key:key(lesson),step:position});
     if(old!==lesson) {course();web=false;offline=false;}
     if(old!==lesson||position!==oldPosition)choice=undefined;
     const home=first && position===0;
@@ -292,6 +365,7 @@
       <h2>${heading}</h2><p>${text}</p>${more?`<p>${more}</p>`:''}
       ${tip}
       ${home?'<a class="more live-link" href="#/4-router/1">'+icon('network')+'Inside a router'+icon('right')+'</a>':''}
+      ${lab?'<a class="more lab-link" href="'+labUrl(lesson,position)+'">'+icon('play')+'Try the experiment'+icon('right')+'</a>':''}
       <a class="more" href="${reference(lesson)}">${icon('book')}Read full lesson${icon('right')}</a>`;
     quiz();
     $('guide').scrollTop=0;
@@ -304,6 +378,12 @@
     $('prev').onclick=()=>move(-1);
     $('next').onclick=()=>move(1);
     if(keepFocus) $(keepFocus)?.focus({preventScroll:true});
+    if(lab&&mode==='lab'){
+      stopLab?.();
+      stopLab=networkLabs.mount(labDialog,lab,chapters[lesson.chapter-1],icon);
+      if(!labDialog.open)labDialog.showModal();
+      motion();
+    }
     if(!document.body.classList.contains('enlarged') && !$('canvas').contains(document.activeElement)) window.scrollTo(0,0);
   }
   function move(dir) {
@@ -323,22 +403,70 @@
   function entry(href,label,section) {
     return `<a href="${href}"><div><small>${section}</small><strong>${label}</strong></div>${icon('right')}</a>`;
   }
+  // Prefer exact titles, then match terms anywhere in the same lesson.
+  const aliases={
+    '1-delay':'latency propagation serialization bandwidth bottleneck',
+    '1-layers':'OSI TCP/IP model encapsulation header',
+    '2-http':'hypertext transfer protocol ETag 304',
+    '2-dns':'domain name system resolver name server',
+    '2-quic':'head of line blocking HTTP/3',
+    '2-streaming':'video adaptive bitrate buffering stall',
+    '3-udp':'user datagram protocol',
+    '3-tcp':'transmission control protocol maximum segment size MSS',
+    '3-handshake':'three way SYN ACK FIN',
+    '3-reliability':'automatic repeat request ARQ timeout sliding window',
+    '3-congestion':'TCP flow control congestion window cwnd rwnd',
+    '3-evolution':'explicit congestion notification ECN',
+    '4-router':'longest prefix matching forwarding table',
+    '4-ipv4':'CIDR subnetting subnet mask address prefix',
+    '4-nat-ipv6':'network address translation port mapping',
+    '5-routing-lab':'Dijkstra shortest path link cost',
+    '5-icmp':'Internet control message protocol time to live TTL traceroute ping',
+    '5-ospf':'open shortest path first',
+    '5-bgp':'border gateway protocol autonomous system',
+    '5-sdn':'software defined networking',
+    '6-ethernet':'address resolution protocol ARP',
+    '6-switch-lab':'MAC table Ethernet flood',
+    '6-errors':'cyclic redundancy check CRC parity checksum',
+    '7-wifi':'802.11 CSMA/CA backoff collision',
+    '8-tls':'transport layer security HTTPS certificate chain authentication'
+  };
   function searchable(value) {
-    return value.toLowerCase().replace(/wi[ -]?fi/g,'wifi').replace(/e-mail/g,'email');
+    return value.toLowerCase().replace(/wi[ -]?fi/g,'wifi').replace(/e-mail/g,'email')
+      .replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
   }
+  const matches=(sentence,q)=>q.split(' ').every(word=>sentence.includes(word));
+  const index=courseLessons.map(l=>{
+    const title=searchable(l.title),topic=searchable(aliases[key(l)]||'');
+    const full=searchable([title,topic,chapters[l.chapter-1],l.subtitle,...l.text,...l.captions,
+      ...(l.cues||[]).flat(),l.prompt,...l.check,...l.apply].join(' '));
+    return {l,title,topic,full};
+  });
   function search() {
     const q=searchable($('query').value.trim());
     if(!$('library-mode').hidden){
-      const examples=$('library-mode').firstElementChild.getAttribute('aria-pressed')==='true';
+      const mode=[...$('library-mode').children].findIndex(b=>b.getAttribute('aria-pressed')==='true');
+      if(mode===0){
+        $('results').innerHTML=networkLabs.labs.map(spec=>{
+          const l=courseLessons.find(l=>l.number===spec.lesson);
+          const chapter=chapters[l.chapter-1];
+          if(!matches(searchable([chapter,spec.title,spec.ask,l.title,spec.challenge,aliases[key(l)]||''].join(' ')),q))return '';
+          return `<a class="lab-entry" href="${labUrl(l)}">${icon(symbols[l.chapter-1])}<div><small>${chapter}</small><strong>${spec.title}</strong></div>${icon('right')}</a>`;
+        }).join('')||'<p>No matching experiments. Try Live examples.</p>';
+        $('results').scrollTop=0;
+        return;
+      }
+      const examples=mode===1;
       const entries=examples?courseLessons.map(l=>[url(l,l.number===1?0:2),l.number===1?'Print a photo or open a website':l.captions[2],l.title,chapters[l.chapter-1]+' '+l.text[2]]):
         labs.map(([n,id,name])=>['chapter'+n+'.html#'+id,name,chapters[n-1],'']);
-      $('results').innerHTML=entries.filter(row=>searchable(row.slice(1).join(' ')).includes(q))
+      $('results').innerHTML=entries.filter(row=>matches(searchable(row.slice(1).join(' ')),q))
         .map(([href,title,section])=>entry(href,title,section)).join('')||'<p>No matches. Try a different topic.</p>';
       $('results').scrollTop=0;
       return;
     }
-    $('results').innerHTML=courseLessons.filter(l=>searchable([l.title,chapters[l.chapter-1],l.subtitle,...l.text,...l.captions,...l.check,...l.apply].join(' ')).includes(q))
-      .map(l=>entry(url(l),l.title,chapters[l.chapter-1])).join('')||'<p>No lessons found. Try another topic.</p>';
+    const score=({title,topic})=>!q?0:title===q?5:title.startsWith(q+' ')?4:matches(title,q)?3:matches(topic,q)?2:0;
+    $('results').innerHTML=index.filter(row=>matches(row.full,q)).sort((a,b)=>score(b)-score(a))
+      .map(({l})=>entry(url(l),l.title,chapters[l.chapter-1])).join('')||'<p>No lessons found. Try a shorter term such as DNS, subnet or Wi-Fi.</p>';
     $('results').scrollTop=0;
   }
   $('library-mode').querySelectorAll('button').forEach(button=>button.onclick=()=>{
@@ -354,9 +482,19 @@
     if(searching) {$('query').value='';search();}
     if(mode==='Lesson steps') $('results').innerHTML=steps.map((step,i)=>entry(url(lesson,i),step[1],'Step '+(i+1))).join('');
     if(mode==='Reference') $('results').innerHTML=entry('topics.html','Browse all chapters','Course map')+chapters.map((c,i)=>entry('chapter'+(i+1)+'.html#master-reference',c,'Chapter '+pad(i+1))).join('');
-    if(mode==='Exercises') $('results').innerHTML=chapters.map((c,i)=>entry('chapter'+(i+1)+'.html#critical-questions',c,'4 animated questions')+entry('chapter'+(i+1)+'.html#'+(i===2?'rapid-review':'review'),c+' review','Concept check')).join('');
-    if(mode==='Progress') $('results').innerHTML=`<p>You’ve finished ${completed.size} of ${total} lessons.</p>`+courseLessons.filter(l=>!completed.has(key(l))).map(l=>entry(url(l),l.title,'Continue learning')).join('')+entry('topics.html','Review the course','All chapters');
-    panel.showModal();
+    if(mode==='Exercises') $('results').innerHTML=reviewButton()+chapters.map((c,i)=>
+      `<section class="practice-chapter"><button data-practice="${i+1}">${icon(symbols[i])}${c} ${icon('right')}</button>
+       <small>${lessonsFor(i).length} practice questions</small>
+       <div><a href="chapter${i+1}.html#critical-questions">Animated problems</a><a href="chapter${i+1}.html#${i===2?'rapid-review':'review'}">Concept check</a></div></section>`).join('');
+    if(mode==='Progress'){
+      const last=read('last');
+      const saved=courseLessons.find(l=>key(l)===last?.key&&Number.isInteger(last.step)&&last.step>=0&&last.step<(l.number===1?6:3));
+      const pending=courseLessons.filter(l=>!completed.has(key(l)));
+      $('results').innerHTML=`<p>You’ve finished ${completed.size} of ${total} lessons. This browser remembers completed lessons and questions to retry.</p>`+
+        reviewButton()+(saved?entry(url(saved,last.step),saved.title,'Last studied · Step '+(last.step+1)):'')+
+        pending.filter(l=>l!==saved).map(l=>entry(url(l),l.title,'Continue learning')).join('')+entry('topics.html','Review the course','All chapters');
+    }
+    if(!panel.open)panel.showModal();
     motion();
     $('results').scrollTop=0;
     if(searching) $('query').focus();
@@ -390,10 +528,14 @@
     if(target.closest('#detail')) $('detail').hidden=true;
     if(target.dataset.action==='course') showMenu(!target.closest('#mobile-tabs'));
     if(target.matches('.curtain,.course-title button,#course a,#mobile-tabs [data-panel]')) showMenu(false);
-    if(target.dataset.panel) openPanel(target.dataset.panel);
+    if(target.closest('#progress'))showMenu(false);
+    if(target.dataset.practice){practice(target.dataset.practice);return;}
+    if(target.closest('.practice-question,.practice-next'))return;
+    if(target.dataset.panel){openPanel(target.dataset.panel);return;}
     if(target.closest('#panel')&&!target.closest('#library-mode'))panel.close();
   });
   document.addEventListener('keydown',e=>{
+    if(labDialog.open||document.querySelector('.stage-transcript[open]'))return;
     if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'&&!panel.open) {e.preventDefault();openPanel('Search topics');return;}
     if(panel.open) {if(e.target===$('query') && e.key==='Enter') {e.preventDefault(); $('results').querySelector('a')?.click();}return;}
     if(e.key==='Escape') {
@@ -408,7 +550,16 @@
     if(e.target.dataset.device && ['Enter',' '].includes(e.key)) {e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}
     else if(e.key===' '&&!e.target.closest('button,summary,a')) {e.preventDefault();$('motion').click();}
   });
-  addEventListener('hashchange',()=>{if(location.hash!=='#main') render();});
+  addEventListener('hashchange',()=>{
+    document.querySelector('.stage-transcript[open]')?.close();
+    if(location.hash!=='#main')render();
+  });
   theme(read('dark'));
   render();
+  if(new URLSearchParams(location.search).has('playground')){
+    const current=new URL(location.href);
+    current.searchParams.delete('playground');
+    history.replaceState(null,'',current);
+    openPanel('Playground');
+  }
 })();

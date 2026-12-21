@@ -322,3 +322,24 @@ dialog input {border:1px solid var(--line);padding:12px;border-radius:10px;backg
 #step .prediction summary:hover {background:transparent;text-decoration:underline}
 #step .prediction .icon {color:inherit;margin:0}
 #step .prediction p {padding:0 13px 11px}
+#progress {padding:0}
+#progress button {display:block;border-radius:12px;width:100%;padding:12px 14px;font-size:13px;text-align:left}
+#progress button:hover {background:var(--active)}
+#progress small {display:flex;align-items:center;gap:4px;font-size:13px}
+#progress .retry-count {display:block;margin-top:7px;font-weight:650;color:var(--gold)}
+.practice-chapter {border-bottom:1px solid var(--line);padding:10px 0}
+.practice-chapter button,.review-button,.practice-question strong,.practice-nav,.practice-next,.practice-end {display:flex;align-items:center;gap:8px}
+.practice-chapter button,.review-button {font-weight:720;min-height:42px;width:100%;border-radius:10px;text-align:left;padding:8px 10px}
+.practice-chapter button:hover,.review-button {background:var(--active);color:var(--brand)}
+.practice-chapter button .icon:last-child,.review-button .icon:last-child {margin-left:auto}
+.practice-chapter button .icon,.practice-question .icon,.practice-nav a {color:var(--brand)}
+#results .practice-chapter small {padding-left:10px;color:var(--muted)}
+.practice-chapter>div {display:flex;flex-wrap:wrap;align-items:center}
+#results .practice-chapter a,#results .practice-nav a {color:var(--brand);font-size:13.5px;padding:8px 10px;font-weight:650}
+.practice-question p {font-weight:600;font-size:17px;margin:13px 0}
+.practice-nav {margin-top:16px;justify-content:space-between;flex-wrap:wrap}
+.practice-next {background:#5845ca;color:white;font-size:14px;min-height:40px;padding:9px 14px;border-radius:10px;font-weight:680}
+.practice-next:disabled {cursor:default;opacity:.52}
+.practice-end {padding:20px;flex-direction:column;text-align:center}
+.practice-end>.icon {width:48px;height:48px;background:var(--okbg);color:var(--ok);padding:9px;border-radius:50%}
+.practice-end strong {font-size:21px}

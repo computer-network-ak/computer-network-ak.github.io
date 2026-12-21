@@ -110,3 +110,24 @@
   #canvas:has(.cutaway):not(.large) #diagram {aspect-ratio:auto}
 }
 .figure-modal .illustration :is(.cutaway,.concept,.walkthrough) {max-height:calc(94dvh - 275px)}
+.reading-figure figcaption button.stage-list,.player .stage-list {display:grid;place-items:center;background:none;color:var(--muted);border-radius:8px;flex:none;width:32px;padding:0}
+.reading-figure figcaption button.stage-list:hover,.player .stage-list:hover {background:var(--soft,var(--paper));color:var(--brand)}
+.reading-figure figcaption input {min-width:0}
+dialog.stage-transcript[open] {box-sizing:border-box;display:block;padding:18px;width:min(94vw,520px);max-height:88dvh;border-radius:18px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 25px 75px #1d174d38;font-size:15px;text-align:left;overscroll-behavior:contain;overflow:auto}
+.stage-transcript::backdrop {background:#161f3966;backdrop-filter:blur(3px)}
+.stage-transcript>div {display:flex;align-items:center;justify-content:space-between;font-size:20px;letter-spacing:-.02em}
+.stage-transcript button {font:inherit;cursor:pointer;color:inherit;line-height:1.42;background:none;border:0;text-align:left;border-radius:11px;padding:0}
+.stage-transcript>div button {font-size:24px;line-height:1;width:36px;height:36px;text-align:center}
+.stage-transcript>p {font-size:14px;color:var(--muted);margin:0 0 12px}
+.stage-transcript>button {display:flex;align-items:center;gap:12px;padding:10px 12px;margin:4px 0;width:100%}
+.stage-transcript>button>span {flex:1}
+.stage-transcript>button strong {display:block;font-size:14px;color:var(--brand);margin-bottom:3px}
+.stage-transcript button:hover {background:var(--paper)}
+.stage-transcript>button[aria-current] {background:var(--active,var(--accent-soft))}
+.stage-transcript button b {border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--paper);color:var(--brand);width:28px;height:28px;flex:none}
+.stage-transcript button[aria-current] b {background:#5944cb;color:white}
+@media(max-width:440px) {
+  #clock {display:none}
+  dialog.stage-transcript[open] {padding:13px;font-size:14px}
+  .stage-transcript>button {gap:8px;padding-inline:7px}
+}

@@ -153,13 +153,13 @@ const cutaways=(()=>{
     const end=expired?during(3.45,6,round(365,239,255,62,'#fff1ef',10,'#da6372',2)+label(492,270,'TTL 0   ·   Discard',23,coral)):
       (queue?slide(unit('A','gold'),[[0,513,312],[4.54,513,312],[4.74,577,312],[4.93,634,312]]):'')+
       slide(unit('IP','mint'),[[3.48,294,271],[3.7,352,271],[4,x-38,y],[4.18,x+54,y],[queue&&!waits?4.24:4.75,x+54,y],[queue&&!waits?4.45:5.03,x+108,y],[queue&&!waits?4.74:5.38,x+172,y],[queue&&!waits?4.97:5.67,x+224,y]])+
-      during(queue&&!waits?5:5.7,6,dot(x+172,y,17,teal)+label(x+172,y,'✓',23,'white'));
+      during(queue&&!waits?5:5.7,6,dot(x+224,y,14,teal)+label(x+224,y,'✓',19,'white'));
     const hardware=deck()+wire('M36 288H215L258 271',purple,0,3.48)+
       lanes(expired?-1:p,[3.45,6])+
       inspect('Input port','The port checks the received frame and extracts the IP packet.',
         solid(79,305,91,35,12,'gray')+label(120,327,'Input',19,navy))+
-      inspect('Switching fabric','The forwarding lookup picks the output. The fabric connects this input to that output.',processor(275,272,'Fabric',[2.6,4]))+
-      label(289,324,'Router',19,navy)+
+      inspect('Switching fabric','The forwarding lookup picks the output. The fabric connects this input to that output.',processor(275,272,'',[2.6,4]))+
+      label(261,324,'Fabric',19,navy)+
       metric(61,365,'QUEUE',queue?[[0,1],[4.15,2],[4.69,1],[waits?5.39:4.74,0]]:expired?[[0,0]]:[[0,0],[4.15,1],[5.39,0]],103)+
       metric(196,365,'SENT',queue?[[0,0],[4.69,1],[waits?5.39:4.74,2]]:expired?[[0,0]]:[[0,0],[5.39,1]],82)+
       metric(308,365,'DROP',expired?[[0,0],[3.45,1,'#ff9cae']]:[[0,0]],83)+
@@ -186,10 +186,10 @@ const cutaways=(()=>{
     const y=b?226:312,x=b?491:405;
     const art=deck()+
       lines.map((d,i)=>wire(d,i?teal:purple,0,2.6)).join('')+
-      lanes(2,[2,5.7])+(b?during(2,5.7,line('M317 271H352L453 226H652',purple,6)):'')+
-      processor(268,275,'Fabric',[1.5,3.2])+
-      slide(unit('A'),[[0,79,236],[.76,175,236],[1.9,175,236],[2.28,260,275],[2.54,352,271],[2.86,367,312],[3.29,513,312],[3.95,513,312],[4.42,629,312]])+
-      slide(unit('B','mint'),[[0,34,304],[.76,128,304],[b?1.9:2.3,128,304],[b?2.28:2.6,258,275],[b?2.54:2.8,352,271],[b?2.88:3.1,x-38,y],[3.54,x+(b?108:54),y],[3.95,x+(b?108:54),y],[4.42,x+(b?229:108),y],...(b?[]:[[5.12,x+108,y],[5.59,x+229,y]])])+
+      lanes(2,[2,5.7])+(b?during(2,5.7,line('M317 248H352L453 226H629',purple,6)):'')+
+      processor(268,275,'',[1.5,3.2])+label(248,325,'Fabric',18,navy)+
+      slide(unit('A','mint'),[[0,79,236],[.76,175,236],[1.9,175,236],[2.28,260,275],[2.54,352,271],[2.86,367,312],[3.29,513,312],[3.95,513,312],[4.42,629,312]])+
+      slide(unit('B'),[[0,34,304],[.76,128,304],[b?1.9:2.3,128,304],[b?2.28:2.6,258,b?243:275],[b?2.54:2.8,352,b?238:271],[b?2.88:3.1,x-38,y],[3.54,x+(b?108:54),y],[3.95,x+(b?108:54),y],[4.42,x+(b?229:108),y],...(b?[]:[[5.12,x+108,y],[5.59,x+229,y]])])+
       metric(60,365,'QUEUED',[[0,0],[3.18,1],[3.44,2],[4.2,b?0:1],[5.4,0]],127)+
       metric(232,365,'SENT',[[0,0],[4.2,b?2:1],[5.4,2]],91)+
       port(404,365,b)+port(477,365)+port(550,365,true)+
@@ -255,12 +255,12 @@ const cutaways=(()=>{
     const art=deck()+wire('M31 279H287',purple,0,3)+
       lanes(out-1,[3,5.45])+
       (!known?during(3,5.45,line('M352 271L367 312H566',teal,6)):'')+
-      processor(266,278,'Lookup',[1,3.5])+
+      processor(266,278,'',[1,3.5])+label(260,324,'Lookup',19,navy)+
       label(127,317,'Ingress P'+inputPort,20,navy)+
       slide(unit(src),[[0,35,279],[.75,145,279],[1.35,145,279],[2,268,267]])+
       recipients.map((target,j)=>{
         const i=target-1,x=491-43*i,y=226+43*i;
-        return slide(unit(dst,j?'gold':'mint'),[[3,302,271],[3.32,352,271],[3.67,x-38,y],[4,x+58,y],[4.65,x+58,y],[5.4,x+225,y]]);
+        return slide(unit(dst,j?'gold':'mint'),[[3,302,271],[3.32,352,271],[3.67,x-38,y],[4,x+58,y],[4.65,x+58,y],[5.16,x+116,y]])+during(5.16,6,dot(x+224,y,13,teal)+label(x+224,y,'✓',18,'white'));
       }).join('')+
       metric(60,365,'LEARNED',[[0,known?1:0],[1.32,known?2:1]],128)+
       metric(210,365,'COPIES',[[0,0],[3.45,recipients.length]],110)+
@@ -291,7 +291,7 @@ const cutaways=(()=>{
         group(sx,366,port(-10,0)+(j===i?during(2.5,6,port(-10,0,true)):'')+label(32,0,'P'+(i+1),18,'white'));
     })+each(3,i=>each(3,k=>dot(294+i*100,231+k*38,10,'#647397')+dot(294+i*100,231+k*38,5,'#d7dfec')));
     const art=deck()+grid+
-      during(2.25,5.52,line('M170 269H'+x+'V334',teal,7)+dot(x,y,15,teal)+label(x,y,'✓',20,'white'))+
+      during(2.25,5.52,line('M170 269H'+x+'V334',teal,7)+dot(x,y,15,teal)+during(2.25,3.16,label(x,y,'✓',20,'white')))+
       slide(unit('IP'),[[0,165,y],[1,200,y],[2.59,200,y],[3.45,x,y],[4.32,x,315],[5.18,x,337]])+
       metric(61,366,'GATES',[[0,0],[2.25,1],[5.52,0]],111)+
       packetInfo('Crossbar switch',[
@@ -347,14 +347,14 @@ const cutaways=(()=>{
   function reliability(b){
     // One application delivery, even if two identical copies reach the receiver.
     const endpoint=(x,title)=>group(x,300,solid(0,0,207,61,53,'metal')+
-      label(132,-37,title,23,navy)+port(171,26,true));
+      label(title==='Receiver'?152:111,-37,title,21,navy)+port(171,26,true));
     const arrow=(right,y,c)=>line(right?'M267 '+y+'H498l-10 -8m10 8-10 8':'M498 '+y+'H267l10 -8m-10 8 10 8',c,3,'6 7');
     const art=endpoint(21,'Sender')+endpoint(462,'Receiver')+
       arrow(true,239,purple)+arrow(false,304,teal)+
-      slide(unit('#7','violet',51),[[0,194,265],[.2,268,239],[.87,494,239],[1.17,561,268]])+
+      slide(unit('#7','violet',51),[[0,194,265],[.2,268,239],[.87,494,239],[1.17,534,268]])+
       slide(unit('ACK','mint',56),[[1.4,554,296],[1.58,487,304],[1.99,377,304],...(b?[[2.54,183,304]]:[])])+
       (b?'':during(1.99,3.4,dot(377,304,19,coral)+label(377,304,'×',26,'white'))+
-        slide(unit('#7','gold',51),[[3,184,271],[3.21,268,239],[3.92,490,239],[4.13,556,268]])+
+        slide(unit('#7','gold',51),[[3,184,271],[3.21,268,239],[3.92,490,239],[4.13,534,268]])+
         slide(unit('ACK','mint',56),[[4.46,554,296],[4.64,484,304],[5.43,177,304]]))+
       label(378,207,'Data #7',20)+changes(b?[[0,label(378,338,'ACK #7',19,teal)]]:[
         [0,label(378,338,'ACK #7',19,teal)],[1.99,label(378,338,'Lost ACK',19,coral)],[4.35,label(378,338,'ACK #7 again',19,teal)]])+
@@ -384,7 +384,7 @@ const cutaways=(()=>{
     const ready=!web||!offline;
     const title=web?'Other network → gateway':'Same network → printer';
     const art=deck()+wire('M35 280H277',purple,0,3)+lanes(ready?out:-1,[3,6])+
-      processor(267,278,web?'Route':'Bridge',[2,4.5])+
+      processor(267,278,'',[2,4.5])+label(260,324,web?'Route':'Bridge',19,navy)+
       label(132,321,'Wi-Fi in',20,navy)+
       slide(unit('IP'),[[0,34,280],[1.46,141,280],[2.43,141,280],[3,268,269]])+
       (ready?slide(unit('IP','mint'),[[3.1,304,271],[3.4,352,271],[3.96,448-out*43,226+out*43],[4.65,586-43*out,226+out*43],[5.35,717-43*out,226+out*43]]):
@@ -422,8 +422,8 @@ const cutaways=(()=>{
         const d='M380 317L'+x+' 213';
         return line(d,'#9ca7c3',3,'6 7')+
           (!b?during(start,start+1.04,line(d,purple,4))+
-          slide(unit('?', 'violet',32),[[start,380,317],[start+.43,x,213]])+
-          slide(unit('✓','mint',32),[[start+.48,x,213],[start+1,380,317]]):'')+
+          slide(dot(0,0,9,purple),[[start,380,317],[start+.43,x,213]])+
+          slide(dot(0,0,9,teal),[[start+.48,x,213],[start+1,380,317]]):'')+
           rack(x,209,'',start,b?start:start+1.04)+round(x-68,216,136,29,paper,8)+label(x,231,hosts[i],20,ink,123)+
           (!b?during(start+.48,6,round(x-94,249,188,34,'#d0f7e6',9)+label(x,266,mapping[i],18,teal,174)):'');
       })+
@@ -453,10 +453,10 @@ const cutaways=(()=>{
       return line(d,'#aebad0',10)+during(start,4,line(d,purple,7))+
         (win?during(4,6,line(d,teal,8)):'')+round(x-52,y-21,104,42,'#e6eaff',10,'#a7a6e0')+label(x,y,'Cost '+w,21,navy);
     };
-    const art=edge(0,1,2,215,214,.55,via)+edge(1,2,cost,533,207,2.23,via)+edge(0,2,8,380,274,1,!via)+
+    const art=edge(0,1,2,207,144,.55,via)+edge(1,2,cost,547,144,2.23,via)+edge(0,2,8,380,220,1,!via)+
       nodes.map(([x,y,name],i)=>group(x,y,solid(-68,0,98,40,32,'metal')+processor(0,-23,name,[i===2?4:i*1.66,6])+
         port(-15,16,true)+changes((i===0?[[0,'Start   0']]:i===1?[[0,'Unknown'],[.88,'Best   2']]:[[0,'Unknown'],[1.4,'Best   8'],[3.6,'Best   '+Math.min(8,total)]]).map(([t,v])=>[t,label(0,-84,v,22,ink)])))).join('')+
-      during(2,4,slide(unit('+2','violet'),[[2,111,265],[2.55,381,115],[2.82,381,115],[3.42,650,269],[4,650,269]]))+
+      during(2,4,slide(dot(0,0,10,purple),[[2,143,249],[2.55,341,148],[2.82,423,150],[3.42,612,249],[4,612,249]]))+
       slide(unit('IP','mint'),via?[[4.48,106,268],[5.14,380,123],[5.8,652,266]]:[[4.48,106,268],[5.8,652,268]])+
       display(24,337,712,49,label(18,25,'A → C',23,'white',103,'start')+
         changes([[0,'Initialize A to zero'],[1,'Direct   =   8'],[2,'Via B   =   2 + '+cost],[3,'Compare   '+total+' and 8'],[4,via?'Next hop B   ·   Total cost = 5':'Next hop C   ·   Total cost = 8']].map(([t,s])=>[t,label(687,25,s,22,'#99ffdb',547,'end')])));

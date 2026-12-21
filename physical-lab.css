@@ -6,3 +6,11 @@
 .signal-guide .guide-settings{grid-template-columns:1fr 2fr 1fr}.signal-guide .guide-steps{margin:14px 0}.signal-guide .guide-steps li{padding:7px}.signal-guide .guide-story{min-height:0;padding:12px;margin-top:8px}.signal-guide .guide-story p{margin-bottom:0}.signal-guide .guide-scene strong{font-size:1.2rem}.signal-guide .walk-controls{margin:12px 0}.signal-guide .guide-wire{margin-bottom:20px}.guide-graph{margin:12px 0}.guide-graph summary{cursor:pointer;font-weight:600}.guide-error{border:2px solid #b22d43;background:#fff0f2}.guide-success{border:2px solid #16704b;background:#eaf8ef}.signal-guide .guide-pulse{transition:left .35s ease}.walk-controls label{display:flex;align-items:center;gap:8px}.walk-controls select{padding:9px;border:1px solid #718199;border-radius:5px;background:white;color:#24334b}
 @media(max-width:600px){.signal-guide .guide-settings{grid-template-columns:1fr}.signal-guide .guide-scene strong{font-size:.95rem}}
 @media(prefers-reduced-motion:reduce){.signal-guide .guide-pulse{transition:none}}
+.guide-settings label,.guide-settings select {min-width:0;width:100%}
+@media(max-width:850px) {
+  .guide-settings {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .guide-settings label:nth-child(2) {grid-column:1/-1;grid-row:2}
+}
+@media(max-width:480px) {
+  .guide-settings {grid-template-columns:minmax(0,1fr)}
+}

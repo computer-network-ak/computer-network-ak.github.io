@@ -808,18 +808,47 @@ const mechanisms = (() => {
       }
     }
   }
+  // Stage names are navigation targets. Keep them short enough for the compact player.
+  function stepsFor(slug,k,b){
+    if(slug==='mental-model')return [null,'Request|Lookup|Response','Encode|Signal|Decode','Photo|Split|Share','GET|Lookup|Response','Laptop|Gateway|Provider'][k];
+    return ({
+      access:'Policy|Path|Transit',
+      switching:'A sends|Next turn|Capacity',delay:'Transmit|Travel|Total',
+      layers:b?'IP|TCP|App':'App|TCP|IP','security-history':'Submit|Protect|Observe',
+      processes:'Host|Protocol|Port','transport-choice':'Gap|Order|Deliver',
+      http:'Request|Lookup|Status',quic:'Gap|Offsets|Streams',
+      dns:'Root|Zone|Answer','mail-cdn':'Send|Store|Read',streaming:'Play|Change|Buffer',
+      programming:'Bind|Listen|Accept',
+      'transport-model':'Host|Protocol|Socket',udp:'Ports|Checksum|Decision',
+      reliability:'Loss|Buffer|Retry',tcp:b?'Repair|Join|ACK':'Gap|Hold|ACK',handshake:'SYN|SYN-ACK|ACK',
+      congestion:'Window|Feedback|Adjust',evolution:'Window|ECN|Adjust',
+      queues:'Arrive|Schedule|Count',ipv4:'Prefix|Mask|Network','nat-ipv6':b?'Reply|Lookup|Deliver':'Private|Public|Map',
+      'match-action':'Match|Action|Count',architecture:'Check|Feedback|Scope',
+      overview:'Detect|Share|Compute',algorithms:'Gather|Compare|Route','routing-lab':'Initial|Via B|Choose',
+      ospf:'Advertise|Compare|Update',bgp:'Path|Loop test|Policy',sdn:'Policy|Install|Apply',
+      management:'Change|Measure|Verify',service:b?'Check|Header|Extract':'Packet|Header|Check',
+      errors:'Parity|Receive|Check',ethernet:'Find|Resolve|Frame','switch-lab':'Table|Learn|Update',
+      virtualization:'Identify|Carry|Remove',datacenter:'Flows|Assign|Capacity',journey:'Configure|Resolve|Request',
+      wireless:'Power|Distance|Noise',physical:'Samples|Decide|Bits',wifi:b?'Listen|Defer|Resume':'Listen|Collision|Retry',
+      ran:'Blocks|Demand|Allocate',core:'Control|Rules|Session',mobility:'Session|Move|Address',other:'Wake|Sleep|Delay',
+      goals:'Threat|Control|Outcome',crypto:'Purpose|Key|Proof',integrity:'Reference|Compare|Result',
+      authentication:'Context|Compare|Verify',email:'Goal|Protect|Read',tls:'Path|Trust|Identity',
+      ipsec:'Address|Policy|Action','wireless-security':'Identity|Admit|Keys',operations:'Policy|Match|Action'
+    })[slug];
+  }
   function initial(lesson,k){
     return k===2&&[3,13,32,38,41,46,50,59].includes(lesson.number);
   }
   function render(lesson,k,web,offline,choice){
     const b=choice??initial(lesson,k);
     const {options,notes,draw}=model(lesson.number,k,b,web,offline);
+    const steps=lesson.chapter===6&&lesson.slug==='access'?'Demand|Turns|Compare':stepsFor(lesson.slug,k,b);
     const frames=notes.map((_,f)=>{
       const values=[0,1,2,0].map(i=>+(i===f)).join(';');
       return `<g opacity="${+!f}" aria-hidden="true"><animate attributeName="opacity" dur="9s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;.333333;.666667;1" values="${values}"/>`+draw(f)+'</g>';
     }).join('');
     const summary=lesson.title+'. '+options[+b]+'. '+notes.join(' ');
-    return `<svg class="mechanism walkthrough" viewBox="0 0 680 344" data-duration="9" data-notes="${esc(notes.join('|'))}" data-options="${esc(options.join('|'))}" data-choice="${+b}" data-result="${esc(notes[2])}" role="img" aria-label="${esc(summary)}" stroke-linecap="round" stroke-linejoin="round">${frames}</svg>`;
+    return `<svg class="mechanism walkthrough" viewBox="0 0 680 344" data-duration="9" data-steps="${esc(steps)}" data-notes="${esc(notes.join('|'))}" data-options="${esc(options.join('|'))}" data-choice="${+b}" data-result="${esc(notes[2])}" role="img" aria-label="${esc(summary)}" stroke-linecap="round" stroke-linejoin="round">${frames}</svg>`;
   }
 
   // A single, reversible player for concepts, comparisons and live examples.
@@ -852,6 +881,43 @@ const mechanisms = (() => {
     });
     bar.removeAttribute('data-active');
   }
+  // The list reuses the same stop buttons as the player. A jump always
+  // selects the exact frame the student would see when stepping manually.
+  function addTranscript(player,bar,title,pause){
+    const trigger=document.createElement('button');
+    trigger.type='button';
+    trigger.className='stage-list';
+    trigger.title='Read all stages and jump to a moment';
+    trigger.setAttribute('aria-label','Animation transcript');
+    trigger.setAttribute('aria-haspopup','dialog');
+    trigger.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M6 10h3m4 0h5M6 14h7m4 0h1"/></svg>';
+    player.append(trigger);
+    trigger.onclick=()=>{
+      pause();
+      const list=document.createElement('dialog');
+      list.className='stage-transcript';
+      list.setAttribute('aria-label','Animation transcript');
+      const current=Number(bar.dataset.active);
+      const choice=bar.querySelector('.conditions [aria-pressed=true]')?.textContent;
+      const buttons=[...bar.querySelectorAll('.moments button')];
+      list.innerHTML=`<div><strong>Animation transcript</strong><button type="button" aria-label="Close transcript">×</button></div>
+        <p>${esc(title())}${choice?' · '+esc(choice):''}</p>
+        ${buttons.map((b,i)=>`<button type="button" data-step="${i}" ${current===i?'aria-current="step"':''}>
+          <b>${i+1}</b><span><strong>${esc(b.querySelector('small').textContent)}</strong>${esc(b.title)}</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 3l5 5-5 5"/></svg></button>`).join('')}`;
+      document.body.append(list);
+      list.onclick=e=>{
+        const btn=e.target.closest('button');
+        if(!btn)return;
+        const index=btn.dataset.step;
+        list.close();
+        if(index!==undefined)buttons[+index].click();
+      };
+      list.onclose=()=>list.remove();
+      list.showModal();
+      list.querySelector('[aria-current]')?.focus();
+    };
+  }
   function sync(bar,t){
     if(bar.hidden)return;
     const count=Number(bar.dataset.count);
@@ -861,5 +927,5 @@ const mechanisms = (() => {
     bar.querySelectorAll('.caption-stack span').forEach((span,i)=>span.setAttribute('aria-hidden',i!==active));
     bar.querySelectorAll('.moments button').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===active));
   }
-  return {render,bind,sync};
+  return {render,bind,sync,addTranscript};
 })();

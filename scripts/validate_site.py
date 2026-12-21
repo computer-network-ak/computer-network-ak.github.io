@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 import re
+import json
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist' if (ROOT / 'dist' / 'index.html').is_file() else ROOT
@@ -34,6 +35,8 @@ class Page(HTMLParser):
             self.assets.append(attrs.get('href', ''))
 
 pages = {p.name: Page(p) for p in DIST.glob('*.html')}
+lessons = json.loads((DIST / 'lessons.js').read_text().split('const courseLessons = ',1)[1].strip().rstrip(';'))
+lesson_routes = {f"/{l['chapter']}-{l['slug']}/3/lab" for l in lessons}
 errors, checked = [], 0
 for name, p in pages.items():
     html = p.path.read_text()
@@ -53,6 +56,8 @@ for name, p in pages.items():
         checked += 1
         if not (DIST / dest).is_file():
             errors.append(f'{name}: missing file {link}')
+        if dest=='index.html' and u.fragment in lesson_routes:
+            continue
         if u.fragment and dest in pages and unquote(u.fragment) not in pages[dest].ids:
             errors.append(f'{name}: missing anchor {link}')
     if name.startswith('chapter'):

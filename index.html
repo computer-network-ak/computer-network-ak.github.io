@@ -7,12 +7,14 @@
   <title>Computer Networks</title>
   <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="tutorial.css?v=10">
+  <link rel="stylesheet" href="tutorial.css?v=11">
   <script src="lessons.js?v=8" defer></script>
-  <script src="studio.js?v=5" defer></script><script src="cutaways.js?v=4" defer></script><script src="mechanisms.js?v=6" defer></script><script src="diagrams.js?v=13" defer></script>
-  <script src="tutorial.js?v=16" defer></script>
-  <link rel="stylesheet" href="mechanisms.css?v=5">
-<link rel="stylesheet" href="header.css?v=3"></head>
+  <script src="studio.js?v=6" defer></script><script src="cutaways.js?v=5" defer></script><script src="mechanisms.js?v=7" defer></script><script src="diagrams.js?v=13" defer></script>
+  <link rel="stylesheet" href="network-labs.css?v=1">
+  <script src="network-labs.js?v=1" defer></script>
+  <script src="tutorial.js?v=18" defer></script>
+  <link rel="stylesheet" href="mechanisms.css?v=6">
+<link rel="stylesheet" href="header.css?v=4"></head>
 <body>
   <a href="#main" class="skip">Skip to lesson</a>
   <header class="top">
@@ -83,10 +85,11 @@
     <nav class="card" id="controls" aria-label="Lesson navigation"></nav>
     <noscript>Enable JavaScript for interactive tutorials or <a href="topics.html">browse all eight chapters</a>.</noscript>
   </main>
+  <dialog id="lab-dialog" aria-labelledby="lab-title"></dialog>
   <dialog id="panel" aria-labelledby="panel-title">
     <div class="row"><h2 id="panel-title"></h2><button data-icon="close" aria-label="Close"></button></div>
     <div id="library-mode" role="group" aria-label="Playground collection" hidden>
-      <button aria-pressed="true">Live examples</button><button aria-pressed="false">Chapter labs</button>
+      <button aria-pressed="true">Experiments</button><button aria-pressed="false">Live examples</button><button aria-pressed="false">Chapter labs</button>
     </div>
     <input type="search" id="query" aria-label="Search lessons" placeholder="Find a lesson, protocol or topic…">
     <div id="results"></div>
