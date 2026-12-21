@@ -1,5 +1,3 @@
-// The scene uses an 8-second clock. All moving parts share it, so pause,
-// replay and seeking also work on diagrams with several related messages.
 const networkDiagram = (() => {
   const iris='#6150d7',teal='#068976',orange='#ea6e27',red='#cf4056';
   const ink='var(--ink)',muted='var(--muted)',line='var(--line)',paper='var(--card)';
@@ -61,15 +59,17 @@ const networkDiagram = (() => {
   // Normalized interval inside one cycle. Avoid showing a waiting packet
   // at a destination before it is actually sent.
   function travel(d,c=iris,start=0,end=1,item=cube(c)) {
-    const duration=end-start,offset=(1-start)%1;
-    const timed=duration<1 ? `keyPoints="0;1;1" keyTimes="0;${duration};1" calcMode="linear"`:'';
-    const show=duration<1 ? `<animate attributeName="opacity" dur="8s" begin="-${offset*8}s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;${duration};1" values="1;0;0"/>`:'';
-    return `<g pointer-events="none">${show}<animateMotion path="${d}" dur="8s" begin="-${offset*8}s" repeatCount="indefinite" ${timed}/>${item}</g>`;
+    // Absolute key times keep the cursor on the same event after replay or seeking.
+    const times=[0,...(start>0?[start]:[]),end,...(end<1?[1]:[])];
+    const keys=times.join(';');
+    const points=times.map(t=>+(t>=end)).join(';');
+    const visible=times.map(t=>+(t>=start&&t<end)).join(';');
+    const clock=`dur="8s" repeatCount="indefinite" keyTimes="${keys}"`;
+    return `<g pointer-events="none"><animate attributeName="opacity" ${clock} calcMode="discrete" values="${visible}"/><animateMotion path="${d}" ${clock} keyPoints="${points}" calcMode="linear"/>${item}</g>`;
   }
   function send(x,y,u,v,c=iris,a=0,b=1,dashed=false) {
     return arrow(x,y,u,v,c,dashed)+travel(`M${x} ${y}L${u} ${v}`,c,a,b);
   }
-  const note=str=>text(360,504,str,Math.min(22,1110/str.length),muted,550);
   const defs=`<defs>
     <radialGradient id="device-shadow"><stop stop-color="#242350" stop-opacity=".26"/><stop offset="1" stop-color="#242350" stop-opacity="0"/></radialGradient>
     <filter id="lift" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#243560" flood-opacity=".16"/></filter>
@@ -141,7 +141,11 @@ const networkDiagram = (() => {
       marker('Cell A',descriptions.tower,[34,171,219,204],142,403,1,128)+
       marker('Phone','The network uses measurements from your phone to decide when to change cells.',[307,245,106,111],360,405,2,134)+
       marker('Cell B',descriptions.tower,[461,171,228,214],571,403,3,128)+
-      g(360,194,pill(0,0,['Using cell A','Handover','Using cell B'][step],paper,19,165));
+      phase(0,3,pill(360,194,'Using cell A',paper,19))+
+      phase(1,3,path(b,teal,5,'none','7 8')+pill(360,194,'Measure B',mint,19))+
+      phase(2,3,path(b,teal,5,'none','7 8')+pill(360,194,'Report to A',peach,19))+
+      travel('M570 208Q464 184 384 275',teal,1/3,2/3,dot(0,0,9,teal))+
+      travel('M335 275Q262 183 151 208',iris,2/3,1,pill(0,0,'A, B',peach,16));
   }
   function accessLink() {
     return node(102,186,'laptop','Laptop',183)+node(359,186,'router','Gateway',181)+
@@ -151,16 +155,14 @@ const networkDiagram = (() => {
       repeat(3,i=>g(140+i*31,384,path(`M0 -${16+i*12}q${23+i*13} ${16+i*12} 0 ${32+i*24}`,iris,6)))+
       rect(438,365,184,36,'#82ced4',14)+rect(425,376,210,14,'#20577b',7)+
       travel('M429 383H632',teal,0,1,rect(-13,-4,26,8,'#fbfc93',4))+
-      text(183,458,'Radio waves',21)+text(530,458,'Pulses of light',21)+
-      note('Two links carry the same request.');
+      text(183,458,'Radio waves',21)+text(530,458,'Pulses of light',21);
   }
   function links() {
     return node(97,205,'phone','Phone',170)+node(360,196,'router','Gateway',187)+node(620,197,'desktop','Desktop',182)+
       send(149,205,265,205,iris,0,.48,true)+send(454,205,534,205,teal,.49,.99)+
       pill(208,106,'Wi-Fi',lavender)+pill(519,106,'Ethernet',mint)+
       repeat(3,i=>g(156+i*30,395,path(`M0 -${16+i*12}q${23+i*13} ${16+i*12} 0 ${32+i*24}`,iris,6)))+
-      g(531,395,rect(-69,-9,87,18,'#65758c')+rect(0,-18,51,36,'#a0b8c4',5)+repeat(6,i=>rect(27,-14+i*5,23,3,'#ffca69',1)))+
-      note('Radio waves on the left, a cable on the right.');
+      g(531,395,rect(-69,-9,87,18,'#65758c')+rect(0,-18,51,36,'#a0b8c4',5)+repeat(6,i=>rect(27,-14+i*5,23,3,'#ffca69',1)));
   }
   function photoPackets() {
     const picture=(x,y)=>g(x,y,rect(-7,-7,114,74,'white',6,line)+photo(),'scale(1.35)');
@@ -172,7 +174,7 @@ const networkDiagram = (() => {
         return arrow(203,144,297,y)+arrow(423,y,515,144,teal)+g(360,y,chunk(i));
       })+node(95,360,'laptop','Sender',153)+node(625,360,'server','Receiver',152)+
       arrow(176,352,544,352)+repeat(3,i=>travel('M202 352H516',iris,i*.31,i*.31+.32,chunk(i)))+
-      text(360,427,'Packet number + photo data',21)+note('The receiver puts the pieces back in order.');
+      text(360,427,'Packet number + photo data',21);
   }
   // Arrows encode the sender explicitly. A dot represents a local action.
   const exchanges={
@@ -225,12 +227,12 @@ const networkDiagram = (() => {
           (local?track(`M123 ${y}H${360-w/2}`,iris,true):arrow(x,y,u,y,c,lost))+
           dot(x,y,6,c)+(lost?path(`M${u-10} ${y-10}l20 20m0-20-20 20`,red,5):'')+
           panel+(local?'':travel(`M${x} ${y+17}H${u}`,c,i/n,(i+.94)/n));
-      }).join('')+note(description);
+      }).join('');
   }
   function encapsulate(step) {
     const layers=['Application','Transport','Network','Link','Physical'];
     const headers=['HTTP data','TCP','IP','MAC'];
-    const focus=[0,2,3][step];
+    const focus=-1;
     return inspect('Layers','Read down the stack. The application data stays inside as each layer adds its own information.',
       repeat(5,i=>{
         const y=85+i*83;
@@ -238,8 +240,7 @@ const networkDiagram = (() => {
           (i===4?tile(476,y,403,54,'0110 1001 0011 0101 1010',ice):
            repeat(i+1,j=>tile(j===0?538:465-(j-.5)*64,y,j===0?139:60,53,headers[j],palette[j],19))+
            (i===3?tile(645,y,66,53,'FCS',peach,19):''));
-      }))+arrow(242,68,242,426)+travel('M242 68V426')+
-      note(['Five layers carry one message.','Each header wraps the data from above.','The HTTP data travels inside an Ethernet frame.'][step]);
+      }))+arrow(242,68,242,426)+travel('M242 68V426');
   }
   function switching(step) {
     const patterns=[['AABBAB','ABABAB'],['AAABB·','A·ABAB'],['AAAAAA','A·A·A·']][step];
@@ -250,96 +251,136 @@ const networkDiagram = (() => {
         return text(360,y-44,j?'Circuit switching · fixed turns':'Packet switching · shared turns',22)+
           repeat(6,i=>phase(i,6,rect(85+92*i,y-32,90,67,'none',14,iris))+tile(130+92*i,y,84,56,pattern[i]==='·'?'Idle':pattern[i],pattern[i]==='A'?lavender:pattern[i]==='B'?mint:'#e8eaf1',23))+
           travel(`M90 ${y+41}H630`,iris,0,1,dot(0,0,6,iris));
-      }).join('')+note(['Each box is one turn on the link.','B misses a turn while A has data waiting.','Only A has data. Three reserved turns go unused.'][step]);
+      }).join('');
   }
   function queueDiagram(l,k) {
     const many=['router','queues','datacenter'].includes(l.slug);
     const rates=l.slug==='delay'?['1 Gb/s','10 Mb/s']:l.slug==='queues'?['150 Mb/s','100 Mb/s']:['Arrivals','Departures'];
-    const feedback=['evolution','congestion'].includes(l.slug);
+    const ecn=l.slug==='evolution';
     const queue=repeat(5,t=>{
-      const length=Math.min(5,t+2);
-      const served=t===4;
+      const length=ecn?Math.min(4,t+2):Math.min(5,t+2);
+      const served=ecn?t>=3:t===4;
       return phase(t,5,repeat(5,i=>{
         const index=5-i+(served?1:0);
-        return i<5-length+(served?1:0)?'':tile(199+i*80,392,68,52,index,many&&index%2===0?mint:lavender,23);
-      })+text(360,449,served?'Packet 1 leaves the queue':length===5?'Buffer full':length===1?'1 packet waiting':length+' packets waiting',19,muted));
+        return i<5-length+(served?1:0)?'':tile(199+i*80,392,68,52,ecn&&t===2&&index===1?'1 · CE':index,ecn&&t===2&&index===1?peach:many&&index%2===0?mint:lavender,ecn?18:23);
+      })+text(360,449,served?ecn?'3 packets waiting':'Packet 1 leaves the queue':length===5?'Buffer full':length===1?'1 packet waiting':length+' packets waiting',19,muted));
     });
     return (many?node(89,79,'server','Input 1',148)+node(89,229,'server','Input 2',148)+
       send(156,77,265,127,iris,0,.2)+send(156,229,265,164,teal,.2,.4)+
       travel('M156 77L265 127',iris,.4,.6)+travel('M156 229L265 164',teal,.6,.8):
-      node(98,146,'laptop','Sender',176)+arrow(184,150,262,150)+repeat(4,i=>travel('M184 150H262',iris,i*.2,i*.2+.19)))+
-      node(618,142,'server','Receiver',176)+send(460,150,538,150,teal,.8,1)+
+      node(98,146,'laptop','Sender',176)+arrow(184,150,262,150)+repeat(ecn?2:3,i=>travel('M184 150H262',iris,i*.2+.05,i*.2+.2)))+
+      node(618,142,'server','Receiver',176)+(ecn?
+        arrow(460,150,538,150,teal)+travel('M460 150H538',teal,.52,.6,pill(0,0,'CE',peach,16,46)):
+        send(460,150,538,150,teal,.8,1))+
       node(360,144,'switch','Router',194)+pill(231,44,rates[0],lavender)+pill(482,44,rates[1],mint)+
-      (feedback ? arrow(536,279,178,279,teal,true)+travel('M536 279H178',teal,.6,.98)+
-        pill(365,279,l.slug==='evolution'?'ECN feedback':'Slow down',mint) : '')+
-      (feedback?'':path('M360 232V313',line,2,'none','5 8'))+
+      (ecn?phase(0,5,pill(360,279,'ECN enabled',lavender))+
+        phase(1,5,pill(360,279,'Output busy',lavender))+
+        phase(2,5,pill(360,279,'CE · congestion experienced',peach))+
+        phase(3,5,arrow(536,279,178,279,teal,true))+travel('M520 279H200',teal,.6,.8,pill(0,0,'ACK · ECE',mint))+
+        phase(4,5,pill(360,279,'Sender reduces its window',mint)):
+        path('M360 232V313',line,2,'none','5 8'))+
       inspect('Output queue','Packets wait here until the outgoing link is free. This example serves the oldest packet first.',
         rect(87,311,546,157,paper,23,line)+text(360,344,'Output queue',22,ink,760)+
         repeat(5,i=>rect(165+i*80,366,68,52,'#8783ae11',10,line))+
-        arrow(113,392,147,392)+arrow(576,392,611,392,teal)+queue)+
-      note(k===2?l.example:['Packets enter faster than they leave.','Data waits for a turn on the outgoing link.'][k]);
+        arrow(113,392,147,392)+arrow(576,392,611,392,teal)+queue);
   }
   function domain(step) {
     return node(97,249,'laptop','Browser',166)+node(309,244,'server','Resolver',148)+
-      send(171,227,238,227,iris,0,.11)+send(238,263,171,263,teal,.89,1)+
-      pill(197,117,'example.com?',lavender,21)+pill(194,410,step===2?'192.0.2.8':'Address?',mint,21)+
+      send(171,227,238,227,iris,0,.2)+send(238,263,171,263,teal,.8,1)+
+      pill(197,117,'www.example.com?',lavender,21)+repeat(4,i=>phase(i,5,pill(194,410,'Address?',paper,21)))+phase(4,5,pill(194,410,'192.0.2.8',mint,21))+
       ['Root','.com','Authority'].map((name,i)=>{
         const y=73+158*i,x=367,v=173+i*63;
         const query=`M${x} ${v}L545 ${y}`,answer=`M545 ${y+16}L${x} ${v+16}`;
-        return track(query,iris)+track(answer,teal)+travel(query,iris,.11+i*.26,.24+i*.26)+
-          travel(answer,teal,.24+i*.26,.37+i*.26)+node(612,y,'server',name,119)+
-          pill(451,[75,174,421][i],['1  Root','2  TLD','3  Zone'][i],i===step?peach:paper,17);
-      }).join('')+note(['The browser asks its resolver for an address.','Each referral points to the next name server.','Example A record · example.com → 192.0.2.8'][step]);
+        return track(query,iris)+track(answer,teal)+travel(query,iris,.2+i*.2,.3+i*.2)+
+          travel(answer,teal,.3+i*.2,.4+i*.2)+node(612,y,'server',name,119)+
+          pill(451,[75,174,421][i],['1  Root','2  TLD','3  Zone'][i],paper,17)+phase(i+1,5,pill(451,[75,174,421][i],['1  Root','2  TLD','3  Zone'][i],peach,17));
+      }).join('');
   }
   function routes(l,k) {
-    const s=l.slug,bgp=s==='bgp',change=['overview','ospf'].includes(s),via=bgp||change||k>0;
-    const alternate='M211 239L302 146M418 146L506 239',direct='M236 309H488';
-    const cost='Cost 8';
-    const a=bgp?'AS 1':'A', b=bgp?'Customer':'B',c=bgp?'AS 3':'C';
+    const bgp=l.slug==='bgp',compare=['algorithms','routing-lab'].includes(l.slug);
+    const first='M211 239L302 146',second='M418 146L506 239',direct='M236 309H488';
+    const last=l.slug==='algorithms'?4:3;
     const pin=(x,y,label,info)=>inspect(label,info,rect(x-92,y-158,184,165,'transparent')+pill(x,y,label,'#ffffff',22));
-    const packet=dot(0,0,15,'#ffffff')+cube(via?teal:iris);
-    let summary=k===2?l.example:l.captions[k];
-    if(!bgp&&!change) summary=via?(s==='algorithms'?'Via B · 2 + 4 = 6':'Via B · 2 + 3 = 5') :
-      (s==='algorithms'?'First option · direct cost 8':'First option · direct cost 8');
-    if(!bgp&&!change&&k===2) summary=l.example;
-    return artwork('routes')+
-      (via?lane(alternate,'#007968')+path(direct,'#394873',4,'none','6 9'):lane(direct)+path(alternate,'#394873',4,'none','6 9'))+
-      pin(143,361,a,'Traffic starts here. The forwarding table determines the next hop.')+
-      pin(360,186,b,bgp?'Policy can make this route preferable.':'This node can relay a packet from A to C.')+
-      pin(575,361,c,'This is the destination of the packet.')+
+    const route=(d,active)=>active?lane(d,'#007968'):path(d,'#394873',4,'none','6 9');
+    const leg=(d,c,a,b)=>travel(d,c,a,b,dot(0,0,15,'#ffffff')+cube(c));
+    const frame=via=>route(first,via)+route(second,via)+
+      (via?route(direct,false):lane(direct))+
       pill(178,140,bgp?'Customer':'Cost 2',via?mint:paper,20)+
-      pill(533,140,bgp?'Peer':s==='algorithms'?'Cost 4':'Cost 3',via?mint:paper,20)+
-      pill(360,via?309:265,bgp?'Provider':cost,peach,20)+
-      (via?travel('M211 239L302 146',teal,0,.5,packet)+travel('M418 146L506 239',teal,.5,1,packet):travel(direct,iris,0,1,packet))+
-      g(360,437,pill(0,0,summary,paper,20));
+      pill(533,140,bgp?'To AS 3':'Cost '+last,via?mint:paper,20)+
+      pill(360,via?309:265,bgp?'Provider':'Cost 8',via?paper:peach,20);
+    const decision=bgp?['Prefer customer route','AS 1 → AS 2 → AS 3']:
+      [compare?'Direct · cost 8':'A → B · cost 2','Via B · 2 + '+last+' = '+(2+last)];
+    return artwork('routes')+
+      (compare?phase(0,2,frame(false))+phase(1,2,frame(true))+leg(direct,iris,0,.5):frame(true))+
+      pin(143,361,bgp?'AS 1':'A','Traffic starts here. The forwarding table determines the next hop.')+
+      pin(360,186,bgp?'AS 2':'B',bgp?'AS 2 is a customer of AS 1.':'This node can relay a packet from A to C.')+
+      pin(575,361,bgp?'AS 3':'C','This is the destination of the packet.')+
+      leg(first,teal,compare?.5:0,compare?.75:.5)+leg(second,teal,compare?.75:.5,1)+
+      repeat(2,i=>phase(i,2,pill(360,437,decision[i],i?mint:paper,20)));
   }
   function radio(l,k) {
     const cell=l.slug==='ran',sharing=l.chapter===6;
     const sensor=l.slug==='other';
     const names=cell?['Phone A','5G radio','Phone B']:sensor?['Sensor','Gateway','Monitor']:['Station A','Wi-Fi','Station B'];
-    const wave='M137 397'+repeat(120,i=>`L${137+446*(i+1)/120} ${397+(k===2?14:33)*Math.sin((i+1)*Math.PI/(k===2?12:6))*Math.sin(Math.PI*i/119)}`);
-    return node(100,211,sensor?'sensor':l.slug==='physical'?'laptop':'phone',names[0],184)+
-      node(616,211,cell?'phone':'laptop',names[2],183)+
-      node(360,122,cell?'tower':'router',names[1],185)+
-      send(170,173,270,110,iris,0,.48,true)+
-        (sharing||cell?send(550,173,450,110,teal,sharing&&k===2?0:.5,sharing&&k===2?.48:1,true):send(450,110,532,173,teal,.5,1,true))+
-      (cell||sharing?repeat(6,i=>tile(168+i*77,399,68,52,sharing&&k===2?['A+B','–','A','–','–','B'][i]:i%2?'B':'A',sharing&&k===2&&i===0?rose:i%2?mint:lavender)):
-        sensor?pill(360,396,'1 reading / hour',mint,22):track(wave,teal)+travel(wave,iris,0,1,dot(0,0,7,iris)))+
-      note(k===2?l.example:l.captions[k]);
+    const physical=l.slug==='physical',slots=cell||sharing;
+    const bits=[1,0,1,1,0,0];
+    const devices=node(100,211,sensor?'sensor':physical?'laptop':'phone',names[0],184)+
+      node(616,211,cell?'phone':'laptop',names[2],183)+node(360,122,cell?'tower':'router',names[1],185);
+    const a='M170 173L270 110',b='M550 173L450 110';
+    if(slots)return devices+track(a,iris,true)+track(b,teal,true)+
+      repeat(6,i=>{
+        const left=i%2===0,x=168+i*77;
+        return tile(x,399,68,52,left?'A':'B',left?lavender:mint)+
+          travel(left?a:b,left?iris:teal,1/3+i/18,1/3+(i+1)/18)+
+          phase(6+i,18,rect(x-36,370,72,60,'none',10,iris));
+      })+phase(0,3,pill(360,313,cell?'6 radio slots':'Channel idle',paper))+
+      phase(1,3,pill(360,313,'One sender per slot',mint))+
+      (cell?phase(2,3,pill(360,313,'A · 3 slots     B · 3 slots',mint)):
+        travel(a,iris,2/3,.87)+travel(b,teal,2/3,.87)+
+        phase(2,3,pill(360,313,'A + B · risk of collision',rose)));
+    if(physical)return node(102,123,'laptop','Sender',166)+node(617,123,'router','Receiver',167)+send(186,123,535,123,iris,1/3,2/3,true)+
+      repeat(6,i=>{
+        const x=90+i*90,bit=bits[i];
+        const wave='M'+x+' 382'+repeat(32,j=>'L'+(x+90*(j+1)/32)+' '+(382+(bit?1:-1)*29*Math.sin((j+1)*Math.PI/16)));
+        return tile(x+45,324,72,33,bit,bit?lavender:mint,19)+path(wave,bit?iris:teal,3)+
+          travel(wave,iris,1/3+i/18,1/3+(i+1)/18,dot(0,0,7,iris))+
+          phase(2,3,tile(x+45,441,72,32,bit,ice,18));
+      })+phase(0,3,pill(360,265,'1 and 0 · opposite phases',paper))+
+      phase(1,3,pill(360,265,'Radio signal',paper))+phase(2,3,pill(360,265,'Decoded bits below',mint));
+    return devices+send(170,173,270,110,iris,0,.5,true)+send(450,110,532,173,teal,.5,1,true)+
+      (sensor?pill(360,396,'1 reading / hour',mint,22):
+        repeat(2,i=>phase(i,2,pill(360,396,i?'Access point → B':'A → access point',i?mint:lavender,22))));
   }
   function streams(l,k) {
-    const tcp=l.slug==='tcp', file=l.slug==='transport-choice', video=l.slug==='streaming';
-    const rows=tcp?['App write · 5,000 bytes','TCP segments · bytes']:file?['Live audio · skip late data','File · recover missing data']:
-      video?['High quality · 6 Mb/s','Lower quality · 3 Mb/s']:['Stream A · photo','Stream B · text'];
-    return node(99,98,'server','Sender',154)+node(621,98,'laptop',video?'Player':'Receiver',167)+
-      send(180,116,531,116)+pill(360,70,tcp?'5,000 bytes':video?'1 s segments':file?'Delivery needs':'QUIC streams',lavender)+
-      rows.map((title,j)=>{
-        const y=287+135*j,n=tcp?(j?4:1):6,w=564/n;
-        return text(360,y-43,title,22)+repeat(n,i=>{
-          const missing=!video&&!tcp&&i===2 && (j===0 || (file&&k!==2));
-          return phase(i,n,rect(77+i*w,y-33,w-5,68,'none',13,j?teal:iris))+tile(78+(i+.5)*w,y,w-7,55,missing?'×':tcp?(j?['1,460','1,460','1,460','620'][i]:'5,000'):video?(j?'3':'6')+' Mb':(j?'B':'A')+(i+1),missing?rose:palette[j],22);
+    const tcp=l.slug==='tcp',file=l.slug==='transport-choice',video=l.slug==='streaming';
+    const devices=node(99,98,'server','Sender',154)+node(621,98,'laptop',video?'Player':'Receiver',167);
+    if(tcp){
+      const sizes=[1460,1460,1460,620],w=590/5000;
+      return devices+arrow(180,116,531,116)+repeat(4,i=>
+        phase(i,4,pill(360,63,['Write · 5,000 bytes','1,460 bytes per full segment','3 × 1,460 = 4,380','5,000 − 4,380 = 620'][i],paper,19))+
+        travel('M180 116H531',iris,[.25,.5,.625,.75][i],[.49,.625,.75,.99][i]))+
+        text(360,235,'One application write',21)+tile(360,277,590,54,'5,000 bytes',lavender,21)+
+        text(360,359,'TCP payloads · bytes',21)+repeat(4,i=>{
+          const x=65+(1460*i+sizes[i]/2)*w;
+          return tile(x,405,sizes[i]*w-5,52,sizes[i].toLocaleString('en-US'),i<3?mint:peach,20)+
+            (i===0?phase(1,4,rect(65,375,sizes[i]*w,63,'none',11,iris)):'')+
+            phase(i===3?3:2,4,rect(x-sizes[i]*w/2,375,sizes[i]*w,63,'none',11,iris));
         });
-      }).join('')+note(k===2?l.example:l.captions[k]);
+    }
+    const rows=file?['Live audio','File']:video?['High quality · 6 Mb/s','Lower quality · 3 Mb/s']:['Stream A · photo','Stream B · text'];
+    return devices+send(180,116,531,116)+
+      repeat(3,t=>phase(t,3,pill(360,67,(video?['1 s per box','6 Mb per second','Half the data']:
+        file?['Pieces 1 and 2','Piece 3 is late','Skip or recover?']:['Independent streams','A3 missing · B3 ready','Text can display'])[t],paper,19)+
+        rows.map((title,j)=>{
+          const y=280+132*j;
+          return text(360,y-42,!video&&t===2?title+' · '+(file?j?'recover':'skip':j?'ready':'waiting'):title,21)+
+            repeat(6,i=>{
+              const missing=!video&&i===2&&(file||!j),held=!video&&i>2&&(file?j:!j);
+              const pending=!video&&t===0&&i>=2;
+              const color=pending?'#e9eaf3':missing?rose:held?peach:video?palette[j]:mint;
+              return tile(125+i*94,y,87,52,pending?'…':missing?'×':video?(j?'3':'6')+' Mb':(file?'':j?'B':'A')+(i+1),color,21);
+            })+(video&&t===j+1?rect(75,y-32,570,66,'none',12,iris):'');
+        }).join('')));
   }
   function addressing(l,k) {
     const ipv4=l.slug==='ipv4',error=l.slug==='errors',local=l.slug==='service';
@@ -348,11 +389,22 @@ const networkDiagram = (() => {
       local?[['Wi-Fi','IP','Data','FCS'],['Ethernet','IP','Data','FCS']]:
       [['10.0.0.2','51001','Public IP','62001'],['10.0.0.3','51001','Public IP','62002']];
     const titles=ipv4?['IPv4 address','Subnet mask · /24']:error?['Sent bits','Received bits']:local?['First hop','Next hop']:['Client A · address and port','Client B · address and port'];
-    return node(105,99,'laptop','Host',159)+node(360,108,'switch',ipv4?'Router':error?'Link':local?'Gateway':'NAT',165)+
-      node(612,98,'server','Server',151)+send(185,106,279,106,iris,0,.5)+send(440,106,534,106,teal,.5,1)+
-      rows.map((row,i)=>g(0,292+i*128,text(360,-43,titles[i],22)+row.map((s,j)=>
-        tile(145+j*143,0,135,55,s,error?(i&&j===1?rose:ice):ipv4?(j===3?peach:mint):local?palette[j]:j<2?lavender:mint,21)).join(''))).join('')+
-      note(k===2?l.example:l.captions[k]);
+    const result=ipv4?'Network · 192.168.10.0':error?'FCS mismatch · discard':local?'New link header and FCS':'62002 → 10.0.0.3:51001';
+    function fields(stage){
+      return rows.map((row,i)=>g(0,270+i*105,text(360,-38,titles[i],21)+row.map((s,j)=>{
+        let fill=ice;
+        if(ipv4)fill=stage===0?(i?ice:lavender):j<3?mint:peach;
+        else if(error)fill=!stage&&!i?lavender:stage&&i&&j===1?rose:j===3&&stage===2?peach:ice;
+        else if(local)fill=stage===1?(j===1||j===2?mint:ice):i===stage/2?(j===0||j===3?peach:lavender):ice;
+        else fill=stage===2?(i&&j!==2?mint:ice):j<2?(stage===0?lavender:ice):(stage?mint:ice);
+        return tile(145+j*143,0,135,48,s,fill,21);
+      }).join(''))).join('');
+    }
+    const reply=!local&&!ipv4&&!error;
+    return node(105,99,'laptop',reply?'Clients':'Host',159)+node(360,108,'switch',ipv4?'Router':error?'Link':local?'Gateway':'NAT',165)+
+      node(612,98,'server','Server',151)+send(185,106,279,106,iris,0,1/3)+send(440,106,534,106,teal,reply?1/3:2/3,reply?2/3:1)+
+      (reply?travel('M534 106H440',teal,2/3,5/6)+travel('M279 106H185',iris,5/6,1):'')+
+      repeat(3,i=>phase(i,3,fields(i)))+phase(2,3,pill(360,447,result,error?rose:mint,20));
   }
   const branches={
     'transport-model':['Host','Ports','Browser','Resolver','TCP 443 · web','UDP 53 · DNS'],
@@ -373,7 +425,7 @@ const networkDiagram = (() => {
       send(378,205,546,99,teal,.31,.63)+pill(418,74,upper,mint,18)+
       (deny?arrow(379,254,479,313,red,true)+path('M482 299l27 29m0-29-27 29',red,6):
         lookup?track('M382 254L539 348',muted,true):l.slug==='management'?send(542,348,380,254,iris,.65,.99):send(379,254,541,348,iris,.65,.99))+
-      pill(403,404,lower,deny?rose:lavender,18)+(lookup?pill(289,142,'/24 wins',mint,17):'')+note(k===2?l.example:l.captions[k]);
+      pill(403,404,lower,deny?rose:lavender,18)+(lookup?pill(289,142,'/24 wins',mint,17):'');
   }
   const protection={
     'security-history':['Browser','HTTPS','Website','Plaintext','TLS records','Plaintext'],
@@ -388,10 +440,9 @@ const networkDiagram = (() => {
     const [a,b,c,left,middle,right]=protection[l.slug],denied=l.slug==='goals';
     const kind=l.slug==='email'?'envelope':l.slug==='wireless-security'?'router':'lock';
     return node(112,192,l.flow[0][0],a,194)+node(604,192,l.slug==='wireless-security'?'server':l.flow[2][0],c,187)+
-      node(360,187,kind,b,197)+send(192,195,281,195,iris,0,.45)+
-      (!denied?send(445,195,526,195,teal,.5,.99):path('M464 175l39 39m0-39-39 39',red,7))+
-      [left,middle,right].map((s,i)=>phase(i,3,rect(15+i*233,345,224,80,'none',15,i===2&&denied?red:iris))+tile(127+i*233,383,213,64,s,denied&&i===2?rose:i===k?peach:mint)).join('')+
-      note(k===2?l.example:l.captions[k]);
+      node(360,187,kind,b,197)+send(192,195,281,195,iris,0,1/3)+
+      (!denied?send(445,195,526,195,teal,2/3,1):phase(2,3,path('M464 175l39 39m0-39-39 39',red,7)))+
+      [left,middle,right].map((s,i)=>phase(i,3,rect(15+i*233,345,224,80,'none',15,i===2&&denied?red:iris))+tile(127+i*233,383,213,64,s,denied&&i===2?rose:palette[i])).join('');
   }
   function scene(l,k,web,offline) {
     const s=l.slug;
@@ -409,24 +460,24 @@ const networkDiagram = (() => {
     if(s==='access'&&l.chapter===1)return k===2?accessLink():internet(k);
     if(s==='processes')return node(109,121,'laptop','Client A',169)+node(109,354,'laptop','Client B',169)+
       node(588,236,'server','Web server',202)+send(186,122,494,215,iris,0,.5)+send(187,355,494,262,teal,.5,.99)+
-      pill(327,88,'51001 → 443',lavender)+pill(327,393,'51002 → 443',mint)+pill(588,90,'Port 443')+note(title);
+      pill(327,88,'51001 → 443',lavender)+pill(327,393,'51002 → 443',mint)+pill(588,90,'Port 443');
     if(s==='switch-lab')return node(103,143,'desktop','Host A',174)+node(360,161,'switch','Switch',175)+
       node(617,143,'server','Host B',167)+send(181,150,276,150,iris,0,.5)+send(449,150,534,150,teal,.5,.99)+
-      text(360,308,'Learned MAC table',22)+tile(243,380,196,58,'Port 1 · A',lavender)+tile(477,380,196,58,k?'Port 2 · B':'Unknown',mint)+note(title);
+      text(360,308,'Learned MAC table',22)+tile(243,380,196,58,'Port 1 · A',lavender)+tile(477,380,196,58,k?'Port 2 · B':'Unknown',mint);
     if(s==='architecture')return node(106,176,'laptop','Sender',180)+node(360,176,'router','Router',186)+
-      node(616,176,'server','Receiver',171)+send(190,181,275,181,iris,0,.25,true)+send(450,181,531,181,iris,.25,.5)+
-      pill(224,64,'Wi-Fi retry')+pill(498,64,'Ethernet')+send(125,381,595,381,teal,.52,.99)+
-      pill(360,341,'End-to-end file check',mint)+note(title);
+      node(616,176,'server','Receiver',171)+send(190,181,275,181,iris,0,1/3,true)+send(450,181,531,181,iris,1/3,2/3)+
+      pill(224,64,'Wi-Fi retry')+pill(498,64,'Ethernet')+send(125,381,595,381,teal,2/3,1)+
+      pill(360,341,'End-to-end file check',mint);
     if(s==='icmp'&&k>0)return node(94,143,'laptop','Source',152)+node(360,143,'switch','Hop 1',161)+node(623,143,'switch','Hop 2',161)+
       send(173,141,277,141,iris,0,.2)+send(443,141,541,141,iris,.5,.7)+pill(237,66,'TTL = 1')+pill(483,66,'TTL = 2')+
       send(360,307,91,307,teal,.21,.49)+pill(226,270,'Time exceeded')+
-      send(625,412,91,412,teal,.71,.99)+pill(359,373,'Time exceeded')+note(title);
+      send(625,412,91,412,teal,.71,.99)+pill(359,373,'Time exceeded');
     if(s==='journey')return node(110,213,'laptop','Browser',183)+node(602,100,'server','DNS',155)+node(602,359,'server','Website',159)+
       send(184,160,528,82,iris,0,.24)+send(528,118,193,195,teal,.25,.49)+send(201,227,527,328,iris,.5,.74)+send(526,377,184,271,teal,.75,.99)+
-      pill(286,73,'1  Name lookup')+pill(413,182,'2  Server IP',mint)+pill(412,250,'3  HTTPS request')+pill(308,383,'4  Page data',mint)+note(title);
+      pill(286,73,'1  Name lookup')+pill(413,182,'2  Server IP',mint)+pill(412,250,'3  HTTPS request')+pill(308,383,'4  Page data',mint);
     if(s==='core')return node(97,231,'phone','Phone',178)+node(322,221,'tower','5G radio',191)+
       send(151,221,260,221,iris,0,.32,true)+node(609,104,'server','Control',163)+node(609,354,'switch','UPF',173)+
-      send(384,188,529,119,iris,.34,.65,true)+send(384,258,527,345,teal,.66,1)+pill(393,80,'Signaling',lavender)+pill(379,402,'App data',mint)+note(title);
+      send(384,188,529,119,iris,.34,.65,true)+send(384,258,527,345,teal,.66,1)+pill(393,80,'Signaling',lavender)+pill(379,402,'App data',mint);
     if(s==='switching')return switching(k);
     if(s==='layers')return encapsulate(k);
     if(['delay','congestion','queues','evolution','router','datacenter'].includes(s))return queueDiagram(l,k);
@@ -448,14 +499,14 @@ const networkDiagram = (() => {
     const live=cutaways.render(lesson,step,web,offline,choice);
     if(live)return live;
     if(step>0||lesson.number===1&&choice) return mechanisms.render(lesson,step,web,offline,choice);
-    const home=lesson.number===1 && step===0;
+    const cues=lesson.cues;
     const routing=lesson.chapter===5&&['overview','algorithms','routing-lab','ospf','bgp'].includes(lesson.slug);
-    const landscape=home||(lesson.number===1&&step===5)||(lesson.number===2&&step<2)||lesson.slug==='mobility'||routing;
-    const title=home?(web?offline?'The web request cannot reach the provider':'A web request leaves the home network':'A laptop sends a photo over Wi-Fi to a local printer'):lesson.title;
-    const why=web
-      ? 'Server outside home network|Use the default gateway|'+(offline?'No ISP link → request stops':'Server returns the page')
-      : 'Compare the printer’s address|Same network → use local Wi-Fi|Printer receives the job locally';
-    return `<svg ${home?'data-reason="'+why+'"':''} class="${routing?'landscape route-map':landscape?'landscape':'schematic'}" viewBox="0 0 720 ${landscape?480:535}" preserveAspectRatio="${landscape?'xMidYMin slice':'xMidYMid meet'}" role="group" aria-label="${escape(title)}" stroke-linejoin="round" stroke-linecap="round">${defs}${scene(lesson,step,web,offline)}</svg>`;
+    const landscape=lesson.number===2||lesson.slug==='mobility'||routing;
+    const notes=cues.map(c=>c[1]), steps=cues.map(c=>c[0]);
+    const duration=3*steps.length;
+    const art=scene(lesson,step,web,offline).replaceAll('dur="8s"',`dur="${duration}s"`);
+    const title=lesson.title+'. '+notes.join(' ');
+    return `<svg class="concept ${routing?'landscape route-map':landscape?'landscape':'schematic'}" viewBox="0 0 720 480" data-duration="${duration}" data-steps="${escape(steps.join('|'))}" data-notes="${escape(notes.join('|'))}" role="group" aria-label="${escape(title)}" stroke-linejoin="round" stroke-linecap="round">${defs}${art}</svg>`;
   }
   return {render,descriptions};
 })();

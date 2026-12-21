@@ -231,8 +231,6 @@
     const first=lesson.number===1;
     const guidance={
       22:'Change the destination. A longer matching prefix wins even when several entries match.',
-      23:'Try both destinations. Which one sends the packet to port 3, where A is already waiting?',
-      24:'Only three packets fit. What happens to D when all the slots are occupied?',
       41:'The switch learns from the source, then looks up the destination. Compare an empty table with a known address.'
     };
     const tips=[guidance[lesson.number]||lesson.prompt,lesson.example];
@@ -285,9 +283,10 @@
     motion();
     const changed=choice!==undefined&&!home&&svg.dataset.result;
     const prediction=!first && position===2 && svg.dataset.result;
+    const reveal=prediction&&old===lesson&&position===oldPosition&&$('step').querySelector('.prediction')?.open;
     const tip=prediction
-      ? `<details class="insight prediction"><summary>${icon('right')}Check your prediction</summary>
-           <p><b>${svg.dataset.options.split('|')[Number(svg.dataset.choice)]}</b> ${svg.dataset.result}</p></details>`
+      ? `<details class="insight prediction" ${reveal?'open':''}><summary>${icon('right')}Check your prediction</summary>
+           ${cutaways.outcomes(lesson)}</details>`
       : `<div class="insight">${icon('bulb')}<div><b>${changed?'Your experiment':first?'Remember':position===0?'Look closely':'Example'}</b> ${changed?svg.dataset.result:insight}</div></div>`;
     $('step').innerHTML=`<div class="row"><strong>Step ${position+1} of ${steps.length}</strong><div class="segments" aria-hidden="true">${steps.map((_,i)=>`<span class="${i<=position?'filled':''}"></span>`).join('')}</div></div>
       <h2>${heading}</h2><p>${text}</p>${more?`<p>${more}</p>`:''}

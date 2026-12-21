@@ -100,15 +100,22 @@ function createStudio(kit){
     const local=n===2;
     const first=local?(b?12:100):100,second=local?50:b?100:10;
     const limit=Math.min(first,second),excess=first-limit;
-    const art=guide(37,local?'One upload, two links':'Throughput is limited by the slowest link','Offered traffic   '+first+' Mb/s    ·    Output capacity   '+second+' Mb/s')+
-      device('laptop',117,224,137,local?'Wi-Fi':'Source')+device('router',380,224,135,'Gateway')+device('server',643,224,130,local?'Fiber':'Destination')+
-      each(2,i=>{
-        const x=i?460:195;
-        const val=i?second:first;
-        return round(x,160,102,Math.max(7,val*.48),'#a3b2d83b',7)+label(x+51,137,val+' Mb/s',18,muted,113)+
-          each(4,j=>slide(unit('',i?'mint':'violet',22),[[.18+j+i*.68,x,173],[.81+j+i*.68,x+98,173]]));
-      })+field(125,329,'Input',[[0,first+' Mb/s',violet]])+field(380,329,'Excess demand',[[0,'—'],[2,excess+' Mb/s',excess?red:green]])+
-      field(637,329,'Path limit',[[0,'—'],[3.2,limit+' Mb/s',green]]);
+    // A one-second accounting interval. All three rulers use the same scale.
+    const readings=Array.from({length:11},(_,i)=>[3+i/5,i/10]);
+    const gauge=(y,name,total,color,show)=>label(124,y+10,name,21,ink,181)+
+      meter(232,y,365,0,100,color)+each(5,j=>line('M'+(232+73*j)+' '+(y-5)+'v30','#929bb955',1))+
+      during(show,3,label(669,y+10,total+' Mb/s',21,color,134))+
+      events(readings,t=>{
+        const megabits=Math.round(total*t*10)/10;
+        return meter(232,y,365,megabits,100,color)+label(669,y+10,megabits+' Mb',22,color,130);
+      });
+    const art=guide(37,local?'One upload, two links':'Find the bottleneck','First link   '+first+' Mb/s    ·    Second link   '+second+' Mb/s')+
+      gauge(115,'Offered',first,purple,0)+gauge(183,'Forwarded',limit,green,1)+gauge(251,'Excess',excess,excess?red:green,2)+
+      during(0,1,tag(380,347,'Source → Gateway → Destination','gray',478))+
+      during(1,2,tag(380,347,'min('+first+', '+second+') = '+limit+' Mb/s','green',370))+
+      during(2,3,tag(380,347,first+' − '+limit+' = '+excess+' Mb/s',excess?'gold':'green',348))+
+      events(readings,t=>tag(380,347,t.toFixed(1)+' s   ·   '+(Math.round(first*t*10)/10)+' Mb offered','gray',410))+
+      line('M232 96H597','#a7b0c6',2)+slide(dot(0,0,6,muted),[[3,232,96],[5,597,96],[6,597,96]]);
     return record(local?['Fast Wi-Fi','Weak Wi-Fi']:['10 Mb/s','100 Mb/s'],['Offer','Compare','Subtract','Limit','Queue','Result'],[
       'The first link offers '+first+' megabits per second.',
       'The next link can carry '+second+' megabits per second.',
@@ -185,25 +192,32 @@ function createStudio(kit){
     ],art);
   }
   function streaming(b){
-    const rate=b?3:6,seconds=rate*2/4;
-    const samples=Array.from({length:13},(_,i)=>[i*.4,i*.25]);
-    const art=guide(35,'Will the video pause?','4 Mb/s link   ·   2 seconds of video buffered')+
+    const size=(b?3:6)*2,arrival=size/4;
+    // Complete segments enter the playback buffer atomically. The film clock stops on an underrun.
+    const samples=[0,.5,1,1.5,2,3].map((t,beat)=>{
+      const played=Math.min(t,2)+Math.max(0,t-Math.max(2,arrival));
+      return [beat,{t,played,downloaded:Math.min(size,4*t),buffer:2+(t>=arrival?2:0)-played}];
+    });
+    const boat=shape('M-22 0H22L13 10H-12Z','#fe9c42')+line('M-2 -36V1',navy,3)+
+      shape('M1 -34L19 -5H1Z','white')+shape('M-5 -25L-17 -5H-5Z','#ffdd82');
+    const art=guide(35,'Will the video pause?','4 Mb/s link   ·   2 seconds buffered   ·   2-second segment')+
       group(47,106,round(0,0,270,171,navy,16)+group(9,9,'<g transform="scale(2.1 2.03)">'+snapshot()+'</g>')+
-        events(samples,t=>dot(135,85,31,'#1c2349cc')+label(135,85,t>=2&&t<seconds?'Ⅱ':'▶',27,'white')))+
-      label(183,305,'Playback',21,muted)+line('M48 325H316','#9fa9c8',4)+
-      slide(dot(0,0,8,purple),[[0,48,325],[3.2,182,325],[4.8,b?249:182,325],[6,b?249:182,325]])+
-      events(samples,t=>{
-        const downloaded=Math.min(4*t,2*rate),remaining=Math.max(0,2-t)+(t>=seconds?2-Math.max(0,t-Math.max(2,seconds)):0);
-        return label(532,133,'Downloaded   '+downloaded+' / '+(rate*2)+' Mb',21)+meter(369,160,329,downloaded,2*rate,purple)+
-          label(532,226,'Buffer   '+remaining+' s',22)+meter(369,252,329,remaining,4,remaining?teal:coral)+
-          label(380,366,t.toFixed(2)+' s     ·     '+(remaining?'Playing':'Buffer empty   ·   stalled'),24,remaining?green:red);
-      });
-    return record(['6 Mb/s','3 Mb/s'],['Start','Fetch','Play','Buffer','Arrival','Result'],[
-      'Start playing with two seconds in reserve.',rate*2+' Mb is needed for the next two seconds.',
-      'Playback consumes one second of buffer each second.',
-      b?'The next segment arrives in 1.5 seconds.':'At two seconds the buffer runs dry.',
-      b?'The player still has video ready to show.':'The next segment arrives at three seconds.',
-      b?'6 Mb ÷ 4 Mb/s takes 1.5 s, leaving 0.5 s to play.':'The buffer empties at 2 s. The 12 Mb arrive at 3 s.'
+        slide(boat,samples.flatMap(([beat,{played}])=>[[beat,34+played*64,136],[beat+.62,34+played*64,136]]),0,6)+
+        (b?'':during(4,5,tag(135,50,'Waiting…','dark',142))))+
+      events(samples,({t,played,downloaded,buffer})=>
+        label(182,305,'Played   '+played+' s',21,muted)+meter(48,320,268,played,4,purple)+
+        label(532,133,'Downloaded   '+downloaded+' / '+size+' Mb',21)+meter(369,160,329,downloaded,size,purple)+
+        label(532,226,'Ready to play   '+buffer+' s',22)+meter(369,252,329,buffer,4,teal)+
+        tag(534,330,t.toFixed(1)+' s   ·   '+(buffer?(!b&&t===3?'Resumed':'Playing'):'Stalled'),buffer?'green':'red',298,46))+
+      line('M48 351H316','#a7b0c6',2)+events(samples,({t})=>dot(48+268*t/3,351,6,purple))+
+      label(182,381,'Elapsed time  ·  0–3 s',18,muted);
+    return record(['6 Mb/s','3 Mb/s'],['Start','Fetch','Play',b?'Arrival':'Wait',b?'Play on':'Stall','Result'],[
+      'The next two seconds need '+size+' Mb. Playback starts from the buffer.',
+      'In 0.5 s the link delivers 2 Mb. Playback uses 0.5 s.',
+      'After 1 s, 4 Mb have arrived. The player needs the whole segment.',
+      b?'At 1.5 s the segment adds 2 s to the 0.5 s left.':'At 1.5 s only half the segment has arrived.',
+      b?'At 2 s the video still has 2 s ready to play.':'At 2 s the buffer runs dry. The last 4 Mb take another second.',
+      b?'6 Mb ÷ 4 Mb/s takes 1.5 s, leaving 0.5 s to play at arrival.':'The buffer empties at 2 s. Playback resumes at 3 s after a 1 s pause.'
     ],art);
   }
   function bytes(n,b){
@@ -296,51 +310,79 @@ function createStudio(kit){
     const left=cdn?'Edge cache':'Browser',right=cdn?'Origin':'Web server';
     const animation=tag(0,0,cdn?'Part 24':'GET','purple',98,42);
     const item=group(-60,-38,snapshot());
-    const art=guide(32,cdn?'Video segment 24':'Validate a cached photo',cdn?'Can the edge answer without the origin?':'Browser tag “v1”   ·   server tag '+(b?'“v2”':'“v1”'))+
+    const current=cdn||!b?item:group(-60,-38,
+      round(0,0,120,75,'#233469',0)+dot(30,20,12,'#ffeaad')+dot(36,15,11,'#233469')+
+      shape('M0 61L32 36L57 51L90 15L120 48V75H0Z','#796fdb')+
+      shape('M0 52Q36 67 120 46V75H0Z','#141e4a')+line('M13 64H38M26 70H52','#b1cfff',2));
+    const art=guide(32,cdn?'Video segment 24':'Validate a cached photo',cdn?'Can the edge answer without the origin?':'Request tag “v1”   ·   server tag '+(b?'“v2”':'“v1”'))+
       [left,right].map((s,i)=>{
         const x=160+i*440;
         return label(x,106,s,22)+round(x-95,137,190,131,navy,14)+
-          (i||!cdn||!b?group(x,198,item):label(x,199,'Empty',21,'white'))+
-          (b&&i?tag(x,247,cdn?'Part 24':'v2','green',108,31):'');
+          (i||!cdn||!b?group(x,198,i?current:item):label(x,199,'Empty',21,'white'))+
+          (cdn?(i?tag(x,247,'Part 24','green',108,31):''):during(0,!i&&b?4:6,tag(x,247,i&&b?'v2':'v1',i&&b?'green':'purple',88,31)));
       }).join('')+
       line('M255 208H500','#8a9abc',3,'6 6')+
       (cdn&&!b?slide(round(-77,-5,154,10,'#6affcdac',5),[[.4,160,155],[2,160,244]]):
         slide(animation,[[.4,212,180],[1.52,549,180]]))+
-      (b?slide(item,[[2.54,590,199],[4,160,199],[6,160,199]])+
+      (b?slide(current,[[2.54,590,199],[4,160,199],[6,160,199]])+
         during(4,6,tag(160,246,cdn?'Part 24':'v2','green',108,31)):cdn?'':
         slide(tag(0,0,'304','green',84),[[2.54,546,211],[4,212,211]]))+
       rail(313,[[0,cdn?'Check local storage':'If-None-Match: “v1”','gray'],[1.53,action,b?'gold':yes],[4,cdn?b?'1 origin request':'0 origin requests':b?'200 + new image':'304 · no body',yes]])+
-      during(4,6,label(380,376,b?'Save response bytes':'Reuse stored bytes',21,green));
+      during(4,6,label(380,376,b?'Store the new copy':'Reuse the saved copy',21,green));
     return record(cdn?['Cache hit','Cache miss']:['Unchanged','New image'],['Request','Check','Compare','Reply','Store','Use'],
       cdn?['The player needs the next video segment.','Check whether a fresh local copy exists.',b?'The edge requests the missing segment.':'The edge already has a fresh copy.',b?'The origin supplies the bytes.':'The origin sees no request.',b?'The edge saves a copy for reuse.':'Use the local segment.',b?'One origin request fills the edge cache.':'A fresh copy saves a trip to the origin.']:
       ['The browser saved a tag with its copy.','Send that tag in a conditional GET.',b?'The server has a newer version.':'The stored and current tags match.',b?'A 200 response carries the new image.':'The server returns 304 without an image body.',b?'Store the response under the new tag.':'Keep the saved photo bytes.',b?'Display the replacement photo.':'Display the local photo. No image download.'],art);
+  }
+  function traceroute(n,silent){
+    const art=label(380,34,'Traceroute with ICMP Echo probes',26)+
+      ['Source','Router 1','Router 2','Target'].map((name,i)=>{
+        const x=94+189*i;
+        return label(x,80,name,21)+line('M'+x+' 99V372','#97a1bd',2,'4 7');
+      }).join('')+
+      each(3,i=>{
+        const t=i*2,y=123+i*96,x=283+189*i,timeout=silent&&i===1;
+        const reply=i===2?'Echo Reply':'Time Exceeded';
+        const arrow=(a,z,h,c)=>line('M'+a+' '+h+'H'+z,c,3)+
+          shape('M'+z+' '+h+'l'+(z>a?-12:12)+' -7v14Z',c);
+        return during(t,6,tag(94,y,'TTL '+(i+1),'purple',98,34)+arrow(144,x,y,purple))+
+          slide(dot(0,0,8,purple),[[t,144,y],[t+.9,x,y]])+
+          during(t+.9,6,dot(x,y,8,timeout?coral:teal)+
+            (i<2?tag(x+63,y,'TTL 0','gold',92,33):''))+
+          (timeout?during(t+1,6,tag((x+94)/2,y+43,'*   No reply','red',194,36)):
+            during(t+1,6,arrow(x,94,y+43,teal)+tag((94+x)/2,y+43,reply,'green',i===0?155:187,34))+
+            slide(dot(0,0,7,teal),[[t+1,x,y+43],[t+1.85,94,y+43]]));
+      });
+    return record(['All reply','Silent hop'],['TTL 1','Hop 1','TTL 2',silent?'Timeout':'Hop 2','TTL 3','Target'],[
+      'Router 1 reduces the first probe’s TTL to zero and discards it.',
+      'Its ICMP Time Exceeded message identifies the first hop.',
+      'The next probe starts with TTL 2. It expires at router 2.',
+      silent?'No reply arrives before the timeout. The trace records an asterisk.':'Router 2 reports the expiry, revealing the second hop.',
+      'With TTL 3, the new probe reaches the target with TTL 1.',
+      silent?'Hop 3 replies even though hop 2 stayed silent.':'All three probes get replies. The target sends an Echo Reply.'
+    ],art);
   }
   function conversation(n,b){
     const config={
       16:[['Reply lost','Reply arrives'],'DNS over UDP','Resolver','DNS server',['Query 41',b?'Answer 41':'Reply lost',b?'Finish':'Retry query'],['Start timer',b?'Matched':'Timed out',b?'Complete':'App retries'],b?'The reply matches the pending question.':'The resolver chooses to retry. UDP does not.'],
       19:[['Half-close','Abort'],'Can the server still reply?','Client','Server',['Request bytes',b?'RST':'FIN',b?'No reply':'Reply bytes'],['Open',b?'Aborted':'Send closed',b?'Reset':'Can receive'],b?'A reset ends the whole connection.':'FIN closes one sending direction only.'],
-      35:[['All reply','Silent hop'],'Traceroute   ·   three probes','Source','Destination',['TTL 1','TTL 2','TTL 3'],['Router 1',b?'* timeout':'Router 2','Destination'],b?'Hop 3 replies even though hop 2 stayed silent.':'All three probes get replies from different hops.'],
       55:[['Old response','Fresh response'],'A challenge for this sign-in','Device','Service',['New challenge R2',b?'Reply for R2':'Reply for R1','Check freshness'],['Expect R2',b?'R2 = R2':'R1 ≠ R2',b?'Match':'Reject'],b?'The verified reply matches this session.':'An earlier reply fails the fresh challenge.']
     }[n];
     const [opts,title,left,right,actions,status,summary]=config;
-    const dir=n===19?[1,1,b?0:-1]:n===16?[1,-1,b?0:1]:n===55?[-1,1,0]:n===35?[1,1,1]:[1,0,-1];
+    const dir=n===19?[1,1,b?0:-1]:n===16?[1,-1,b?0:1]:[-1,1,0];
     const art=label(380,35,title,28)+device(n===55?'phone':'laptop',107,217,144,left)+device('server',650,217,142,right)+
       each(3,i=>{
         const t=i*1.67,yy=104+80*i,d=dir[i];
-        const lost=(i===1&&(n===16&&!b||n===35&&b));
+        const lost=i===1&&n===16&&!b;
         const from=d===1?193:567,to=lost?254:760-from;
-        const center=n===35?245+i*141:380;
         return (d?line('M193 '+yy+'H567','#ABB4CB',2,'5 6'):'')+
-          (d?slide(unit(n===35?String(i+1):'',i===1?'gold':'violet'),[[t,from,yy],[t+1,n===35?center:to,yy]]):'')+
+          (d?slide(unit('',i===1?'gold':'violet'),[[t,from,yy],[t+1,to,yy]]):'')+
           during(t+.34,6,tag(380,yy,actions[i],lost?no:d<0?yes:'purple',Math.min(314,actions[i].length*13+48),42))+
-          (lost?during(t+.9,6,dot(214,yy,16,coral)+label(214,yy,'×',23,'white')):'')+
-          (n===35?during(t+1,6,label(380,yy+31,status[i],17,muted)):'');
+          (lost?during(t+.9,6,dot(214,yy,16,coral)+label(214,yy,'×',23,'white')):'');
       })+
       rail(362,[[0,'Start','gray'],...status.map((s,i)=>[1+i*1.67,s,['Reset','Reject','Timed out','* timeout'].includes(s)?no:yes])]);
     const prompts={
       16:['Send one DNS question in a UDP datagram.','The application starts its timer.',b?'The reply returns.':'The reply is lost.',b?'The reply matches the server, ID and question.':'The timer expires.',b?'Stop the timer.':'The app sends a new datagram.'],
       19:['Send a request over a TCP connection.','The server receives the last request bytes.',b?'The client aborts using RST.':'The client sends FIN.',b?'The connection is gone.':'The client can still receive bytes.',b?'The server can no longer send its response.':'The response uses the other direction.'],
-      35:['Router 1 reduces a TTL of 1 to zero.','Its ICMP reply identifies the first hop.','The second probe lasts two hops.',b?'No reply arrives. Filtering is one possibility.':'The second router reports expiry.','TTL 3 reaches the destination here.'],
       55:['The service issues a fresh challenge.','This session expects R2.','Check the response in this session.',b?'This reply is bound to R2.':'The saved reply was bound to R1.','Check the authenticated response and context.']
     };
     return record(opts,['Start','Record','Compare','Decide','Apply','Result'],[...prompts[n],summary],art);
@@ -534,7 +576,8 @@ function createStudio(kit){
   add([7,15,26,27,33,40,42,60],lookup);
   add([8,10,28],streams);
   add([9,12],cache);
-  add([16,19,35,55],conversation);
+  add([16,19,55],conversation);
+  add([35],traceroute);
   add([13],(_,b)=>streaming(b));
   add([14,18],bytes);
   add([20,21],windows);

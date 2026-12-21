@@ -40,6 +40,15 @@ const remote = diagram.render(lessons[0],0,true);
 assert(home.includes('Explore Printer') && !home.includes('Explore Server'));
 assert(remote.includes('Explore Server') && !remote.includes('Explore Printer'));
 function checkAssets(svg, route) {
+  const stages = svg.match(/data-steps="([^"]+)"/)?.[1].split('|') || ['Start','Change','Result'];
+  const captions = svg.match(/data-notes="([^"]+)"/)?.[1].split('|') || [];
+  const duration = Number(svg.match(/data-duration="([\d.]+)"/)?.[1]);
+  assert.equal(captions.length,stages.length,route+' needs a caption for each stage');
+  assert([...stages,...captions].every(s=>s.trim()),route+' empty label');
+  assert(duration>0 && duration/stages.length>=2,route+' timeline');
+  for(const [,seconds] of svg.matchAll(/<animate\w* (?=[^>]*keyTimes=)[^>]* dur="([\d.]+)s"/g)){
+    assert.equal(Number(seconds),duration,route+' mismatched animation duration');
+  }
   const buttons = svg.match(/class="device"/g) || [];
   const notes = svg.match(/data-note="[^"]+"/g) || [];
   assert((buttons.length || svg.includes('class="mechanism')) && buttons.length === notes.length, 'Missing description in '+route);

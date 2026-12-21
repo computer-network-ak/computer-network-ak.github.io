@@ -4,6 +4,7 @@ from pathlib import Path
 from concept_foundations import FOUNDATIONS
 from lesson_checks import CHECKS, TRANSFER_CHECKS
 from visual_prompts import PROMPTS
+from scene_captions import SCENES
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist' if (ROOT / 'dist' / 'index.html').is_file() else ROOT
@@ -89,7 +90,7 @@ def build():
         content = FOUNDATIONS[chapter][slug]
         lessons.append(dict(number=len(lessons)+1, chapter=chapter, slug=slug, title=title,
             prompt=PROMPTS[f"{chapter}-{slug}"] if slug!="mental-model" else "",
-            subtitle=question, flow=[d.split(':') for d in devices.split()], captions=headings, links=[left, right], example=example, text=content, check=CHECKS[f"{chapter}-{slug}"], apply=TRANSFER_CHECKS[f"{chapter}-{slug}"]))
+            cues=SCENES.get(f"{chapter}-{slug}"), subtitle=question, flow=[d.split(':') for d in devices.split()], captions=headings, links=[left, right], example=example, text=content, check=CHECKS[f"{chapter}-{slug}"], apply=TRANSFER_CHECKS[f"{chapter}-{slug}"]))
     expected = {(ch, slug) for ch, sections in FOUNDATIONS.items() for slug in sections}
     assert {(lesson['chapter'], lesson['slug']) for lesson in lessons} == expected
     assert len(lessons) == len(expected) == len(CHECKS)

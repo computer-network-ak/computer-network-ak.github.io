@@ -20,7 +20,7 @@ FOUNDATIONS = {
             'Give A and B six turns to share. Then silence B. Count how many times A sends under each rule.'
         ),
         'delay': (
-            'Delay is the time it takes data to reach a destination. Throughput is the amount delivered each second. Packet loss is the fraction of sent packets that never arrive.',
+            'Delay is the time it takes data to reach a destination. Throughput is the amount delivered each second. The loss rate is the fraction of sent packets that never arrive.',
             'A router takes time to read each packet. The packet may wait in a queue, then takes time to enter the link and travel across it. A full queue can force a drop.',
             'A sender offers 100 megabits each second. The exit carries only 10. How much data must wait or be dropped in one second? Now widen the exit.'
         ),
@@ -69,7 +69,7 @@ FOUNDATIONS = {
         'streaming': (
             'A streaming player downloads short pieces of video called segments. It keeps a few seconds ready in a buffer so playback can continue while the next segment arrives.',
             'The player estimates download speed and checks the buffer. If time is running out, it can choose a smaller version of the next segment and trade some detail for smoother playback.',
-            'You have two seconds buffered and a 4 Mb/s link. Try a two-second segment at 6 Mb/s, then at 3 Mb/s. Which one arrives before the buffer empties?'
+            'Your player has 2 s buffered and a steady 4 Mb/s link. It needs the next 2 s segment in full. Which version arrives in time, 6 Mb/s or 3 Mb/s?'
         ),
         'programming': (
             'An echo server sends back what it receives. The client starts the conversation. Both programs use sockets to exchange data through the operating system.',
@@ -110,7 +110,7 @@ FOUNDATIONS = {
         ),
         'evolution': (
             'A growing queue can warn a sender about congestion before any packets are lost. Explicit Congestion Notification (ECN) lets a router mark packets to signal that pressure.',
-            'When both ends support ECN, the receiver reports the mark to the sender. The sender adjusts its congestion window. The size of that adjustment depends on the algorithm.',
+            'With classic TCP ECN, the receiver echoes the congestion mark in an acknowledgment (ACK). The sender reduces its congestion window. The reduction depends on the algorithm.',
             'Start with room for eight segments and three already in flight. Compare the sender’s remaining allowance with and without an ECN mark.'
         )
     },
@@ -121,7 +121,7 @@ FOUNDATIONS = {
             'Follow two packets that match the same network prefix. Now fail a link. After the table updates, does the next packet take the same exit?'
         ),
         'router': (
-            'Two packets arrive at once. Can both leave immediately? A router reads each destination, chooses an output port and checks whether that port is free.',
+            'A router reads a packet’s destination and chooses an output port. If packet A already needs that port, can the new packet leave immediately?',
             'Inside the router, a switching fabric connects inputs to outputs. Packets heading to different outputs may cross together. Two packets that need the same busy exit must take turns.',
             'Send A and B to the same output, then to separate outputs. Count how many turns they need. Where does B wait when A goes first?'
         ),
@@ -185,7 +185,7 @@ FOUNDATIONS = {
         'icmp': (
             'When a router cannot forward a packet, it may send a message explaining why. The Internet Control Message Protocol (ICMP) carries this feedback.',
             'Each router reduces an IPv4 packet’s time to live (TTL). At zero, it discards the packet and may report that time expired. Traceroute increases the starting TTL to reveal successive hops.',
-            'Make one router stay silent. Can a later hop still reply? A missing reply alone does not tell you where traffic stopped.'
+            'Send three Echo Requests with increasing TTLs. Make router 2 stay silent. Does the probe with TTL 3 still get a reply?'
         ),
         'management': (
             'A router reports thousands of dropped packets. Are packets still being lost? A total records past events. Two readings show what changed in between.',

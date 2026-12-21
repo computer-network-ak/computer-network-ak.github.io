@@ -138,7 +138,7 @@ const cutaways=(()=>{
     const ttl=expiry?b?2:1:64,expired=ttl<=1;
     const {rows,winner}=lookup(address),p=winner.port-1;
     const x=491-p*43,y=226+p*43;
-    const queue=n===23;
+    const queue=n===23,waits=queue&&p===2;
     const input=packetInfo('IPv4 packet',[
       ['Destination',[[0,address,purple]]],['TTL',[[0,ttl],[3.12,ttl+' → '+(ttl-1),expired?coral:teal]]],
       ['Payload',[[0,'1,200 B']]]],[[.66,3],[3,4]]);
@@ -151,17 +151,17 @@ const cutaways=(()=>{
       during(.74,2.88,line('M126 269V190l17 -14',purple,3,'5 6')+dot(126,269,5,purple))+
       during(1,3.48,line('M268 239L325 182',purple,3,'5 6'));
     const end=expired?during(3.45,6,round(365,239,255,62,'#fff1ef',10,'#da6372',2)+label(492,270,'TTL 0   ·   Discard',23,coral)):
-      (queue?slide(unit('A','gold'),[[0,x+108,y],[4.54,x+108,y],[4.74,x+172,y],[4.93,x+229,y]]):'')+
-      slide(unit('IP','mint'),[[3.48,294,271],[3.7,352,271],[4,x-38,y],[4.18,x+54,y],[4.75,x+54,y],[5.03,x+108,y],[5.38,x+172,y],[5.67,x+224,y]])+
-      during(5.44,6,dot(x+172,y,17,teal)+label(x+172,y,'✓',23,'white'));
+      (queue?slide(unit('A','gold'),[[0,513,312],[4.54,513,312],[4.74,577,312],[4.93,634,312]]):'')+
+      slide(unit('IP','mint'),[[3.48,294,271],[3.7,352,271],[4,x-38,y],[4.18,x+54,y],[queue&&!waits?4.24:4.75,x+54,y],[queue&&!waits?4.45:5.03,x+108,y],[queue&&!waits?4.74:5.38,x+172,y],[queue&&!waits?4.97:5.67,x+224,y]])+
+      during(queue&&!waits?5:5.7,6,dot(x+172,y,17,teal)+label(x+172,y,'✓',23,'white'));
     const hardware=deck()+wire('M36 288H215L258 271',purple,0,3.48)+
       lanes(expired?-1:p,[3.45,6])+
       inspect('Input port','The port checks the received frame and extracts the IP packet.',
         solid(79,305,91,35,12,'gray')+label(120,327,'Input',19,navy))+
       inspect('Switching fabric','The forwarding lookup picks the output. The fabric connects this input to that output.',processor(275,272,'Fabric',[2.6,4]))+
       label(289,324,'Router',19,navy)+
-      metric(61,365,'QUEUE',queue?[[0,1],[4.15,2],[4.69,1],[5.39,0]]:expired?[[0,0]]:[[0,0],[4.15,1],[5.39,0]],103)+
-      metric(196,365,'SENT',queue?[[0,0],[4.69,1],[5.39,2]]:expired?[[0,0]]:[[0,0],[5.39,1]],82)+
+      metric(61,365,'QUEUE',queue?[[0,1],[4.15,2],[4.69,1],[waits?5.39:4.74,0]]:expired?[[0,0]]:[[0,0],[4.15,1],[5.39,0]],103)+
+      metric(196,365,'SENT',queue?[[0,0],[4.69,1],[waits?5.39:4.74,2]]:expired?[[0,0]]:[[0,0],[5.39,1]],82)+
       metric(308,365,'DROP',expired?[[0,0],[3.45,1,'#ff9cae']]:[[0,0]],83)+
       each(3,i=>group(448+53*i,365,port(0,0)+(p===i&&!expired?during(3.45,6,port(0,0,true)):'')));
     const steps=['Receive','Inspect','Choose','Switch','Queue','Send'];
@@ -169,7 +169,7 @@ const cutaways=(()=>{
       'Test the installed network prefixes against '+address+'.',
       '/'+winner.bits+' wins. It matches the most leading bits.',
       'Reduce TTL to '+(ttl-1)+'. Connect the input to port '+winner.port+'.',
-      queue?'Packet A goes first. The new packet waits behind it.':'The packet waits in the queue for port '+winner.port+'.',
+      queue?waits?'Both need port 3. The new packet waits behind A.':'A uses port 3. Port 2 can send at the same time.':'The packet waits in the queue for port '+winner.port+'.',
       'Port '+winner.port+' sends a new link frame to the next hop.'];
     if(expired){
       steps.splice(3,3,'Expire','Discard','Report');
@@ -519,9 +519,7 @@ const cutaways=(()=>{
     ],art);
   }
   const studio=createStudio({each,group,line,round,dot,shape,label,inspect,gradient,during,changes,slide,record,solid,unit,port,paint,navy,ink,muted,paper,purple,teal,coral});
-  function render(lesson,k,web,offline,choice){
-    const n=lesson.number;
-    const b=choice??(k===2&&[3,13,32,38,41,46,50,59].includes(n));
+  function build(n,k,web,offline,b){
     let model;
     if(n===1&&k===0)model=b?homeGateway(web,offline):studio.home(web,offline);
     else if(n===11&&k===2)model=dns(b);
@@ -536,6 +534,18 @@ const cutaways=(()=>{
     else if(n===24&&k===2||n===43&&k===2)model=buffer(n,k,b);
     else if(n===41&&k!==1)model=ethernet(k,b);
     else if(k===2&&n!==1)model=studio.example(n,b);
+    return model;
+  }
+  function outcomes(lesson){
+    return [false,true].map(b=>{
+      const {options,result}=build(lesson.number,2,false,false,b);
+      return '<p><b>'+esc(options[+b])+'</b> '+esc(result)+'</p>';
+    }).join('');
+  }
+  function render(lesson,k,web,offline,choice){
+    const n=lesson.number;
+    const b=choice??(k===2&&[3,13,32,38,41,46,50,59].includes(n));
+    const model=build(n,k,web,offline,b);
     if(!model)return null;
     const {options,steps,notes,art,result}=model;
     const offsets={Queue:.36,Choose:.79,Drain:.88,Transmit:.76,Confirm:.82,Count:.82,Send:.84,'2 seconds':.78,'3 seconds':.94,ACK:.95,Decide:.84};
@@ -543,5 +553,5 @@ const cutaways=(()=>{
     const description=lesson.title+'. '+options[+b]+'. '+notes.join(' ');
     return `<svg class="mechanism cutaway" viewBox="0 0 760 405" data-notes="${esc(notes.join('|'))}" data-duration="${duration}" data-stops="${stops.join(',')}" data-steps="${esc(steps.join('|'))}" data-options="${esc(options.join('|'))}" data-choice="${+b}" data-result="${esc(result)}" role="group" aria-label="${esc(description)}" stroke-linecap="round" stroke-linejoin="round">${defs}${art}</svg>`;
   }
-  return {render,lookup};
+  return {render,lookup,outcomes};
 })();

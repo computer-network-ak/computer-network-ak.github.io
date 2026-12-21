@@ -814,38 +814,41 @@ const mechanisms = (() => {
   function render(lesson,k,web,offline,choice){
     const b=choice??initial(lesson,k);
     const {options,notes,draw}=model(lesson.number,k,b,web,offline);
-    const frames=notes.map((note,f)=>{
+    const frames=notes.map((_,f)=>{
       const values=[0,1,2,0].map(i=>+(i===f)).join(';');
-      return `<g opacity="${+!f}" aria-hidden="true"><animate attributeName="opacity" dur="8s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;.333333;.666667;1" values="${values}"/>`+
-        draw(f)+rect(20,342,640,62,'#222943',15)+dot(55,373,19,purple)+text(55,373,f+1,22,'#fff')+
-        text(365,373,note,22,'#fff',555,610)+'</g>';
+      return `<g opacity="${+!f}" aria-hidden="true"><animate attributeName="opacity" dur="9s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;.333333;.666667;1" values="${values}"/>`+draw(f)+'</g>';
     }).join('');
     const summary=lesson.title+'. '+options[+b]+'. '+notes.join(' ');
-    return `<svg class="mechanism" viewBox="0 0 680 420" data-options="${esc(options.join('|'))}" data-choice="${+b}" data-result="${esc(notes[2])}" role="img" aria-label="${esc(summary)}" stroke-linecap="round" stroke-linejoin="round">${frames}</svg>`;
+    return `<svg class="mechanism walkthrough" viewBox="0 0 680 344" data-duration="9" data-notes="${esc(notes.join('|'))}" data-options="${esc(options.join('|'))}" data-choice="${+b}" data-result="${esc(notes[2])}" role="img" aria-label="${esc(summary)}" stroke-linecap="round" stroke-linejoin="round">${frames}</svg>`;
   }
+
+  // A single, reversible player for concepts, comparisons and live examples.
   function bind(bar,svg,home,choose,seek){
-    const options=svg.dataset.options?.split('|')||(home?['Room view','Inside']:[]);
-    bar.hidden=!options.length;
-    if(bar.hidden){bar.replaceChildren();return;}
+    const options=svg.dataset.options?.split('|')||[];
     const selected=Number(svg.dataset.choice||0);
-    const steps=svg.dataset.steps?.split('|')||['1','2','3'];
-    const duration=Number(svg.dataset.duration||8);
+    const steps=svg.dataset.steps?.split('|')||['Start','Change','Result'];
+    const notes=svg.dataset.notes.split('|');
+    const duration=Number(svg.dataset.duration);
+    const stops=svg.dataset.stops?.split(',').map(Number)||steps.map((_,i)=>(i+.55)*duration/steps.length);
+    bar.hidden=false;
     bar.dataset.count=steps.length;
     bar.dataset.duration=duration;
-    const scenic=home&&!selected&&!!svg.dataset.reason;
-    bar.dataset.reasons=svg.dataset.reason||'';
-    bar.dataset.notes=svg.dataset.notes||'';
-    bar.innerHTML=`<div class="conditions" role="group" aria-label="Experiment">${options.map((s,i)=>`<button type="button" aria-pressed="${selected===i}">${esc(s)}</button>`).join('')}</div>`+
-      (scenic?'<span class="reason">'+esc(svg.dataset.reason.split('|')[0])+'</span>':
-      '<div class="moments" role="group" aria-label="Pause at stage">'+steps.map((name,i)=>`<button type="button" title="${esc(name)}" aria-label="Pause at stage ${i+1}${steps.length>3?' · '+esc(name):''}"><span>${i+1}</span>${steps.length>3?'<small>'+esc(name)+'</small>':''}</button>`).join('')+'</div>');
-    if(bar.dataset.notes)bar.insertAdjacentHTML('afterbegin','<div class="live-caption"><b></b><span></span></div>');
+    bar.style.setProperty('--stages',steps.length);
+    const direction=(delta,name)=>`<button type="button" class="nudge" data-dir="${delta}" aria-label="${name} stage" title="${name} stage"><svg viewBox="0 0 20 20" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${delta===1?'M7 4l6 6-6 6':'M13 4l-6 6 6 6'}"/></svg></button>`;
+    // Stack captions in the same grid cell so the tallest line reserves its space.
+    bar.innerHTML=`<div class="live-caption">${direction(-1,'Previous')}<div class="caption-stack">${notes.map((note,i)=>`<span aria-hidden="true"><b>${i+1}</b>${esc(note)}</span>`).join('')}</div>${direction(1,'Next')}</div>`+
+      (options.length?`<div class="conditions" role="group" aria-label="Experiment">${options.map((s,i)=>`<button type="button" aria-pressed="${selected===i}">${esc(s)}</button>`).join('')}</div>`:'')+
+      '<div class="moments" role="group" aria-label="Pause at stage">'+steps.map((name,i)=>`<button type="button" title="${esc(notes[i])}" aria-label="Pause at stage ${i+1} · ${esc(name)}"><span>${i+1}</span><small>${esc(name)}</small></button>`).join('')+'</div>';
     bar.querySelectorAll('.conditions button').forEach((button,i)=>button.onclick=()=>{
       if(selected!==i)choose(Boolean(i));
       bar.querySelectorAll('.conditions button')[i]?.focus({preventScroll:true});
     });
-    const stops=svg.dataset.stops?.split(',').map(Number);
     bar.querySelectorAll('.moments button').forEach((button,i)=>{
-      button.onclick=()=>seek(stops?.[i]??(i+.5)*duration/steps.length);
+      button.onclick=()=>seek(stops[i]);
+    });
+    bar.querySelectorAll('.nudge').forEach(button=>button.onclick=()=>{
+      const next=Number(bar.dataset.active)+Number(button.dataset.dir);
+      seek(stops[(next+steps.length)%steps.length]);
     });
     bar.removeAttribute('data-active');
   }
@@ -855,12 +858,7 @@ const mechanisms = (() => {
     const active=Math.min(count-1,Math.floor(t*count/Number(bar.dataset.duration)));
     if(bar.dataset.active===String(active))return;
     bar.dataset.active=active;
-    if(bar.dataset.notes){
-      const caption=bar.querySelector('.live-caption');
-      caption.firstElementChild.textContent=active+1;
-      caption.lastElementChild.textContent=bar.dataset.notes.split('|')[active];
-    }
-    if(bar.dataset.reasons)bar.querySelector('.reason').textContent=bar.dataset.reasons.split('|')[active];
+    bar.querySelectorAll('.caption-stack span').forEach((span,i)=>span.setAttribute('aria-hidden',i!==active));
     bar.querySelectorAll('.moments button').forEach((btn,i)=>btn.setAttribute('aria-pressed',i===active));
   }
   return {render,bind,sync};
