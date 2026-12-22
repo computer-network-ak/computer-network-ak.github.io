@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Learn computer networks with illustrated tutorials, interactive labs and 73 essential answers across eight chapters.">
-  <title>Computer Networks</title>
+  <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('cn-dark')==='true')}catch{}</script>
+<title>Computer Networks</title>
   <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="tutorial.css?v=11">
-  <script src="lessons.js?v=8" defer></script>
-  <script src="studio.js?v=6" defer></script><script src="cutaways.js?v=5" defer></script><script src="mechanisms.js?v=7" defer></script><script src="diagrams.js?v=13" defer></script>
+  <link rel="stylesheet" href="tutorial.css?v=12">
+  <script src="course-search.js?v=1" defer></script><script src="lessons.js?v=8" defer></script>
+  <script src="studio.js?v=7" defer></script><script src="cutaways.js?v=6" defer></script><script src="terms.js?v=1" defer></script><script src="mechanisms.js?v=8" defer></script><script src="diagrams.js?v=13" defer></script>
   <link rel="stylesheet" href="network-labs.css?v=1">
   <script src="network-labs.js?v=1" defer></script>
-  <script src="tutorial.js?v=18" defer></script>
-  <link rel="stylesheet" href="mechanisms.css?v=6">
+  <script src="tutorial.js?v=19" defer></script>
+  <link rel="stylesheet" href="mechanisms.css?v=7">
 <link rel="stylesheet" href="header.css?v=4"></head>
 <body>
   <a href="#main" class="skip">Skip to lesson</a>
@@ -33,7 +34,7 @@
   </header>
   <div class="curtain" hidden></div>
   <aside id="course" aria-label="Course">
-    <div class="row course-title"><strong data-icon="book">Course outline</strong><small id="count"></small><button class="mobile" data-icon="close" aria-label="Close course menu"></button></div>
+    <div class="row course-title"><strong data-icon="book">Course outline</strong><small><a id="count" title="Browse the course map" href="topics.html">Course map</a></small><button class="mobile" data-icon="close" aria-label="Close course menu"></button></div>
     <nav class="mobile" id="mobile-tabs" aria-label="Study areas"></nav>
     <nav id="contents" aria-label="Lessons"></nav>
     <div id="progress" class="card"></div>

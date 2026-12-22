@@ -52,24 +52,26 @@ function createStudio(kit){
     const callout=(x,y,title)=>round(x-85,y-20,170,40,paper,15,'var(--line)',1.6)+label(x,y,title,23,ink,155);
     const printer=group(611,266,
       shape('M-92 -19 -69 -65 106 -65 85 -19Z','#99a2c4')+
-      shape('M-99 -20H90V50H-99Z','#ccd2e7')+shape('M90 -20 107 -65V12L90 50Z','#7887ae')+
+      round(-99,-20,189,70,'url(#shell)',6,'#c0c9e1')+shape('M90 -20 107 -65V12L90 50Z','#7887ae')+
       round(-99,-26,191,37,'url(#chip)',9)+shape('M-98 -24 -77 -67H105L91 -24Z','#b4abff')+
-      line('M-59 -56H71',navy,7)+round(-73,20,145,29,navy,5)+dot(67,-8,6,'#85efcb')+dot(48,-8,4,'#ffe5a9')+
+      line('M-59 -56H71',navy,7)+each(4,i=>line('M-89 '+(21+i*6)+'h9','#96a2c1',2))+round(-73,20,145,29,navy,5)+dot(67,-8,6,'#85efcb')+dot(48,-8,4,'#ffe5a9')+round(-84,-17,82,19,navy,5)+each(3,i=>round(-78+i*24,-12,20,9,'#566182',2)+during(2.48+i*.88,6,round(-78+i*24,-12,20,9,'#82f7d2',2)))+
       '<defs><clipPath id="paperSlot"><rect x="-67" y="-148" width="148" height="92"/></clipPath></defs><g clip-path="url(#paperSlot)">'+
         slide(round(-65,-84,136,88,'white',4,'#91a3c6',1.2)+group(-57,-78,snapshot()),[[4.55,0,30],[5.41,0,-57],[6,0,-57]])+'</g>' +
       shape('M-61 36H55L37 57H-79Z','#657197'));
-    const layer=trace(path,.4,4.2)+trace(last,2,4.36,failed?coral:teal)+
+    const layer=trace(path,.08,web?1.32:2.74)+trace(last,web?1.83:1.5,web?2.85:4.24,failed?coral:teal)+
+      (web&&!failed?during(3.25,4.21,line(last,teal,4,'9 7'))+during(4.3,5.12,line(path,teal,4,'9 7')):'')+
       inspect('Laptop','The laptop prepares a print job or asks for a web page.',
         platform(145,304,242)+picture('laptop',145,224,222)+callout(145,377,'Laptop'))+
       inspect('Router','The access point bridges local traffic. Remote traffic uses the gateway and the provider link.',
         platform(380,161,195,'#fcaf57')+picture('router',380,94,185)+callout(380,218,'Wi-Fi router'))+
       inspect(web?'Server':'Printer',web?'A server must be reachable across the internet.':'The printer buffers the job and reconstructs the picture.',
         platform(612,304,234,'#16b39b')+(web?picture('server',612,226,206):printer)+callout(612,377,web?'Web server':'Printer'))+
-      tag(134,40,web?'Home Wi-Fi':'3 parts','purple',167)+tag(613,40,web?offline?'ISP offline':'Via ISP':'Local Wi-Fi',failed?no:yes,162);
+      tag(134,36,web?'Home Wi-Fi':'Photo · 3 parts','purple',190)+
+      tag(613,36,web?offline?'ISP offline':'Via ISP':offline?'Local Wi-Fi works':'Local Wi-Fi',failed?no:yes,offline&&!web?205:177);
     const job=group(380,310,round(-102,-64,204,142,navy,17)+
-      label(0,-41,'Print buffer',19,'#f5f6ff')+each(3,i=>round(-60+i*40,-23,38,75,'#505a7b',4))+
+      label(0,-42,'Printer buffer',20,'#f5f6ff')+each(3,i=>round(-60+i*40,-23,38,75,'#505a7b',4))+
       each(3,i=>during(2.48+i*.88,6,group(-60,-23,snapshot(i))))+
-      events([[0,0],[2.48,1],[3.36,2],[4.24,3]],n=>label(0,63,n===3?'Ready to print':n+' / 3 parts',17,n===3?'#81ffd6':'white')))+
+      events([[0,0],[2.48,1],[3.36,2],[4.24,3]],n=>label(0,63,n===3?'Ready to print':n+' of 3 received',18,n===3?'#81ffd6':'white')))+
       each(3,i=>{
         const t=i*.88;
         const part=round(-24,-29,48,61,'white',5,'#737fc2',1.5)+
@@ -78,22 +80,29 @@ function createStudio(kit){
         return slide(part,[[t+.08,...coords[0]],[t+.45,...coords[1]],[t+.98,...coords[2]]])+
           slide(part,[[t+1.5,...coords[3]],[t+2.06,...coords[4]],[t+2.47,...coords[5]]]);
       });
+    const page=round(-91,-26,182,76,'#fff',6)+
+      '<g transform="translate(-85 -17) scale(.8 .78)">'+snapshot()+'</g>'+
+      round(20,-15,58,9,'#6654dc',4)+each(3,i=>round(20,4+13*i,56-i*7,5,'#c5cbe1',2));
+    const browser=group(380,318,round(-106,-72,212,137,'url(#screen)',15)+
+      each(3,i=>dot(-87+i*13,-51,4,['#ff9ca8','#ffdc93','#7befd6'][i]))+
+      label(22,-52,'Browser',19,'#e4e7fb')+
+      events(failed?[[0,'Requesting'],[1.84,'Offline']]:[[0,'Requesting'],[2.81,'Waiting'],[5.12,'Page']],status=>
+        status==='Page'?page:round(-91,-26,182,76,'#38445f',7)+
+        label(0,10,status,23,status==='Offline'?'#ffbcc7':'#b7ebff')));
     const webFlow=slide(tag(0,0,'GET','purple',74),[[.1,...coords[0]],[.62,...coords[1]],[1.32,...coords[2]]])+
-      (failed?during(1.8,6,dot(548,93,23,coral)+label(548,92,'×',32,'white')):
+      (failed?during(1.84,6,dot(548,93,23,coral)+label(548,92,'×',32,'white')):
         slide(tag(0,0,'GET','purple',74),[[1.83,...coords[3]],[2.45,...coords[4]],[2.85,...coords[5]]])+
-        slide(tag(0,0,'200','green',74),[[3.25,...coords[5]],[3.68,...coords[4]],[4.21,...coords[3]]])+
-        slide(tag(0,0,'200','green',74),[[4.46,...coords[2]],[5.07,...coords[1]],[5.65,...coords[0]]]))+
-      group(380,308,round(-106,-51,212,110,'url(#screen)',16)+label(0,-22,'Browser',21,'#becaf1')+
-        events(failed?[[0,'Requesting'],[1.83,'Offline']]:[[0,'Requesting'],[2.82,'Waiting'],[5.51,'200 OK']],s=>label(0,17,s,26,failed&&s==='Offline'?'#ff9aae':'#87f5cf')));
-    return record(['Live view','Inside'],web?['Request','Route','Connect','Reply','Return','Display']:['Split','Relay','Buffer','Collect','Assemble','Print'],
-      web?['The browser requests a page over Wi-Fi.','The gateway sees a destination outside the LAN.',
-        failed?'The provider link is down. The request stops.':'The provider carries the request to the server.',
+        slide(tag(0,0,'200 OK','green',99),[[3.25,...coords[5]],[3.68,...coords[4]],[4.21,...coords[3]]])+
+        slide(tag(0,0,'200 OK','green',99),[[4.3,...coords[2]],[4.76,...coords[1]],[5.12,...coords[0]]]))+browser;
+    return record(['Live view','Inside'],web?failed?['Request','Route','Stop','Server','Timeout','Try print']:['Request','Route','Forward','Reply','Return','Display']:['Split','Relay','Buffer','Collect','Assemble','Print'],
+      web?['The browser sends an HTTP GET request over Wi-Fi.','The gateway sees a destination outside the LAN.',
+        failed?'The provider link is down. The request stops.':'The provider forwards the request toward the server.',
         failed?'The remote server receives no request.':'The server finds the page and returns 200 OK.',
         failed?'There is no page to return.':'The response crosses the gateway back to Wi-Fi.',
         failed?'Try printing locally with the internet still off.':'The browser receives the page and displays it.']:
-      ['The laptop splits a print job into smaller parts.',offline?'Local Wi-Fi works even without an internet link.':'The access point relays each part over local Wi-Fi.',
+      ['The laptop divides the photo into three parts here.',offline?'Local Wi-Fi works even without an internet link.':'The access point relays each part over local Wi-Fi.',
         'The printer stores the first part in its buffer.','Two parts are ready. The right side is still missing.',
-        'All three parts fit together to form the picture.','The printer prints the photo. No ISP was needed.'],layer+(web?webFlow:job));
+        'All three parts fit together to form the picture.','The photo prints without using the internet.'],layer+(web?webFlow:job));
   }
   // Time and capacity. Each block has a measurable size or duration.
   function capacity(n,b){
@@ -229,9 +238,11 @@ function createStudio(kit){
       tag(380,119,tcp?'Byte offsets   0–4999':'H E L L O','purple',650,42)+
       each(count,i=>{
         const x=55+dx*(i+.5),t=1+i*.33;
-        return slide(tag(0,0,names[i],i%2?'gray':'purple',dx-5,48),[[t,x,169],[t+.38,x,222],[4.2,x,222]])+
+        return line('M'+x+' 155V278','#a7b0c6',2,'3 6')+
+          round(x-dx/2+3,286,dx-6,49,'#95a2cb15',10,'#9fabc5',1.5)+
+          slide(tag(0,0,names[i],i%2?'gray':'purple',dx-5,48),[[t,x,169],[t+.38,x,222],[4.2,x,222]])+
           during(3.03+i*.13,6,tag(x,311,tcp?chunk+' B':names[i],yes,dx-5,49));
-      })+changes([[0,label(380,367,'Application write',21,muted)],[3,label(380,367,'Receiver   ·   ordered bytes',21,green)],[4.2,
+      })+changes([[0,label(380,367,'Receiver buffer · empty',21,muted)],[3,label(380,367,'Receiver   ·   ordered bytes',21,green)],[4.2,
         (tcp||!b ? tag(185,222,tcp?'Read 2,000 B':'Read HE','gold',254,48)+
           tag(510,222,tcp?'Read 3,000 B':'Read LLO','gold',384,48) : tag(380,222,'Read HELLO','gold',644,48))+
         label(380,367,tcp?'2,000 + 3,000 = 5,000 bytes':'Echo   →   HELLO',24,green)]]);

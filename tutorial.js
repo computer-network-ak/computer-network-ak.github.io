@@ -87,7 +87,7 @@
   const panel=$('panel'), drawer=matchMedia('(max-width: 1100px), (max-height: 580px)');
   const lessonsFor = i=>courseLessons.filter(l=>l.chapter===i+1);
   const total=courseLessons.length;
-  $('count').textContent=total+' lessons';
+  $('count').textContent=total+' lessons ↗';
 
   function course() {
     $('contents').innerHTML=chapters.map((chapter,i)=>{
@@ -103,7 +103,12 @@
     document.body.classList.remove('focused');
     $('focus').innerHTML=icon('expand');
     $('focus').setAttribute('aria-pressed','false');
-    document.body.classList.toggle('drawer',open && drawer.matches);
+    const wasOpen=document.body.classList.contains('drawer');
+    const modal=open && drawer.matches;
+    document.querySelector('.top').inert=$('main').inert=modal;
+    document.body.classList.toggle('drawer',modal);
+    if(wasOpen&&!modal&&drawer.matches)$('menu').focus({preventScroll:true});
+    motion();
     $('menu').setAttribute('aria-expanded',open && drawer.matches);
     document.querySelector('.curtain').hidden=!(open && drawer.matches);
     if (open) {
@@ -133,7 +138,7 @@
   }
   function motion() {
     cancelAnimationFrame(frame);
-    if(!paused && !document.hidden && !panel.open && !labDialog.open) {
+    if(!paused && !document.body.classList.contains('drawer') && !document.hidden && !panel.open && !labDialog.open) {
       lastTick=performance.now();
       frame=requestAnimationFrame(tick);
     }
@@ -367,6 +372,7 @@
       ${home?'<a class="more live-link" href="#/4-router/1">'+icon('network')+'Inside a router'+icon('right')+'</a>':''}
       ${lab?'<a class="more lab-link" href="'+labUrl(lesson,position)+'">'+icon('play')+'Try the experiment'+icon('right')+'</a>':''}
       <a class="more" href="${reference(lesson)}">${icon('book')}Read full lesson${icon('right')}</a>`;
+    networkTerms($('step'));
     quiz();
     $('guide').scrollTop=0;
     const short=first?['The network','Devices','Links','Packets','Protocols','Internet']:['Concept','How it works','Live example'];
@@ -403,45 +409,7 @@
   function entry(href,label,section) {
     return `<a href="${href}"><div><small>${section}</small><strong>${label}</strong></div>${icon('right')}</a>`;
   }
-  // Prefer exact titles, then match terms anywhere in the same lesson.
-  const aliases={
-    '1-delay':'latency propagation serialization bandwidth bottleneck',
-    '1-layers':'OSI TCP/IP model encapsulation header',
-    '2-http':'hypertext transfer protocol ETag 304',
-    '2-dns':'domain name system resolver name server',
-    '2-quic':'head of line blocking HTTP/3',
-    '2-streaming':'video adaptive bitrate buffering stall',
-    '3-udp':'user datagram protocol',
-    '3-tcp':'transmission control protocol maximum segment size MSS',
-    '3-handshake':'three way SYN ACK FIN',
-    '3-reliability':'automatic repeat request ARQ timeout sliding window',
-    '3-congestion':'TCP flow control congestion window cwnd rwnd',
-    '3-evolution':'explicit congestion notification ECN',
-    '4-router':'longest prefix matching forwarding table',
-    '4-ipv4':'CIDR subnetting subnet mask address prefix',
-    '4-nat-ipv6':'network address translation port mapping',
-    '5-routing-lab':'Dijkstra shortest path link cost',
-    '5-icmp':'Internet control message protocol time to live TTL traceroute ping',
-    '5-ospf':'open shortest path first',
-    '5-bgp':'border gateway protocol autonomous system',
-    '5-sdn':'software defined networking',
-    '6-ethernet':'address resolution protocol ARP',
-    '6-switch-lab':'MAC table Ethernet flood',
-    '6-errors':'cyclic redundancy check CRC parity checksum',
-    '7-wifi':'802.11 CSMA/CA backoff collision',
-    '8-tls':'transport layer security HTTPS certificate chain authentication'
-  };
-  function searchable(value) {
-    return value.toLowerCase().replace(/wi[ -]?fi/g,'wifi').replace(/e-mail/g,'email')
-      .replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-  }
-  const matches=(sentence,q)=>q.split(' ').every(word=>sentence.includes(word));
-  const index=courseLessons.map(l=>{
-    const title=searchable(l.title),topic=searchable(aliases[key(l)]||'');
-    const full=searchable([title,topic,chapters[l.chapter-1],l.subtitle,...l.text,...l.captions,
-      ...(l.cues||[]).flat(),l.prompt,...l.check,...l.apply].join(' '));
-    return {l,title,topic,full};
-  });
+  const {searchable,matches,find}=courseSearch(chapters);
   function search() {
     const q=searchable($('query').value.trim());
     if(!$('library-mode').hidden){
@@ -464,8 +432,7 @@
       $('results').scrollTop=0;
       return;
     }
-    const score=({title,topic})=>!q?0:title===q?5:title.startsWith(q+' ')?4:matches(title,q)?3:matches(topic,q)?2:0;
-    $('results').innerHTML=index.filter(row=>matches(row.full,q)).sort((a,b)=>score(b)-score(a))
+    $('results').innerHTML=find(q)
       .map(({l})=>entry(url(l),l.title,chapters[l.chapter-1])).join('')||'<p>No lessons found. Try a shorter term such as DNS, subnet or Wi-Fi.</p>';
     $('results').scrollTop=0;
   }
@@ -521,6 +488,8 @@
     const target=e.target.closest('button,a,.curtain,[data-device]');
     if(!target) {if(e.target===panel) panel.close();return;}
     if(target.dataset.device) {
+      paused=true;
+      motion();
       const name=target.dataset.device;
       $('detail').querySelector('div').innerHTML='<b>'+name+'</b> '+target.dataset.note;
       $('detail').hidden=false;
@@ -541,7 +510,7 @@
     if(e.key==='Escape') {
       if(!$('detail').hidden)$('detail').hidden=true;
       else if(document.body.classList.contains('enlarged'))enlarge(false);
-      else showMenu(false);
+      else if(document.body.matches('.drawer,.focused'))showMenu(false);
       return;
     }
     if(e.target===$('seek') || document.body.classList.contains('enlarged') && e.key.startsWith('Arrow'))return;
@@ -554,6 +523,8 @@
     document.querySelector('.stage-transcript[open]')?.close();
     if(location.hash!=='#main')render();
   });
+  addEventListener('pageshow',()=>theme(read('dark')));
+  addEventListener('storage',e=>{if(!e.key||e.key==='cn-dark')theme(read('dark'));});
   theme(read('dark'));
   render();
   if(new URLSearchParams(location.search).has('playground')){

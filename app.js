@@ -5,6 +5,30 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const wait = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
+  // The chapter readers and the course map share the tutorial's saved theme.
+  const root=document.documentElement;
+  const previous=k=>{try{return JSON.parse(localStorage.getItem('cn-'+k));}catch{return null;}};
+  const theme=document.createElement('button');
+  theme.type='button';
+  theme.className='reader-theme';
+  function setTheme(dark){
+    root.classList.toggle('dark',dark);
+    theme.title=dark?'Light theme':'Dark theme';
+    theme.setAttribute('aria-label',theme.title);
+    theme.innerHTML='<svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none" aria-hidden="true">'+
+      (dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>':
+        '<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>')+'</svg>';
+  }
+  $('.site-header .author-link')?.before(theme);
+  setTheme(previous('dark')===true);
+  theme.onclick=()=>{
+    const dark=!root.classList.contains('dark');
+    setTheme(dark);
+    try{localStorage.setItem('cn-dark',JSON.stringify(dark));}catch{}
+  };
+  window.addEventListener('pageshow',()=>setTheme(previous('dark')===true));
+  window.addEventListener('storage',e=>{if(e.key==='cn-dark')setTheme(e.newValue==='true');});
+
   // Link each long-form section back to its matching illustration.
   const chapter = Number(location.pathname.match(/chapter(\d+)\.html$/)?.[1]);
   if (chapter && typeof courseLessons !== "undefined") {
@@ -30,6 +54,7 @@
     for (const lesson of lessons) {
       const reading = document.getElementById(lesson.slug)?.querySelector('.reading');
       if (!reading) continue;
+      networkTerms($('.reading-text',reading));
       const player = document.createElement('figure');
       player.className = 'reading-figure';
       const intro = lesson.number===1;
@@ -117,6 +142,8 @@
       function inspectDevice(e) {
         const target=e.target.closest('[data-device]');
         if(!target) return;
+        state.playing=false;
+        state.sync();
         $('span',detail).textContent=target.dataset.device+' · '+target.dataset.note;
         detail.hidden=false;
       }
@@ -240,21 +267,91 @@
   chapterSections.forEach((section) => observer.observe(section));
 
   const search = $("#chapterSearch");
-  // Treat WiFi and Wi-Fi, and common spelling variants, as the same search.
-  const searchWords = text => text.toLowerCase().replace(/wi[ -]?fi/g, "wifi").replace(/e-mail/g, "email").trim().split(/\s+/);
-  function filterChapters() {
-    if (!search) return;
-    const terms = searchWords(search.value);
-    let count = 0;
-    $$(".chapter-card").forEach((card) => {
-      const words = searchWords(card.textContent + " " + (card.dataset.tags || "")).join(" ");
-      card.hidden = !terms.every(term => words.includes(term));
-      if (!card.hidden) count += 1;
+  if(search){
+    const {searchable:normalize,matches,find,rank}=courseSearch();
+    const key=l=>l.chapter+'-'+l.slug;
+    const url=(l,n=0)=>'index.html#/'+key(l)+'/'+(n+1);
+    const cards=$$('.chapter-card').map((link,i)=>{
+      const chapter=i+1,lessons=courseLessons.filter(l=>l.chapter===chapter);
+      const wrap=document.createElement('article');
+      wrap.className='map-chapter';
+      const group=document.createElement('details');
+      group.innerHTML='<summary><span></span><b aria-hidden="true"></b></summary>';
+      link.before(wrap);
+      wrap.append(link,group);
+      // The chapter link remains usable even when scripts are disabled.
+      const title=link.querySelector('h2').textContent;
+      link.querySelector('b')?.remove();
+      const rows=lessons.map(l=>{
+        const a=document.createElement('a');
+        a.href=url(l);
+        a.innerHTML='<span></span><strong></strong>';
+        a.querySelector('strong').textContent=l.title;
+        a.title=l.subtitle;
+        group.append(a);
+        return {a,l};
+      });
+      const heading=normalize(title+' chapter '+chapter+' '+String(chapter).padStart(2,'0'));
+      return {wrap,group,rows,heading,all:normalize(link.dataset.tags+' '+link.textContent)};
     });
-    $("#emptyState").hidden = count > 0;
+    function refresh(){
+      const value=previous('completed'),done=new Set(Array.isArray(value)?value:[]);
+      const saved=previous('last');
+      const last=courseLessons.find(l=>key(l)===saved?.key&&Number.isInteger(saved.step)&&saved.step>=0&&saved.step<(l.number===1?6:3));
+      const count=courseLessons.filter(l=>done.has(key(l))).length;
+      const resume=last&&!done.has(key(last))?last:courseLessons.find(l=>!done.has(key(l)));
+      const start=$('#map-start');
+      start.href=resume?url(resume,resume===last?saved.step:0):url(courseLessons[0]);
+      start.firstChild.textContent=!resume?'Review course ':count||resume.number>1||saved?.step?'Resume lesson '+resume.number+' ':'Start learning ';
+      start.title=resume?.title||courseLessons[0].title;
+      $('#map-progress').textContent=count?count+' of 60 complete':'8 interactive experiments';
+      for(const {rows} of cards)for(const {a,l} of rows){
+        const completed=done.has(key(l));
+        a.querySelector('span').textContent=completed?'✓':String(l.number).padStart(2,'0');
+        a.classList.toggle('studied',completed);
+        a.setAttribute('aria-label',l.title+(completed?', completed':''));
+      }
+    }
+    let searching=false;
+    const filterChapters=()=>{
+      const q=normalize(search.value);
+      const scores=new Map(find(q).map(item=>[item.l,rank(item,q)]));
+      let count=0;
+      for(const card of cards){
+        const {wrap,group,rows,heading,all}=card;
+        if(q&&!searching)group.dataset.open=String(group.open);
+        const direct=rows.filter(row=>scores.has(row.l));
+        const chapterMatch=matches(heading,q)||!direct.length&&matches(all,q);
+        const found=chapterMatch?rows:direct;
+        wrap.hidden=found.length===0;
+        const score=row=>scores.get(row.l)??-1;
+        const ordered=rows.slice().sort((a,b)=>score(b)-score(a));
+        card.score=score(ordered[0]);
+        for(const row of ordered){
+          row.a.hidden=!found.includes(row);
+          group.append(row.a);
+        }
+        const n=found.length;
+        group.querySelector('summary span').textContent=n+' lesson'+(n===1?'':'s')+(q?'':' · 4 practice problems');
+        if(q)group.open=true;
+        else if(searching)group.open=group.dataset.open==='true';
+        if(!wrap.hidden)count++;
+      }
+      // Keep the first result, keyboard order and Enter shortcut in sync.
+      const grid=$('#chapterGrid');
+      for(const card of cards.slice().sort((a,b)=>b.score-a.score))grid.append(card.wrap);
+      $('#map-count').textContent=count+' chapter'+(count===1?'':'s');
+      $('#emptyState').hidden=count>0;
+      searching=!!q;
+    };
+    search.addEventListener('input',filterChapters);
+    search.addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&normalize(search.value))$('.map-chapter:not([hidden]) details a:not([hidden])')?.click();
+    });
+    window.addEventListener('pageshow',()=>{refresh();filterChapters();});
+    window.addEventListener('storage',refresh);
+    refresh();filterChapters();
   }
-  search?.addEventListener("input", filterChapters);
-
 
   $$(".formula-cards button").forEach((card) => {
     card.addEventListener("click", () => {

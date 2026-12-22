@@ -1,0 +1,116 @@
+// Short explanations stay beside the sentence that prompted the question.
+const networkTerms=(()=>{
+  const entries=[
+    ['Wi-Fi','A wireless link to a local network. Your laptop and printer can keep using it during an internet outage.'],
+    ['buffer|buffers','Temporary storage for data waiting to be used. A printer can collect pieces of a photo before it starts printing.'],
+    ['link|links','A connection between neighboring devices. A single trip to a website may cross Wi-Fi, fiber and other links.'],
+    ['host|hosts','A device at the edge of a network that runs applications, such as a phone or a web server.'],
+    ['client|clients','The program that requests a service. Your browser is a client when it asks for a web page.'],
+    ['server|servers','A program that provides a service, or the computer running it. A web server answers requests for pages and files.'],
+    ['protocol|protocols','Rules for exchanging messages. HTTP, for example, defines how a browser requests a page and how a server replies.'],
+    ['packet|packets','A unit of data carried through a network. An IP packet includes a header that tells routers where to forward it.'],
+    ['header|headers','Information placed before the data. For instance, an IP header carries the source and destination addresses.'],
+    ['payload|payloads','The data carried inside a message. An IP packet can carry an entire TCP segment as its payload.'],
+    ['router|routers','A device that forwards packets between networks. Your home router uses a forwarding table to choose the next hop.'],
+    ['gateway|gateways','The default gateway is the router your device uses when it has no more specific route to a destination.'],
+    ['hop|hops','One step along a path, such as the trip from your laptop to its first router.'],
+    ['IP address|IP addresses','A network address used to deliver packets to an interface. For example, 192.0.2.7 is an IPv4 address.'],
+    ['subnet|subnets','A part of an IP network identified by a common address prefix. For example, 192.0.2.0/24 groups addresses with the same first 24 bits.'],
+    ['prefix|prefixes','The leading bits shared by a block of IP addresses. In 192.0.2.0/24, the first 24 bits identify the block.'],
+    ['NAT','Network address translation rewrites addresses as packets cross a network boundary. Home routers often translate port numbers too.'],
+    ['port number|port numbers','A number that helps the operating system deliver incoming data to the correct socket. HTTPS commonly uses port 443.'],
+    ['socket|sockets','An endpoint an application uses to send or receive data through the operating system.'],
+    ['bandwidth','In a link speed calculation, the maximum bit rate a link can carry. A 100 Mb/s link can carry up to 100 million bits per second.'],
+    ['throughput','The rate at which data actually arrives. Receiving 20 megabits in 4 seconds gives an average of 5 Mb/s.'],
+    ['latency','The time spent getting from one point to another. Even a very fast link has a delay while signals travel.'],
+    ['RTT|round-trip time','Round-trip time measures the delay from sending a message to receiving a reply. A request sent at 10 ms and answered at 50 ms has a 40 ms RTT.'],
+    ['queue|queues','A line of data waiting for service. Packets can queue at a router when they arrive faster than the outgoing link can send them.'],
+    ['cache|caches','A local copy kept for reuse. A DNS resolver can answer from its cache while the saved record is still valid.'],
+    ['DNS','The Domain Name System lets applications look up records for names. A browser can use it to find an IP address for a website.'],
+    ['resolver|resolvers','The DNS software that finds an answer for a name. A recursive resolver checks its cache and can ask other DNS servers.'],
+    ['HTTP','The Hypertext Transfer Protocol defines requests and responses for web resources. A successful GET usually returns 200 OK and the requested data.'],
+    ['HTTPS','HTTP protected by TLS. Your browser checks the identity of the server and exchanges encrypted web data with it.'],
+    ['TCP','The Transmission Control Protocol gives applications an ordered, reliable stream of bytes. TCP can retransmit missing data.'],
+    ['UDP','The User Datagram Protocol carries separate messages. An application using UDP must handle any ordering or recovery it needs.'],
+    ['segment|segments','In TCP, a unit containing a TCP header and, optionally, data. One large application write can become several segments.'],
+    ['ACK|ACKs|acknowledgment|acknowledgments','An acknowledgment reports receipt. In TCP, ACK 1500 means the receiver expects byte 1500 next and has all earlier bytes in sequence.'],
+    ['receive window','The amount of additional data a receiver advertises it can accept. It helps a sender avoid overflowing the receiver’s buffer.'],
+    ['congestion window','A sender’s limit on data in flight based on network conditions. Loss can cause the sender to lower that limit.'],
+    ['frame|frames','A unit sent over a link. An Ethernet frame can carry an IP packet and includes local source and destination MAC addresses.'],
+    ['MAC address|MAC addresses','An address used to deliver frames on a local link. An Ethernet switch learns which port leads to each source MAC address.'],
+    ['ARP','The Address Resolution Protocol finds the local link address for an IPv4 address. A laptop can use it to find its gateway’s MAC address.'],
+    ['Ethernet','A family of wired networking standards. On a typical LAN, each device connects to a switch over a separate Ethernet link.'],
+    ['access point|access points','A device that connects wireless stations to a network. Many home routers have a Wi-Fi access point built in.'],
+    ['LAN|LANs','A local area network connects nearby devices, such as computers and printers in a classroom.'],
+    ['ISP|ISPs','An internet service provider connects customers to the internet. Your home router usually reaches other networks through an ISP.']
+  ];
+  const lookup=new Map();
+  for(const [names,meaning] of entries){
+    const forms=names.split('|');
+    for(const word of forms)lookup.set(word.toLowerCase(),{term:forms[0],meaning});
+  }
+  const match=new RegExp('\\b('+[...lookup.keys()].sort((a,b)=>b.length-a.length).join('|')+')\\b','gi');
+  let serial=0;
+  return function annotate(section){
+    if(!section)return;
+    const seen=new Set();
+    const id='meaning-'+(++serial);
+    const note=document.createElement('div');
+    note.className='word-note';
+    note.id=id;
+    note.hidden=true;
+    note.innerHTML='<div role="status" aria-atomic="true"></div><button type="button" aria-label="Close definition">×</button>';
+    let current;
+    function close(){
+      if(!current)return;
+      current.setAttribute('aria-expanded','false');
+      note.hidden=true;
+      current.focus({preventScroll:true});
+      current=null;
+    }
+    note.querySelector('button').onclick=close;
+    for(const paragraph of section.querySelectorAll(':scope > p')){
+      const walker=document.createTreeWalker(paragraph,NodeFilter.SHOW_TEXT);
+      const nodes=[];
+      while(walker.nextNode())nodes.push(walker.currentNode);
+      for(const node of nodes){
+        if(node.parentElement.closest('button,a,code'))continue;
+        const fragment=document.createDocumentFragment();
+        let start=0;
+        for(const result of node.data.matchAll(match)){
+          const word=result[0],entry=lookup.get(word.toLowerCase());
+          if(seen.has(entry.term)||seen.size>=2)continue;
+          seen.add(entry.term);
+          const button=document.createElement('button');
+          button.className='word-help';
+          button.type='button';
+          button.textContent=word;
+          button.title='Define '+word;
+          button.setAttribute('aria-label',word+' — show definition');
+          button.setAttribute('aria-expanded','false');
+          button.setAttribute('aria-controls',id);
+          button.onclick=()=>{
+            if(current===button){close();return;}
+            current?.setAttribute('aria-expanded','false');
+            current=button;
+            current.setAttribute('aria-expanded','true');
+            paragraph.after(note);
+            note.hidden=false;
+            const label=document.createElement('strong');
+            label.textContent=entry.term;
+            note.firstChild.replaceChildren(label,entry.meaning);
+            note.scrollIntoView({block:'nearest'});
+          };
+          fragment.append(node.data.slice(start,result.index),button);
+          start=result.index+word.length;
+        }
+        if(start){fragment.append(node.data.slice(start));node.replaceWith(fragment);}
+      }
+    }
+    if(!seen.size)return;
+    section.append(note);
+    section.onkeydown=e=>{
+      if(current&&e.key==='Escape'){e.stopPropagation();close();}
+    };
+  };
+})();

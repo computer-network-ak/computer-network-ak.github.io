@@ -413,30 +413,32 @@ const cutaways=(()=>{
   }
   function dns(b){
     const hosts=['Root','.com','Authority'];
+    // Every upstream question and its reply fit inside the same caption.
+    const ask=i=>2+i, reply=i=>ask(i)+.88;
     const mapping=['.com servers','Zone servers','192.0.2.8'];
     const art=panel(24,12,712,74,label(19,22,'Browser asks for an IPv4 address',18,'#515c75',394,'start')+
       label(19,50,'www.example.com',25,navy,388,'start')+changes([[0,label(685,39,'A record',23,purple,253,'end')],
-        [b?1:4.59,label(685,39,'192.0.2.8',25,teal,250,'end')]]))+
+        [5,label(685,39,'192.0.2.8',25,teal,250,'end')]]))+
       each(3,i=>{
-        const x=118+i*262,start=1.2+i*1.12;
+        const x=118+i*262,start=ask(i);
         const d='M380 317L'+x+' 213';
         return line(d,'#9ca7c3',3,'6 7')+
-          (!b?during(start,start+1.04,line(d,purple,4))+
-          slide(dot(0,0,9,purple),[[start,380,317],[start+.43,x,213]])+
-          slide(dot(0,0,9,teal),[[start+.48,x,213],[start+1,380,317]]):'')+
-          rack(x,209,'',start,b?start:start+1.04)+round(x-68,216,136,29,paper,8)+label(x,231,hosts[i],20,ink,123)+
-          (!b?during(start+.48,6,round(x-94,249,188,34,'#d0f7e6',9)+label(x,266,mapping[i],18,teal,174)):'');
+          (!b?during(start,reply(i),line(d,purple,4))+
+          slide(dot(0,0,9,purple),[[start,380,317],[start+.36,x,213]])+
+          slide(dot(0,0,9,teal),[[start+.42,x,213],[reply(i),380,317]]):'')+
+          rack(x,209,'',start,b?start:reply(i))+round(x-68,216,136,29,paper,8)+label(x,231,hosts[i],20,ink,123)+
+          (b?during(start,6,round(x-77,249,154,34,'#e5eaf4',9)+label(x,266,'Skipped',18,navy)):during(start+.42,6,round(x-94,249,188,34,'#d0f7e6',9)+label(x,266,mapping[i],18,teal,174)));
       })+
       display(149,302,462,82,label(18,23,'Resolver cache',19,'#c9d5f9',200,'start')+
-        changes([[0,label(442,23,b?'42 s left':'Expired',20,b?'#86f4ca':'#ffc186',180,'end')],[b?1.3:4.56,label(442,23,b?'Cache hit':'TTL 60 s',20,'#86f4ca',180,'end')]])+
-        changes((b?[[0,'www.example.com   →   192.0.2.8']]:[[0,'No usable address'],[2.2,'Next   →   .com'],[3.32,'Next   →   example.com'],[4.44,'Stored   →   192.0.2.8']]).map(([t,s])=>[t,label(231,55,s,23,'white',430)])))+
+        changes([[0,label(442,23,b?'42 s left':'Expired',20,b?'#86f4ca':'#ffc186',180,'end')],[b?1:reply(2),label(442,23,b?'Cache hit':'TTL 60 s',20,'#86f4ca',180,'end')]])+
+        changes((b?[[0,'www.example.com   →   192.0.2.8']]:[[0,'No usable address'],[reply(0),'Next   →   .com'],[reply(1),'Next   →   example.com'],[reply(2),'Stored   →   192.0.2.8']]).map(([t,s])=>[t,label(231,55,s,23,'white',430)])))+
       (b?slide(round(-18,-16,36,32,'#96fadc38',6,'#87f0c6',2),[[0,194,357],[.99,550,357]]):'')+
-      metricOnPaper(52,'Queries',b?[[0,0]]:[[0,0],[1.2,1],[2.32,2],[3.44,3]])+
-      metricOnPaper(706,'Replies',b?[[0,0]]:[[0,0],[2.2,1],[3.32,2],[4.44,3]]);
+      metricOnPaper(52,'Queries',b?[[0,0]]:[[0,0],[ask(0),1],[ask(1),2],[ask(2),3]])+
+      metricOnPaper(706,'Replies',b?[[0,0]]:[[0,0],[reply(0),1],[reply(1),2],[reply(2),3]]);
     function metricOnPaper(x,title,events){
       return label(x,330,title,18,muted)+changes(events.map(([t,v])=>[t,label(x,364,v,31,ink)]));
     }
-    return record(['Expired','Cached'],['Ask','Cache','Root','Zone','Answer','Return'],[
+    return record(['Expired','Cached'],['Ask','Cache','Root','.com','Answer','Return'],[
       'The browser needs the site’s IP address.',
       b?'The cache still has 42 seconds of validity.':'The cached address expired. Start at the root.',
       b?'Skip external queries. No root lookup is needed.':'The root refers the resolver to .com.',

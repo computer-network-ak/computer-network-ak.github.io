@@ -879,6 +879,17 @@ const mechanisms = (() => {
       const next=Number(bar.dataset.active)+Number(button.dataset.dir);
       seek(stops[(next+steps.length)%steps.length]);
     });
+    bar.onkeydown=e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||!e.target.closest('.moments,.nudge'))return;
+      if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+      e.preventDefault();
+      e.stopPropagation();
+      const shift=e.key==='ArrowRight'?1:-1;
+      const current=e.target.closest('.moments')?[...bar.querySelectorAll('.moments button')].indexOf(e.target):Number(bar.dataset.active);
+      const next=(current+shift+steps.length)%steps.length;
+      seek(stops[next]);
+      if(e.target.closest('.moments'))bar.querySelectorAll('.moments button')[next].focus({preventScroll:true});
+    };
     bar.removeAttribute('data-active');
   }
   // The list reuses the same stop buttons as the player. A jump always
@@ -921,7 +932,10 @@ const mechanisms = (() => {
   function sync(bar,t){
     if(bar.hidden)return;
     const count=Number(bar.dataset.count);
-    const active=Math.min(count-1,Math.floor(t*count/Number(bar.dataset.duration)));
+    const position=t*count/Number(bar.dataset.duration);
+    const active=Math.min(count-1,Math.floor(position));
+    const played=Math.round((position-active)*100)+'%';
+    if(bar.style.getPropertyValue('--stage-played')!==played)bar.style.setProperty('--stage-played',played);
     if(bar.dataset.active===String(active))return;
     bar.dataset.active=active;
     bar.querySelectorAll('.caption-stack span').forEach((span,i)=>span.setAttribute('aria-hidden',i!==active));

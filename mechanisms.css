@@ -69,7 +69,7 @@
 .experiment .moments button {min-width:0;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;padding:2px 0;border:0;background:transparent;color:var(--muted);border-radius:6px}
 .experiment .moments button::before {content:'';background:var(--line);border-radius:4px;width:96%;height:4px}
 .experiment .moments button:has(~ [aria-pressed=true])::before {background:#b5a9fa}
-.experiment .moments button[aria-pressed=true]::before {background:#7761e5}
+.experiment .moments button[aria-pressed=true]::before {background:linear-gradient(90deg,#7157ed var(--stage-played,0%),#c9bfff 0)}
 .experiment .moments button[aria-pressed=true],.experiment .moments button:hover {color:var(--brand,#5941c6);background:var(--active,#efecff)}
 .moments small {font:inherit;font-size:12px;display:block;overflow:hidden;text-overflow:ellipsis;max-width:96%}
 .moments span {display:none}
@@ -95,7 +95,7 @@
   .caption-stack span {padding-inline:6px;gap:5px}
   .caption-stack b {display:none}
 }
-@container(min-width:340px) and (max-width:455px){
+@container(min-width:300px) and (max-width:455px){
   .experiment[data-count="6"] .conditions + .moments small {display:block;font-size:10.5px}
   .experiment[data-count="6"] .conditions + .moments span {display:none}
 }
@@ -131,3 +131,18 @@ dialog.stage-transcript[open] {box-sizing:border-box;display:block;padding:18px;
   dialog.stage-transcript[open] {padding:13px;font-size:14px}
   .stage-transcript>button {gap:8px;padding-inline:7px}
 }
+
+/* The tutorial and long-form reader share inline definitions. */
+:is(#step,.reading-text) .word-help {
+  display:inline;font:inherit;color:inherit;letter-spacing:inherit;line-height:inherit;
+  background:none;border:none;padding:0;margin:0;cursor:help;min-height:0;
+  text-decoration:underline dotted var(--brand) 1.5px;text-underline-offset:3px
+}
+:is(#step,.reading-text) .word-help:is(:hover,:focus-visible,[aria-expanded=true]) {color:var(--brand)}
+.word-note:not([hidden]) {
+  display:flex;align-items:flex-start;gap:6px;color:var(--ink);background:var(--soft,#f3f4fc);
+  border-left:3px solid var(--brand);border-radius:4px 10px 10px 4px;padding:10px 8px 10px 13px;
+  font-size:14px;line-height:1.48;margin:10px 0;scroll-margin-block:85px
+}
+.word-note strong {display:block;color:var(--brand);margin-bottom:3px}
+.word-note button {margin-left:auto;flex:none;font:20px/1 sans-serif;color:var(--muted);border:0;background:transparent;cursor:pointer;padding:4px}

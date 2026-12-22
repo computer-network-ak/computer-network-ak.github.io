@@ -343,3 +343,7 @@ dialog input {border:1px solid var(--line);padding:12px;border-radius:10px;backg
 .practice-end {padding:20px;flex-direction:column;text-align:center}
 .practice-end>.icon {width:48px;height:48px;background:var(--okbg);color:var(--ok);padding:9px;border-radius:50%}
 .practice-end strong {font-size:21px}
+
+body.drawer {overflow:hidden}
+#count {color:var(--brand);white-space:nowrap}
+#count:hover,#count:focus-visible {text-decoration:underline;text-underline-offset:3px}

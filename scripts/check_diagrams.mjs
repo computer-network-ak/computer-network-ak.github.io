@@ -245,9 +245,9 @@ for(let i=1;i<=8;i++){
   assert(resultRoot.innerHTML.includes('Round complete'));
 }
 assert.equal(rounds,60);
-const searchSource=tutorial.slice(tutorial.indexOf('  function entry('),tutorial.indexOf("  $('library-mode').querySelectorAll"));
+const searchSource=asset('course-search.js')+'\n'+tutorial.slice(tutorial.indexOf('  function entry('),tutorial.indexOf("  $('library-mode').querySelectorAll"));
 const searchAPI=runInNewContext(searchSource+'\nsearch',{...context});
-for(const [words,id] of [['transmission control protocol',18],['subnet mask',25],['Wi-Fi backoff',47],['Dijkstra',31],['TCP window',20],['TLS certificate',57]]){
+for(const [words,id] of [['DNS',11],['TCP',18],['UDP',16],['transmission control protocol',18],['subnet mask',25],['Wi-Fi backoff',47],['Dijkstra',31],['TCP window',20],['TLS certificate',57]]){
   ids.query.value=words;
   searchAPI();
   assert(resultRoot.innerHTML.startsWith('<a href="lesson-'+id+'">'),words+' has the wrong first result');
