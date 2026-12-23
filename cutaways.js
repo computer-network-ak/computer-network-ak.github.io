@@ -440,11 +440,11 @@ const cutaways=(()=>{
     }
     return record(['Expired','Cached'],['Ask','Cache','Root','.com','Answer','Return'],[
       'The browser needs the site’s IP address.',
-      b?'The cache still has 42 seconds of validity.':'The cached address expired. Start at the root.',
+      b?'The saved A record has 42 seconds left.':'No cached answer or referral is usable. Ask the root.',
       b?'Skip external queries. No root lookup is needed.':'The root refers the resolver to .com.',
-      b?'The resolver also skips the .com servers.':'The .com servers point to the zone authority.',
+      b?'The resolver also skips the .com servers.':'The .com reply names the servers for example.com.',
       b?'Read the saved A record from the cache.':'The authoritative answer goes into the cache.',
-      b?'The same address returns with zero DNS queries upstream.':'Three queries produced one reusable address.'
+      b?'The same address returns with zero DNS queries upstream.':'Three upstream queries. The answer lasts 60 seconds.'
     ],art);
   }
   function shortest(b){

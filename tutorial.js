@@ -42,7 +42,7 @@
   const intro = [
     ['Your home network','What a computer network is',
       'A <b>computer network</b> lets devices share data. Your home Wi-Fi is one example.',
-      'The printer’s <b>buffer</b> holds the photo pieces. Turn off <b>Internet</b>. Can you still print? Can you open a website?',
+      'The printer’s <b>buffer</b> collects the photo in three parts. Turn off <b>Internet</b>. Which still works, printing or opening the remote website?',
       'Your home network connects nearby devices. The internet connects networks worldwide.'],
     ['Devices at the edge','How clients and servers interact',
       'When you open a website, your browser acts as a <b>client</b>. It asks a <b>server</b> for a page. The server finds the page and sends the data back.',
@@ -58,8 +58,8 @@
       'Packets from different conversations can take turns on the same link.'],
     ['Speaking the same language','How protocols define the rules',
       'A <b>protocol</b> defines what a message looks like, when to send it and how to respond.',
-      'The browser sends an HTTP GET request for a photo. The server replies with <b>200 OK</b> and the photo, which the browser can cache for later.',
-      'A 404 response means the server did not find the requested resource. The devices still communicated successfully.'],
+      'The browser requests a photo with HTTP GET. The server returns <b>200 OK</b> and the image. If caching is allowed, the browser can save a copy.',
+      'Even a 404 Not Found response means the request reached a server and a reply came back.'],
     ['A network of networks','How the Internet fits together',
       'Your local network reaches other networks through a <b>router</b>. Your Internet provider connects to more networks, which in turn can reach many others.',
       'Together they form the <b>Internet</b>. Routers forward each packet one hop at a time using its destination IP address.',
@@ -409,9 +409,26 @@
   function entry(href,label,section) {
     return `<a href="${href}"><div><small>${section}</small><strong>${label}</strong></div>${icon('right')}</a>`;
   }
-  const {searchable,matches,find}=courseSearch(chapters);
+  const {searchable,matches,find,aliases}=courseSearch(chapters);
+  const referenceIndex=courseAnswers.map(([chapter,slug,question,answer])=>{
+    const title=searchable(question+' '+slug);
+    const full=searchable(title+' '+answer+' '+chapters[chapter-1]);
+    return {chapter,slug,question,title,full};
+  });
+  function answerLinks(q){
+    return referenceIndex.filter(a=>matches(a.full,q))
+      .sort((a,b)=>Number(matches(b.title,q))-Number(matches(a.title,q)))
+      .map(a=>entry('chapter'+a.chapter+'.html#'+a.slug,a.question,chapters[a.chapter-1]+' · Common question')).join('');
+  }
   function search() {
     const q=searchable($('query').value.trim());
+    if($('panel-title').textContent==='Reference'){
+      const links=entry('topics.html','Browse all chapters','Course map')+
+        chapters.map((c,i)=>entry('chapter'+(i+1)+'.html#master-reference',c,'Chapter '+pad(i+1))).join('');
+      $('results').innerHTML=q?answerLinks(q)||'<p>No matching answers. Try MTU, DHCP or Wi-Fi.</p>':links;
+      $('results').scrollTop=0;
+      return;
+    }
     if(!$('library-mode').hidden){
       const mode=[...$('library-mode').children].findIndex(b=>b.getAttribute('aria-pressed')==='true');
       if(mode===0){
@@ -432,8 +449,9 @@
       $('results').scrollTop=0;
       return;
     }
-    $('results').innerHTML=find(q)
-      .map(({l})=>entry(url(l),l.title,chapters[l.chapter-1])).join('')||'<p>No lessons found. Try a shorter term such as DNS, subnet or Wi-Fi.</p>';
+    const lessons=find(q)
+      .map(({l})=>entry(url(l),l.title,chapters[l.chapter-1])).join('');
+    $('results').innerHTML=lessons+(q?answerLinks(q):'')||'<p>No results. Try DNS, subnet or Wi-Fi.</p>';
     $('results').scrollTop=0;
   }
   $('library-mode').querySelectorAll('button').forEach(button=>button.onclick=()=>{
@@ -443,12 +461,14 @@
   });
   function openPanel(mode) {
     $('library-mode').hidden=mode!=='Playground';
-    const searching=mode==='Search topics'||mode==='Playground';
+    const searching=mode==='Search topics'||mode==='Playground'||mode==='Reference';
+    const label=mode==='Reference'?'Search '+referenceIndex.length+' common questions':mode==='Playground'?'Search experiments and examples':'Search lessons and answers';
+    $('query').placeholder=label+'…';
+    $('query').setAttribute('aria-label',label);
     $('panel-title').textContent=mode;
     $('query').hidden=!searching;
     if(searching) {$('query').value='';search();}
     if(mode==='Lesson steps') $('results').innerHTML=steps.map((step,i)=>entry(url(lesson,i),step[1],'Step '+(i+1))).join('');
-    if(mode==='Reference') $('results').innerHTML=entry('topics.html','Browse all chapters','Course map')+chapters.map((c,i)=>entry('chapter'+(i+1)+'.html#master-reference',c,'Chapter '+pad(i+1))).join('');
     if(mode==='Exercises') $('results').innerHTML=reviewButton()+chapters.map((c,i)=>
       `<section class="practice-chapter"><button data-practice="${i+1}">${icon(symbols[i])}${c} ${icon('right')}</button>
        <small>${lessonsFor(i).length} practice questions</small>

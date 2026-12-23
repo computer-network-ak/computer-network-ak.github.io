@@ -1,9 +1,10 @@
 // Render all steps with the same static scripts used by the browser.
 import {existsSync,readFileSync,statSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
+import {Script,runInNewContext} from 'node:vm';
 import assert from 'node:assert/strict';
 const site = new URL(existsSync(new URL('../dist/index.html',import.meta.url))?'../dist/':'../',import.meta.url);
 const asset = name => readFileSync(new URL(name,site),'utf8');
+for(const [,file] of asset('index.html').matchAll(/<script src="([^.]+\.js)/g))new Script(asset(file),{filename:file});
 const {lessons,diagram,lookup} = runInNewContext(
   asset('lessons.js')+'\n'+asset('studio.js')+'\n'+asset('cutaways.js')+'\n'+asset('mechanisms.js')+'\n'+asset('diagrams.js')+'\n({ lessons: courseLessons, diagram: networkDiagram, lookup: cutaways.lookup })'
 );
@@ -218,7 +219,7 @@ const tmpStore=new Map();
 const ids={results:resultRoot,quiz:quizPanel,progress:{},'panel-title':{},query:{value:''},'library-mode':{hidden:true}};
 const chapters=Array.from({length:8},(_,i)=>String(i+1));
 const context={
-  icon:()=>'', $:id=>ids[id],matchMedia:()=>({matches:true}),chapters,courseLessons:lessons,
+  icon:()=>'', pad:n=>String(n).padStart(2,'0'), $:id=>ids[id],matchMedia:()=>({matches:true}),chapters,courseLessons:lessons,
   key:l=>l.chapter+'-'+l.slug,url:l=>'lesson-'+l.number,intro:Array(6),total:lessons.length,
   completed:new Set(),read:k=>tmpStore.get(k),save:(k,v)=>tmpStore.set(k,v),
   lesson:lessons[0],position:0,web:false,offline:false
@@ -245,11 +246,25 @@ for(let i=1;i<=8;i++){
   assert(resultRoot.innerHTML.includes('Round complete'));
 }
 assert.equal(rounds,60);
-const searchSource=asset('course-search.js')+'\n'+tutorial.slice(tutorial.indexOf('  function entry('),tutorial.indexOf("  $('library-mode').querySelectorAll"));
+const searchSource=asset('answers.js')+'\n'+asset('course-search.js')+'\n'+tutorial.slice(tutorial.indexOf('  function entry('),tutorial.indexOf("  $('library-mode').querySelectorAll"));
 const searchAPI=runInNewContext(searchSource+'\nsearch',{...context});
 for(const [words,id] of [['DNS',11],['TCP',18],['UDP',16],['transmission control protocol',18],['subnet mask',25],['Wi-Fi backoff',47],['Dijkstra',31],['TCP window',20],['TLS certificate',57]]){
   ids.query.value=words;
   searchAPI();
   assert(resultRoot.innerHTML.startsWith('<a href="lesson-'+id+'">'),words+' has the wrong first result');
 }
-console.log('PASS: all 60 practice questions, retry tracking and topic search.');
+ids['panel-title'].textContent='Reference';
+const faq=runInNewContext(asset('answers.js')+'\ncourseAnswers');
+for (const [chapter,slug,question] of faq){
+  ids.query.value=question;
+  searchAPI();
+  assert(resultRoot.innerHTML.includes('chapter'+chapter+'.html#'+slug+'"'),slug);
+  assert(asset('chapter'+chapter+'.html').includes('id="'+slug+'"'),slug);
+}
+ids['panel-title'].textContent='Playground';
+ids['library-mode']={hidden:false,children:[{getAttribute:()=> 'true'}]};
+const testLab=runInNewContext(searchSource+'\nsearch',{...context,networkLabs:{labs:[{lesson:18,title:'Test',ask:'',challenge:''}]},labUrl:()=>'/lab',symbols:[]});
+ids.query.value='transmission control protocol';
+testLab();
+assert(resultRoot.innerHTML.includes('href="/lab"'));
+console.log('PASS: practice, retry tracking, topic search, lab aliases and '+faq.length+' searchable answers.');

@@ -57,5 +57,5 @@ function courseSearch(chapters=[]){
   function find(q){
     return index.filter(row=>matches(row.full,q)).sort((a,b)=>rank(b,q)-rank(a,q));
   }
-  return {searchable,matches,find,rank};
+  return {searchable,matches,find,rank,aliases};
 }

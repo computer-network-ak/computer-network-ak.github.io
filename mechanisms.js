@@ -213,7 +213,7 @@ const mechanisms = (() => {
         'The client has sent all request bytes.',b?'A reset aborts the connection.':'FIN ends only the client’s sending direction.',b?'The server cannot reply on this connection.':'The client can still read the server’s reply.'):
         experiment(['Confirmed','Final ACK lost'],sequence('Opening TCP   ·   initial numbers 10 and 50','Client','Server',[
           ['SYN 10',1,0],['SYN 50 · ACK 11',0,1],['ACK 51',1,2,b]]),
-          'The client uses sequence number 10 for SYN.','The server acknowledges 11 and sends its SYN.',b?'The server still needs an acknowledgment.':'Both sides have confirmed the initial numbers.');
+          'The client uses sequence number 10 for SYN.','ACK 11 confirms SYN 10. The server sends SYN 50.',b?'ACK 51 is lost. The server still awaits confirmation.':'ACK 51 confirms SYN 50. The connection is open.');
       case 20: {
         const cwnd=b?80:20,rwnd=64,flight=12,limit=Math.min(cwnd,rwnd);
         return experiment(['Busy path','Clear path'],f=>bars('Already in flight   ·   12 KB',[
@@ -225,7 +225,7 @@ const mechanisms = (() => {
         [b?'ECT · unmarked':'Router sets CE',1,0],[b?'ACK':'ACK with ECE',0,1],[b?'Usual sending':'Reduce window · CWR',1,2]]),
         b?'The router forwards without marking.':'The router marks an ECN-capable packet.',
         b?'The receiver acknowledges the bytes.':'The receiver echoes congestion to the sender.',
-        b?'This ACK carries no congestion signal.':'The sender cuts its window and signals CWR.');
+        b?'This ACK carries no congestion signal.':'CWR tells the receiver the sender reduced its window.');
       default:return network(n,ex,b);
     }
   }

@@ -10,7 +10,7 @@ BANK = """
 1-security-history|Can HTTPS keep malware on the sender from reading a draft?|No, the draft exists before encryption|Yes, HTTPS protects the whole laptop|HTTPS protects data in transit. The application still handles the original text.
 2-processes|Can two clients connect to the same server port at once?|Yes, their connections are distinct|No, each needs a new server port|TCP uses both endpoint addresses and ports to tell connections apart.
 2-transport-choice|A voice sample arrives after its playback time. What usually helps a live call?|Skip the late sample|Pause the whole conversation|Interactive audio has a deadline. A file download, by contrast, needs every byte.
-2-http|A server replies with 304. Where does the image come from?|The browser’s cached copy|A new image in the response|304 tells the browser that its stored representation is still usable.
+2-http|A server replies with 304. Where does the image come from?|The browser’s cached copy|A new image in the response|The saved tag matched. The server sends 304 without the image, so the browser reuses its copy.
 2-quic|Stream A loses a packet. Can ready data on stream B reach the app?|Yes, streams have separate ordering|No, all streams must wait|QUIC tracks ordering within each stream. Both streams still share network capacity.
 2-dns|Which record gives an IPv4 address for a website name?|A record|MX record|An A record maps a name to IPv4. An MX record identifies a mail server.
 2-mail-cdn|How can a CDN make a popular video load faster?|Serve it from a nearby cache|Always fetch it from the origin|A nearby copy can reduce distance and avoid repeated trips to the origin.
@@ -20,7 +20,7 @@ BANK = """
 3-udp|A DNS query over UDP gets no reply. Who can decide to retry?|The DNS resolver|UDP itself|UDP does not retry missing datagrams. The resolver can set a timeout and send a new query.
 3-reliability|An acknowledgment gets lost. Must the original data also be missing?|No, the receiver may already have it|Yes, the data must be missing|Sequence numbers let a receiver recognize data it has already accepted when the sender retries.
 3-tcp|Does one TCP write guarantee one matching read?|No, reads can split or combine data|Yes, each write stays separate|TCP preserves byte order. A read can return any available portion of the stream.
-3-handshake|Which message normally follows the opening SYN?|SYN + ACK|FIN|The server acknowledges the client’s starting sequence number and announces its own.
+3-handshake|Which message normally follows the opening SYN?|SYN + ACK|FIN|If the client sends SYN 10, the server replies ACK 11 because SYN uses one sequence number. The reply also carries the server’s SYN.
 3-congestion|The receiver has space but a router queue is full. Which control matters here?|Congestion control|Receiver flow control|Congestion control responds to the path. Flow control protects the receiving buffer.
 3-evolution|Can ECN signal congestion before a packet is lost?|Yes, a router can mark a packet|No, it requires a timeout|An ECN-capable endpoint can report a congestion mark so the sender can adjust its rate.
 4-overview|A destination matches both /16 and /24. Which installed prefix wins?|The /24|The /16|The /24 specifies more destination bits. This is longest-prefix matching.
@@ -84,7 +84,7 @@ APPLICATIONS = """
 1-security-history|You submit a form over HTTPS. Who normally needs the original answers to process it?|The receiving web service|The Wi-Fi access point|The service decrypts the request. An access point can forward the encrypted traffic without reading the answers.
 2-processes|Two laptops use the same source port to reach a server on one LAN. What can still distinguish their connections?|Their different source IPs|The server’s shared port|TCP identifies each connection by both endpoints. The clients can have different IP addresses even when their ports match.
 2-transport-choice|A live call and its recording both lose a syllable. Which can usually wait longer for a replacement?|The recording download|The live conversation|The recording can finish later. Live speech has a short playback deadline.
-2-http|A saved photo has tag v1. The server now has v2. What should a successful conditional GET return here?|200 with the new photo|304 with no photo|The tags differ, so the saved bytes are stale. The server sends the new representation.
+2-http|A saved photo has tag v1. The server now has v2. What should a successful conditional GET return here?|200 with the new photo|304 with no photo|The saved tag v1 no longer matches v2. The server sends 200 with the new image.
 2-quic|Bytes 1 and 3 arrive on the same ordered QUIC stream. Can the app read byte 3 before byte 2?|No, the gap is in this stream|Yes, every byte is independent|QUIC separates streams. Within one ordered stream, delivery still waits at a gap.
 2-dns|A resolver caches a record for 60 s. After 15 s, how much time remains without a refresh?|45 s|60 s|The remaining lifetime is 60 − 15. Serving the cached record does not restart its timer.
 2-mail-cdn|An empty edge cache fetches a segment. A second viewer asks while it is fresh. How many origin requests in total?|1|2|The first request fills the cache. The second viewer can use that saved copy.
@@ -93,7 +93,7 @@ APPLICATIONS = """
 3-transport-model|Can a TCP service and a UDP service both use port 53 on the same host?|Yes, each protocol has its own ports|No, ports are shared across protocols|The operating system checks the protocol before selecting the socket. TCP 53 and UDP 53 identify different endpoints.
 3-udp|A UDP query times out. Does that prove the request never reached the server?|No, the reply could be late or lost|Yes, a timeout identifies the lost packet|A timeout only tells the client that a matching reply did not arrive in time.
 3-reliability|A receiver already delivered item 7. The same item arrives again. What should it do here?|Acknowledge it again without redelivery|Deliver it again and move on|The sequence number identifies the duplicate. Another ACK can stop retries without giving the app a second copy.
-3-tcp|TCP has received bytes 0 through 1,999 in order. Which byte is expected next?|2,000|1,999|The numbering begins at zero. The first 2,000 bytes occupy positions 0 through 1,999.
+3-tcp|A TCP stream has received byte offsets 0 through 1,999 in order. Which offset comes next?|2,000|1,999|These are relative byte offsets. Bytes 0 through 1,999 fill 2,000 positions, so the next offset is 2,000.
 3-handshake|A client finishes sending a request but still needs the answer. Which action fits?|Close only its sending direction|Reset the connection|A half-close allows the server to see the end of the request while the client keeps reading.
 3-congestion|The two windows are 32 KB and 24 KB. With 10 KB in flight, how much more can be sent?|14 KB|22 KB|The smaller window limits outstanding data to 24 KB. Subtract 10 KB already in flight.
 3-evolution|An ECN-marked packet arrives intact. Does the mark alone require retransmission?|No, report congestion|Yes, the mark means loss|A mark can warn the sender while the original packet is delivered successfully.
@@ -108,7 +108,7 @@ APPLICATIONS = """
 5-algorithms|Reaching B costs 2 and B advertises 7 to C. The direct cost is 8. Which path wins?|Direct to C|Through B|The route through B costs 2 + 7 = 9. The direct cost of 8 is lower.
 5-routing-lab|A–B costs 2 and A–C costs 8. Which B–C cost makes both paths to C equal?|6|8|The two paths tie when 2 plus the cost from B to C equals 8.
 5-ospf|A router has version 8 of a link update. Version 7 arrives late. Which should it keep in this example?|Version 8|Version 7|A newer sequence number identifies the more recent information here. Arrival order alone can mislead.
-5-bgp|Two routes tie on earlier criteria and local preference. One crosses two autonomous systems, the other three. Which wins in this model?|The two-system route|The three-system route|With higher-priority criteria tied, the shorter AS path wins here.
+5-bgp|Two BGP routes tie on local preference and all earlier checks. Their AS paths have lengths 2 and 3. Which wins here?|The two-system route|The three-system route|With higher-priority criteria tied, the shorter AS path wins here.
 5-sdn|Two switches enforce one guest policy. Must the physical output port numbers match?|No, their wiring can differ|Yes, the policy fixes the port|The controller translates one policy into local actions based on how each switch is connected.
 5-icmp|Probe 2 times out, but probe 3 gets a reply. What do you know?|A later probe reached a responder|The path ends at hop 2|A router may forward traffic even when it sends no diagnostic reply. The probes can also follow different paths.
 5-management|A counter rises from 120 to 168 over 10 seconds. What is the average drop rate?|4.8 drops/s|16.8 drops/s|Subtract the earlier reading first. The 48 new drops over ten seconds give 4.8 drops per second.
