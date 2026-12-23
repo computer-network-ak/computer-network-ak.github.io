@@ -531,6 +531,12 @@ const cutaways=(()=>{
     else if(n===1&&k===3)model=studio.sharing(b);
     else if(k===0&&[20,21,43].includes(n))model=studio.pressure(n,b);
     else if(k===0&&[30,31,32].includes(n))model=studio.routeCost(n,b);
+    else if(n===10&&k===0)model=studio.demo.multiplex(b);
+    else if(n===26&&k===0)model=studio.demo.translate(b);
+    else if(n===42&&k===0)model=studio.demo.teams(b);
+    else if(n===4&&k===1)model=studio.demo.delay(b);
+    else if(n===18&&k===1)model=studio.demo.bytes(b);
+    else if(n===19&&k===1)model=studio.demo.handshake(b);
     else if(n===11&&k===2)model=dns(b);
     else if(n===31&&k===2)model=shortest(b);
     else if(n===47&&k===2)model=wifi(b);

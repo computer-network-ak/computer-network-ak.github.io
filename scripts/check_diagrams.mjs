@@ -6,7 +6,7 @@ const site = new URL(existsSync(new URL('../dist/index.html',import.meta.url))?'
 const asset = name => readFileSync(new URL(name,site),'utf8');
 for(const [,file] of asset('index.html').matchAll(/<script src="([^.]+\.js)/g))new Script(asset(file),{filename:file});
 const {lessons,diagram,lookup} = runInNewContext(
-  asset('lessons.js')+'\n'+asset('studio.js')+'\n'+asset('cutaways.js')+'\n'+asset('mechanisms.js')+'\n'+asset('diagrams.js')+'\n({ lessons: courseLessons, diagram: networkDiagram, lookup: cutaways.lookup })'
+  asset('lessons.js')+'\n'+asset('illustrations.js')+'\n'+asset('studio.js')+'\n'+asset('cutaways.js')+'\n'+asset('mechanisms.js')+'\n'+asset('diagrams.js')+'\n({ lessons: courseLessons, diagram: networkDiagram, lookup: cutaways.lookup })'
 );
 let count=0, live=0;
 function validateTimeline(svg,route){
@@ -139,6 +139,22 @@ compare(1,'opposite phases','Light intensity',2);
 compare(1,'three transmissions carry the photo','Audio gets two turns',3);
 compare(1,'image/jpeg','text/plain',4);
 compare(1,'Provider → site network','No internet connection needed',5);
+// Student-visible consequences in the transport, delay and LAN experiments.
+compare(4,'Last bit arrives after 6.2 ms','Last bit arrives after 5.12 ms',1);
+compare(7,'Source port 51001 selects socket A','Source port 51002 selects socket B');
+compare(8,'Wait for part 2','Resume at 40 ms');
+compare(10,'The gap affects only the photo stream','A3 arrives → release A4 through A6',0);
+compare(10,'Only stream A still waits in QUIC','both pages complete');
+compare(15,'Browser receives the image data','Resolver receives the IP address');
+compare(18,'ACK 1002 still asks','All five bytes are available in order',1);
+compare(19,'Both sides agree','server still waits',1);
+compare(26,'62001 identifies the laptop','62002 identifies the phone',0);
+compare(26,'laptop at 10.0.0.7:5100','phone at 10.0.0.8:5100');
+compare(28,'Link success ≠ complete file','Complete photo → verify');
+compare(40,'MAC G for this hop','MAC B and the IP');
+compare(42,'Only the student printer','Only the staff server',0);
+compare(42,'copies on A and C','one copy on B');
+compare(44,'Without the IP, HTTPS cannot start','The browser displays the page');
 compare(5,'Laptop → router','Router → server');
 compare(37,'Wi-Fi frame','Ethernet frame');
 compare(20,'Two arrive while one leaves','Arrivals match departures',0);

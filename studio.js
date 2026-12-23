@@ -79,18 +79,24 @@ function createStudio(kit){
       shape('M-61 36H55L37 57H-79Z','#657197'));
     const layer=trace(path,.08,web?1.32:2.74)+trace(last,web?1.83:1.5,web?2.85:4.24,failed?coral:teal)+
       (web&&!failed?during(3.25,4.21,line(last,teal,4,'9 7'))+during(4.3,5.12,line(path,teal,4,'9 7')):'')+
+      events(web&&!failed?[[0,false],[3.25,true]]:[[0,false]],reply=>{
+        const c=reply?teal:purple;
+        return shape(reply?'M185 93l15 -10v20Z':'M267 93l-15 -10v20Z',c)+
+          (failed?'':shape(reply?'M489 93l15 -10v20Z':'M583 93l-15 -10v20Z',web?c:teal));
+      })+
       inspect('Laptop','The laptop prepares a print job or asks for a web page.',
         platform(145,304,242)+picture('laptop',145,224,222)+laptopScreen(web,failed)+callout(145,377,'Laptop'))+
       inspect('Router','The access point bridges local traffic. Remote traffic uses the gateway and the provider link.',
         platform(380,161,195,'#fcaf57')+picture('router',380,94,185)+callout(380,218,'Wi-Fi router'))+
       inspect(web?'Server':'Printer',web?'A server must be reachable across the internet.':'The printer buffers the job and reconstructs the picture.',
         platform(612,304,234,'#16b39b')+(web?picture('server',612,226,206):printer)+callout(612,377,web?'Web server':'Printer'))+
-      tag(134,36,web?'Home Wi-Fi':'Photo · 3 parts','purple',190)+
-      tag(613,36,web?offline?'ISP offline':'Via ISP':offline?'Local Wi-Fi works':'Local Wi-Fi',failed?no:yes,offline&&!web?205:177);
+      (web?tag(134,36,'Home Wi-Fi','purple',190):tag(134,36,'Split into 3 parts','purple',213))+
+      (web?tag(613,36,offline?'ISP offline':'Via ISP',failed?no:yes,177):
+        badge(613,36,[[0,offline?'Local Wi-Fi works':'Local Wi-Fi',yes],[2.48,'Collect parts','purple'],[4.24,'Reassemble',yes],[4.78,'Print photo',yes]],205));
     const job=group(380,310,round(-102,-64,204,142,navy,17)+
       label(0,-42,'Printer buffer',20,'#f5f6ff')+each(3,i=>round(-60+i*40,-23,38,75,'#505a7b',4))+
       each(3,i=>during(2.48+i*.88,6,group(-60,-23,snapshot(i))))+
-      events([[0,0],[2.48,1],[3.36,2],[4.24,3]],n=>label(0,63,n===3?'Ready to print':n+' of 3 received',18,n===3?'#81ffd6':'white')))+
+      events([[0,0],[2.48,1],[3.36,2],[4.24,3],[5.41,4]],n=>label(0,63,n===4?'Printed ✓':n===3?'Ready to print':n+' of 3 received',18,n>=3?'#81ffd6':'white')))+
       each(3,i=>{
         const t=i*.88;
         const part=round(-24,-29,48,61,'white',5,'#737fc2',1.5)+
@@ -124,9 +130,8 @@ function createStudio(kit){
         'All three parts fit together to form the picture.','The photo prints without using the internet.'],layer+(web?webFlow:job));
   }
   // Time and capacity. Each block has a measurable size or duration.
-  function capacity(n,b){
-    const local=n===2;
-    const first=local?(b?12:100):100,second=local?50:b?100:10;
+  function capacity(b){
+    const first=b?12:100,second=50;
     const limit=Math.min(first,second),excess=first-limit;
     // A one-second accounting interval. All three rulers use the same scale.
     const readings=Array.from({length:11},(_,i)=>[3+i/5,i/10]);
@@ -137,20 +142,20 @@ function createStudio(kit){
         const megabits=Math.round(total*t*10)/10;
         return meter(232,y,365,megabits,100,color)+label(669,y+10,megabits+' Mb',22,color,130);
       });
-    const art=guide(37,local?'One upload, two links':'Find the bottleneck','First link   '+first+' Mb/s    ·    Second link   '+second+' Mb/s')+
+    const art=guide(37,'One upload, two links','Wi-Fi   '+first+' Mb/s    →    Fiber   '+second+' Mb/s')+
       gauge(115,'Offered',first,purple,0)+gauge(183,'Forwarded',limit,green,1)+gauge(251,'Excess',excess,excess?red:green,2)+
       during(0,1,tag(380,347,'Source → Gateway → Destination','gray',478))+
       during(1,2,tag(380,347,'min('+first+', '+second+') = '+limit+' Mb/s','green',370))+
       during(2,3,tag(380,347,first+' − '+limit+' = '+excess+' Mb/s',excess?'gold':'green',348))+
       events(readings,t=>tag(380,347,t.toFixed(1)+' s   ·   '+(Math.round(first*t*10)/10)+' Mb offered','gray',410))+
       line('M232 96H597','#a7b0c6',2)+slide(dot(0,0,6,muted),[[3,232,96],[5,597,96],[6,597,96]]);
-    return record(local?['Fast Wi-Fi','Weak Wi-Fi']:['10 Mb/s','100 Mb/s'],['Offer','Compare','Subtract','Limit','Queue','Result'],[
+    return record(['Fast Wi-Fi','Weak Wi-Fi'],['Offer','Compare','Subtract','Limit','Queue','Result'],[
       'The first link offers '+first+' megabits per second.',
       'The next link can carry '+second+' megabits per second.',
       excess?'Demand exceeds capacity by '+excess+' Mb/s.':'The second link can serve all incoming traffic.',
       'The smaller rate sets the upper bound of '+limit+' Mb/s.',
       excess?'Excess data must wait, drop or be sent later.':'The output can keep up with these arrivals.',
-      local?(first<second?'Wi-Fi limits the transfer to 12 Mb/s.':'Fiber caps the transfer at 50 Mb/s.'):(b?'The exit now carries all 100 Mb each second.':'Every second, 90 Mb must wait or be dropped.')
+      first<second?'Wi-Fi limits the transfer to 12 Mb/s.':'Fiber caps the transfer at 50 Mb/s.'
     ],art);
   }
   function turns(b){
@@ -359,29 +364,6 @@ function createStudio(kit){
       'The frame carries the complete IP packet.',b?'The router replaces the local header and FCS.':'The first frame takes the packet to the router.'
     ],header+path+devices+fields+brackets);
   }
-  function streams(n,b){
-    const multi=n===10,recover=n===28,call=n===8;
-    const unlock=multi?!b:b,missing=!(recover&&b);
-    const head=multi?'Two resources on one connection':recover?'Did the whole file arrive?':'Item 2 misses its deadline';
-    const labels=multi?['A1','A2','B1','B2']:['1','2','3','4'];
-    const art=guide(38,head,multi?'A is a photo. B is the page text.':recover?'Local confirmations cover only the first hop.':'Compare a file download with live audio.')+
-      each(4,i=>{
-        const x=132+165*i,t=.18+i*.68,lost=i===1&&missing;
-        const canUse=i===0||!missing||(unlock&&!recover&&i>1);
-        return tag(x,126,labels[i]+(recover?' ✓':''),'purple',130,48)+line('M'+x+' 156v85','#a3acc5',3,'5 7')+
-          round(x-66,254,132,57,'#99a5ce24',10,'#a3acc5')+
-          slide(unit(labels[i],i>1?'mint':'violet',51),[[t,x,177],[t+.36,x,202],...(!lost?[[t+.63,x,268]]:[])])+
-          during(t+.64,6,tag(x,282,lost?'Gap':labels[i],lost?no:canUse?yes:'gold',130,55))+
-          (lost?during(t+.37,6,dot(x,204,16,coral)+label(x,204,'×',23,'white')):'')+
-          during(3.35,6,label(x,340,lost?'Missing':canUse?'Ready':'Held',21,lost?red:canUse?green:muted));
-      })+events([[0,'Sender'],[3,'Receiver buffer'],[4.6,recover?b?'Complete   ·   verify the file':'Recover part 2':unlock?multi?'Render text B now':'Play 3 and 4 now':'Wait for item 2']],s=>label(380,382,s,22,ink));
-    return record(multi?['QUIC','TCP stream']:call?['File','Live call']:['Part 2 lost','Complete'],['Start','Gap','Arrivals','Buffer','Decide','Deliver'],[
-      'The first item arrives normally.',missing?'The receiver is missing the second item.':'All items cross the link successfully.',
-      'Later items arrive independently.',multi?'Resource A is missing its second piece.':missing?'The receiver records the gap.':'The receiver has a complete sequence.',
-      multi?unlock?'QUIC orders bytes separately in each stream.':'All bytes share one TCP ordering constraint.':call&&unlock?'The call can skip expired audio.':'A complete file needs every piece.',
-      recover?b?'Now the destination can check the file.':'A link ACK cannot prove the file arrived.':unlock?multi?'Page text can appear while the photo waits.':'Play the current audio without waiting.':'Later bytes wait for the missing data.'
-    ],art);
-  }
   function streaming(b){
     const size=(b?3:6)*2,arrival=size/4;
     // Complete segments enter the playback buffer atomically. The film clock stops on an underrun.
@@ -531,20 +513,15 @@ function createStudio(kit){
   // Select a matching record, then light only the path opened by that record.
   function lookup(n,b){
     const map={
-      7:['Two clients, one server port',['Client A','Client B'],'Source port','TCP port 443',['51001','51002'],['Socket A','Socket B'],'Client ports separate these TCP connections.'],
-      15:['Which socket owns the reply?',['Web reply','DNS reply'],'Destination','OS socket table',['TCP 51001','UDP 51002'],['Browser','Resolver'],'The OS checks the protocol and local port.'],
-      26:['Reverse a NAT mapping',['Port 40001','Port 40002'],'Public port','192.0.2.1',['40001','40002'],['10.0.0.7','10.0.0.8'],'The public port identifies the internal client.'],
       27:['Filter incoming connections',['SSH · 22','Web · 443'],'Service','Firewall rules',['TCP 22','TCP 443'],['Drop','Allow'],'The first matching rule decides this action.'],
-      40:['Resolve the next hop',['Remote','Local'],'Target IP','Local ARP cache',['203.0.113.7','192.168.1.8'],['Gateway','LAN peer'],'The Ethernet destination is on this LAN.'],
-      42:['Confine a broadcast',['VLAN 10','VLAN 20'],'Trunk tag','VLAN membership',['10','20'],['Ports A, C','Port B'],'Only ports in the same VLAN receive this broadcast.'],
       60:['Guest network policy',['Admin','Public web'],'Destination','Zone policy',['Admin','Public web'],['Block','Allow'],'The gateway filters by destination zone.']
     };
-    const [title,options,key,deviceName,values,targets,rule]=map[n],idx=Number(b),deny=(n===27||n===60)&&!b;
-    const rows=n===40?['192.168.1.1','192.168.1.8']:values;
+    const [title,options,key,deviceName,values,targets,rule]=map[n],idx=Number(b),deny=!b;
+    const rows=values;
     const y=161+idx*117;
     const art=label(380,34,title,28)+label(140,95,key,20,muted)+label(405,95,deviceName,20,muted,242)+
       tag(140,161,values[idx],'purple',219,55)+
-      picture([7,15].includes(n)?'server':n===42?'switch':'router',137,258,145)+
+      picture('router',137,258,145)+
       each(2,i=>{
         const yy=161+117*i;
         return round(283,yy-35,238,70,paper,13,'var(--line)',2)+
@@ -555,15 +532,14 @@ function createStudio(kit){
       })+
       slide(line('M0 -27V27',purple,6),[[.5,265,161],[1.7,265,161],[2.1,265,278],[2.8,265,278],[3,265,y],[6,265,y]])+
       during(3.25,6,line('M522 '+y+'h52m-8 -7 8 7-8 7',deny?coral:teal,4)+tag(647,y,targets[idx],deny?no:yes,150,54))+
-      rail(368,[[0,deviceName,'gray'],[3,n===40?'Resolve '+rows[idx]:'Selected   →   '+targets[idx],deny?no:yes],
-        [4.87,n===26?targets[idx]+':5100':n===40?'Frame to MAC '+(b?'B':'G')+'   ·   IP stays '+values[idx]:n===27?'Rule hits   '+(b?'2 → 3':'7 → 8'):targets[idx],deny?no:yes]]);
+      rail(368,[[0,deviceName,'gray'],[3,'Selected   →   '+targets[idx],deny?no:yes],
+        [4.87,n===27?'Rule hits   '+(b?'2 → 3':'7 → 8'):targets[idx],deny?no:yes]]);
     return record(options,['Read','First row','Compare','Select','Apply','Result'],[
-      'Read '+key.toLowerCase()+'   '+values[idx]+'.',n===40?b?'The destination matches the local /24.':'The destination lies outside the local /24.':rule,
-      n===40?'Choose the IP address of the next hop.':'Compare the relevant entries in the table.',
+      'Read '+key.toLowerCase()+'   '+values[idx]+'.',rule,
+      'Compare the relevant entries in the table.',
       'The highlighted entry selects '+targets[idx]+'.',
-      n===26?'Rewrite the reply’s destination address and port.':n===27?'Only the selected rule increments its counter.':n===40?'Use its MAC address on the local frame.':rule,
-      n===26?'Deliver to '+targets[idx]+':5100.':n===40?b?'The frame goes to the local peer’s MAC address.':'The frame goes to the gateway’s MAC address.':
-      ({7:'Deliver to '+targets[idx]+'. Both clients use port 443.',15:targets[idx]+' receives the reply.',27:deny?'Drop the SSH request.':'Permit the web request.',42:b?'Only port B belongs to VLAN 20 here.':'Ports A and C receive the VLAN 10 broadcast.',60:deny?'The guest cannot reach the admin service.':'The guest can reach the public website.'})[n]
+      n===27?'Only the selected rule increments its counter.':rule,
+      n===27?(deny?'Drop the SSH request.':'Permit the web request.'):(deny?'The guest cannot reach the admin service.':'The guest can reach the public website.')
     ],art);
   }
   // Requests and responses share a time axis; the center records the state change.
@@ -950,13 +926,12 @@ function createStudio(kit){
   }
   function gates(n,b){
     const [opts,title,kind,checks,values,pass,result]={
-      44:[['DNS fails','DNS works'],'Open a website','laptop',['Wi-Fi','Address','DNS','HTTPS'],['Joined','Lease OK',b?'Resolved':'No reply',b?'Page loads':'Blocked'],b?4:2,b?'DNS supplies the address. HTTPS can now start.':'Fix DNS first. The radio link is working.'],
       49:[['Authorized','Denied'],'Start a cellular data session','tower',['Subscriber','Session','UPF rule','Video'],[b?'Denied':'Valid',b?'None':'Created',b?'Missing':'Installed',b?'Blocked':'Flowing'],b?0:4,b?'No session means no forwarding rule.':'The user plane now carries the video.'],
       52:[['Student','Teacher'],'Who can open the answer key?','lock',['Login','Account','Permission','File'],['Valid',b?'Teacher':'Student',b?'Granted':'Denied',b?'Open':'Closed'],b?4:2,b?'The teacher can read the file.':'A valid login alone cannot grant permission.'],
       53:[['Verify','Sign'],'Use the server’s public key','lock',['Key','Operation','Key type','Outcome'],['Public',b?'Sign':'Verify',b?'Wrong type':'Suitable',b?'Blocked':'Verified'],b?2:4,b?'Only the matching private key can sign.':'A trusted public key can verify a valid signature.'],
       54:[['Digest only','Trusted key'],'Verify a downloaded file','server',['Download','Digest','Evidence','Origin'],['Saved','Matches',b?'Signature':'Same site',b?'Verified':'Unproven'],b?4:2,b?'A trusted key verifies the publisher’s signature.':'A matching digest alone cannot prove origin.']
     }[n];
-    const art=label(380,39,title,28)+device(kind,154,250,201,n===44?'Browser':n===49?'Radio access':n===54?'Download':n===53?'Public key':'Access check')+
+    const art=label(380,39,title,28)+device(kind,154,250,201,n===49?'Radio access':n===54?'Download':n===53?'Public key':'Access check')+
       line('M323 109V326','#a1aecb',5)+each(4,i=>{
         const y=109+72*i;
         return during(i+.13,6,dot(323,y,18,i<pass?teal:i===pass?coral:'#8e99b0')+label(323,y,i<pass?'✓':i===pass?'×':'–',21,'white'))+
@@ -965,15 +940,25 @@ function createStudio(kit){
       during(4,6,tag(380,380,pass===4?'Checks passed':checks[pass]+' needs attention',pass===4?yes:no,386));
     return record(opts,[...checks,'Evaluate','Result'],[...checks.map((s,i)=>i>pass?'This step cannot run until the earlier check passes.':s+'   →   '+values[i]+'.'),pass===4?'All required checks pass here.':'The first unmet condition determines the result.',result],art);
   }
+  const demo=createIllustrations(kit,{violet,green,red,events,tag,picture,rail,snapshot,enlarged,badge});
   const examples=new Map();
   const add=(ids,draw)=>ids.forEach(id=>examples.set(id,draw));
-  add([2,4],capacity);
+  add([2],(_,b)=>capacity(b));
+  add([4],(_,b)=>demo.queue(b));
   add([3],(_,b)=>turns(b));
   add([5,37],encapsulation);
   add([6,56,58,59],coverage);
-  add([7,15,26,27,40,42,60],lookup);
+  add([27,60],lookup);
+  add([7],(_,b)=>demo.connections(b));
+  add([15],(_,b)=>demo.dispatch(b));
+  add([26],(_,b)=>demo.nat(b));
+  add([40],(_,b)=>demo.arp(b));
+  add([42],(_,b)=>demo.vlan(b));
+  add([44],(_,b)=>demo.journey(b));
   add([33],(_,b)=>policyPaths(b));
-  add([8,10,28],streams);
+  add([8],(_,b)=>demo.playback(b));
+  add([28],(_,b)=>demo.file(b));
+  add([10],(_,b)=>demo.quic(b));
   add([9,12],cache);
   add([16,19,55],conversation);
   add([35],traceroute);
@@ -984,7 +969,7 @@ function createStudio(kit){
   add([25],(_,b)=>mask(b));
   add([38],(_,b)=>crc(b));
   add([39,48,51],airtime);
-  add([44,49,52,53,54],gates);
+  add([49,52,53,54],gates);
   add([45,46,50],radio);
-  return {home,resource,httpMessage,internetRoute,physical,sharing,pressure,routeCost,example:(n,b)=>examples.get(n)?.(n,b)};
+  return {demo,home,resource,httpMessage,internetRoute,physical,sharing,pressure,routeCost,example:(n,b)=>examples.get(n)?.(n,b)};
 }
