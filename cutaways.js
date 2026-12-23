@@ -20,7 +20,7 @@ const cutaways=(()=>{
   function gradient(id,...stops){
     return `<linearGradient id="${id}" x2="0" y2="1">${stops.map((c,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
   }
-  const defs='<defs>'+gradient('deck','#f8fbff','#dce3f3')+gradient('edge','#4c5573','#222b45')+
+  const defs='<defs>'+gradient('photoSky','#559af2','#addefe','#ffe9ba')+gradient('photoLake','#66dfcf','#328fd4')+gradient('deck','#f8fbff','#dce3f3')+gradient('edge','#4c5573','#222b45')+
     gradient('chip','#9878ff','#6746d9')+gradient('shell','#fff','#f4f6fc')+gradient('screen','#303956','#1e253d')+
     '<pattern id="board-grid" width="42" height="21" patternUnits="userSpaceOnUse"><path d="M0 0H42M0 21 21 0" stroke="#7385be" stroke-opacity=".17" fill="none"/></pattern></defs>';
   const time=t=>+(t/beats).toFixed(6);
@@ -524,6 +524,13 @@ const cutaways=(()=>{
   function build(n,k,web,offline,b){
     let model;
     if(n===1&&k===0)model=b?homeGateway(web,offline):studio.home(web,offline);
+    else if(n===1&&k===1)model=studio.resource(b);
+    else if(n===1&&k===4)model=studio.httpMessage(b);
+    else if(n===1&&k===5)model=studio.internetRoute(b);
+    else if(n===1&&k===2)model=studio.physical(b);
+    else if(n===1&&k===3)model=studio.sharing(b);
+    else if(k===0&&[20,21,43].includes(n))model=studio.pressure(n,b);
+    else if(k===0&&[30,31,32].includes(n))model=studio.routeCost(n,b);
     else if(n===11&&k===2)model=dns(b);
     else if(n===31&&k===2)model=shortest(b);
     else if(n===47&&k===2)model=wifi(b);

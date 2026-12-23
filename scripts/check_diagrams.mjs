@@ -133,6 +133,26 @@ function compare(n,a,b,k=2){
   assert(render(false).includes(a),n+' expected '+a);
   assert(render(true).includes(b),n+' expected '+b);
 }
+// The opening lesson follows one photo across the application, link and network.
+compare(1,'Browser displays the page','Server replied · file missing',1);
+compare(1,'opposite phases','Light intensity',2);
+compare(1,'three transmissions carry the photo','Audio gets two turns',3);
+compare(1,'image/jpeg','text/plain',4);
+compare(1,'Provider → site network','No internet connection needed',5);
+compare(5,'Laptop → router','Router → server');
+compare(37,'Wi-Fi frame','Ethernet frame');
+compare(20,'Two arrive while one leaves','Arrivals match departures',0);
+compare(21,'ACK · ECE','No congestion to report',0);
+compare(43,'80 Mb are lost','20 Mb/s to spare',0);
+compare(30,'2 + 4 = 6','2 + 9 = 11',0);
+compare(31,'8 → 5','8 stays',0);
+compare(32,'A forwards to B','A uses the direct link',0);
+compare(33,'higher local preference','2 systems instead of 3');
+compare(46,'4 levels','2 levels');
+compare(50,'phone stays with A','Call transferred to B');
+compare(56,'can read the delivered message','stores an encrypted message');
+compare(58,'decrypts the tunnel traffic','HTTPS still protects');
+compare(59,'decrypts the Wi-Fi frame','HTTPS protects');
 compare(3,'Both links use 6','A uses 6 turns');
 compare(9,'304 · no body','200 + new image');
 compare(11,'Authority','Skip external queries');
