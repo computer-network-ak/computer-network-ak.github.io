@@ -10,313 +10,313 @@ FOUNDATIONS = {
             'Turn off the internet. Can you still print a photo? Try loading a remote website next.'
         ),
         'access': (
-            'Your laptop reaches the internet in stages. Wi-Fi connects it to your home gateway. An internet service provider (ISP) connects your home to other networks.',
-            'Wi-Fi carries your request by radio to the gateway. Fiber carries it as light to the ISP. The ISP forwards it toward the server.',
-            'The fiber link carries 50 Mb/s. Change Wi-Fi from 100 to 12 Mb/s. Which link now limits the transfer?'
+            'Wi-Fi links your laptop to a home gateway. An internet service provider (ISP) connects that gateway to the wider internet.',
+            'Your ISP can exchange traffic directly with another network through peering, or pay a transit provider to carry it onward.',
+            'Fiber carries 50 Mb/s. Lower Wi-Fi from 100 to 12 Mb/s. Which link now limits the upload?'
         ),
         'switching': (
-            'A call and a download can share a link. Packet switching allocates capacity as packets arrive. Circuit switching reserves capacity for each session.',
-            'A packet switch picks another waiting packet whenever the link is free. In a circuit with fixed time slots, a silent sender leaves its turns unused.',
-            'Give A and B six turns to share. Then silence B. Count how many times A sends under each rule.'
+            'Packet switching shares a link as data arrives. Circuit switching reserves capacity for each session, even during pauses.',
+            'A packet switch can give a free turn to any waiting sender. A fixed circuit slot stays reserved even when its sender is silent.',
+            'Silence B. How many of the six turns can A use under each rule?'
         ),
         'delay': (
-            'Delay measures travel time. Throughput measures how much data arrives each second. Loss rate is the fraction of sent packets that fail to arrive.',
-            'A packet takes time to process, wait in a queue, enter the link and cross it. A faster link shortens transmission time. The signal still has the same distance to travel.',
-            'Send 100 Mb/s into a 10 Mb/s link for one second. How many megabits must wait or be dropped? Raise the link rate to 100 Mb/s and compare.'
+            'Delay is the time a packet takes to arrive. Throughput measures data delivered per second. Loss rate measures the fraction of packets that never arrive.',
+            'Transmission time depends on packet size and bit rate. Propagation time depends on distance and signal speed. Processing and queueing add further delay.',
+            'Send 100 Mb/s into a 10 Mb/s link for one second. How much waits? Raise the output to 100 Mb/s and compare.'
         ),
         'layers': (
-            'HTTP describes the request. TCP carries its bytes. IP guides packets across networks. The link layer builds local frames, and the physical layer sends signals.',
-            'Encapsulation wraps data for delivery. Here TCP adds ports, IP adds addresses and Ethernet adds local addresses and an error check. The receiver unwraps them in reverse order.',
-            'Compare the first hop with the next. Which addresses change when the router puts the same IP packet into a new frame?'
+            'Here HTTP describes a request, TCP carries bytes and IP routes packets. The link layer builds frames. The physical layer sends signals.',
+            'Encapsulation adds information at each layer. TCP adds ports, IP adds addresses and Ethernet adds local addresses and an error check. The receiver reverses these steps.',
+            'Follow the packet through the router. Which addresses change in the new frame?'
         ),
         'security-history': (
-            'Someone listening on public Wi-Fi poses a threat. Sending a form as readable text creates a vulnerability. What could the listener learn?',
-            'HTTPS uses TLS to encrypt data, detect changes and authenticate the server. The browser and server still handle readable data at the two ends.',
-            'Look at the same message on the wire and on the laptop. Where can you read it? Why does the browser need access to the original text?'
-        )
+            'A listener on public Wi-Fi poses a threat. Sending a form in readable text creates a vulnerability the listener could exploit.',
+            'HTTPS uses TLS to protect data in transit and verify the server. A device can also block unapproved apps before they run.',
+            'Compare the message on the wire and on the laptop. Where can you read it?'
+        ),
     },
     2: {
         'processes': (
-            'A running program is a process. It asks the operating system for a socket, a software endpoint it can use to send and receive data.',
-            'Many clients can reach TCP port 443 at once. The operating system keeps their connections separate by tracking both IP addresses and both port numbers.',
-            'Two clients contact port 443 on the same server. Switch between them and find the part of the address pair that tells their connections apart.'
+            'A process is a running program. It sends and receives data through a socket, an endpoint provided by the operating system.',
+            'An IP address identifies the destination. TCP uses a port to reach a service. Each connection has a pair of IP addresses and ports.',
+            'Both clients connect to port 443 on the same server. Which number distinguishes their connections?'
         ),
         'transport-choice': (
-            'A missing byte can ruin a file. A late syllable can interrupt a call. The best way to deliver data depends on what the application can afford to lose or wait for.',
-            'TCP delivers an ordered byte stream and retransmits missing data. UDP preserves message boundaries and leaves recovery to the application. QUIC adds reliable streams over UDP.',
-            'Lose a piece of a file, then a piece of live audio. Which application should wait for a replacement? Which can keep going?'
+            'A file needs every byte. Live audio needs each sound on time. These priorities shape how an app handles loss.',
+            'TCP retries missing data and delivers bytes in order. UDP preserves message boundaries and leaves recovery to the app. QUIC provides reliable streams over UDP.',
+            'Lose the second piece of a file, then of a live call. Which app can skip the gap?'
         ),
         'http': (
-            'HTTP defines requests and responses. A browser cache can store a photo. A cookie can carry a session ID so the site recognizes you on your next request.',
-            'The browser sends the saved image tag (ETag) in If-None-Match. If the tag matches, the server replies 304 without the image. Otherwise, it sends 200 with the new image.',
-            'Reload the photo. Predict which response carries image bytes when the tag matches, then change the image and try again.'
+            'HTTP pairs a request with a response. A cache can save a photo for reuse. A cookie can identify your session on later requests.',
+            'A GET requests a resource. Here, 200 OK returns the photo and 404 means it was missing. A cached photo can also have a version tag called an ETag.',
+            'The browser sends its ETag in If-None-Match. Compare an unchanged photo with an updated one. Which response carries the image?'
         ),
         'quic': (
-            'A single page may need text, photos and scripts. HTTP/3 uses QUIC to carry them in separate streams within one secure connection.',
-            'QUIC keeps each stream in order. A gap in the photo stream can leave the text stream free to deliver its bytes. Both streams still share connection capacity.',
-            'A piece of the photo goes missing. Compare QUIC with one ordered TCP byte stream. In which case can the browser use the text immediately?'
+            'HTTP/3 uses QUIC to carry a page’s text, photos and other resources in separate streams on one secure connection.',
+            'QUIC orders bytes within each stream. A gap delays later bytes in that stream. Independent streams can still deliver data, though they share capacity.',
+            'Part A2 of a photo goes missing. Compare TCP and QUIC. Which browser can display the text first?'
         ),
         'dns': (
-            'A browser needs an address for www.example.com. It asks a DNS resolver for a record. An A record supplies an IPv4 address. An AAAA record supplies an IPv6 address.',
-            'A resolver can reuse a cached record while its time to live (TTL) lasts. With an empty cache, it can follow referrals from the root to .com and then to the domain’s name server.',
-            'Compare Expired and Cached. With 42 seconds left on the record, how many upstream queries can the resolver skip?'
+            'DNS maps names to records. For www.example.com, an A record supplies an IPv4 address and an AAAA record supplies an IPv6 address.',
+            'A resolver follows referrals from the root to .com to the domain’s authoritative server. It can reuse cached records until their time to live (TTL) expires.',
+            'A cached answer has 42 seconds left. How many upstream queries does it save compared with an expired answer?'
         ),
         'mail-cdn': (
-            'A mail server stores messages for later retrieval. A content delivery network (CDN) caches popular files near viewers. What does each store, and who uses it later?',
-            'SMTP transfers mail between servers. A CDN edge server checks its cache. If a usable copy is missing, it can fetch the file from the origin.',
-            'Play the same video with a cache hit and a cache miss. When does the nearby server need to contact the original source?'
+            'A mail server stores messages until readers fetch them. A content delivery network (CDN) caches files near viewers to shorten downloads.',
+            'SMTP transfers mail to the recipient’s server. The server keeps the message in a mailbox, so the recipient can read it later.',
+            'Play a video with a cache hit, then a miss. When must the CDN fetch the segment from the origin server?'
         ),
         'streaming': (
-            'A streaming player downloads short pieces of video called segments. It keeps a few seconds ready in a buffer so playback can continue while the next segment arrives.',
-            'The player compares download speed with the time left in its buffer. A smaller next segment can finish sooner, trading detail for continuous playback.',
-            'Your player has 2 s buffered and a steady 4 Mb/s link. It needs the next 2 s segment in full. Which version arrives in time, 6 Mb/s or 3 Mb/s?'
+            'A player downloads video in short segments. Its buffer holds upcoming video so playback can continue during the next download.',
+            'Playback uses one second of buffered video per second. If downloads fall behind, the player can request a lower bitrate to reduce segment size.',
+            'You have 2 seconds buffered on a 4 Mb/s link. Which bitrate delivers the next 2 seconds in time, 6 or 3 Mb/s?'
         ),
         'programming': (
-            'An echo server sends back what it receives. The client starts the conversation. Both programs use sockets to exchange data through the operating system.',
-            'A TCP server binds to a port and listens. When a client connects, accept() returns a new socket. Either side may need several reads to collect one message.',
-            'Send HELLO once. Compare a single read with two shorter reads. When does the server have all five bytes to echo back?'
-        )
+            'An echo server returns the bytes it receives. The client starts the exchange. Both programs use sockets.',
+            'A TCP server binds to a port and listens. When a client connects, accept() returns a new socket for that connection.',
+            'Send HELLO once. How many reads might the server need to collect all five bytes?'
+        ),
     },
     3: {
         'transport-model': (
-            'Your computer can browse a page and look up a name at the same time. The transport layer helps the operating system deliver each reply to the right socket.',
-            'The system checks the transport protocol and destination port. For an established TCP connection it also matches the local and remote addresses and ports.',
-            'Switch between a web reply and a DNS reply. Follow the protocol and port numbers to the program that receives each one.'
+            'A browser and a DNS resolver can share one device. The transport layer directs incoming data to the right socket.',
+            'The operating system checks the transport protocol and destination port. For an established TCP connection, it matches both IP addresses and both ports.',
+            'Switch from a web reply to a DNS reply. Which protocol and port lead to each program?'
         ),
         'udp': (
-            'UDP carries separate messages called datagrams. It preserves their boundaries. Datagrams can arrive late, out of order, more than once or never.',
-            'The destination port helps select a socket. A checksum can detect corruption. If a datagram disappears, the application decides whether to retry.',
-            'Lose the DNS reply and watch the timer. Who starts a second request? Compare that with a reply that arrives on time.'
+            'UDP sends separate messages called datagrams. They can arrive late, out of order, more than once or never.',
+            'A port helps identify the receiving socket. A failed UDP checksum causes the receiver to discard the datagram. The application decides whether to retry.',
+            'Lose a DNS reply. Who starts a second request when the timer expires?'
         ),
         'reliability': (
-            'A sender can ask for confirmation that data arrived. That confirmation is an acknowledgment, or ACK. What if the data arrives but the ACK gets lost?',
-            'A timeout can trigger a retry. The receiver recognizes a duplicate by its sequence number, acknowledges it again and delivers the data to the application only once.',
-            'Lose the ACK for item 7. Count the copies that reach the receiver and the copies passed to the app. Then let the ACK through.'
+            'An acknowledgment (ACK) confirms delivery. A timeout can trigger a retry. Sequence numbers help the receiver recognize duplicates.',
+            'When frame 2 is lost, Go-Back-N resends the outstanding frames from 2 onward. Selective Repeat keeps later frames and retries only the missing one here.',
+            'Lose the ACK for item 7. How many copies reach the receiver? How many reach the app?'
         ),
         'tcp': (
-            'TCP gives programs a stream of bytes in order. A program can write a whole block at once, even when the network needs several packets to carry it.',
-            'TCP numbers bytes. A data segment starts at the position shown by its sequence number. A cumulative ACK names the next byte needed in order. Later bytes can wait in a buffer until the gap closes.',
-            'Split 5,000 bytes using payload limits of 1,250 and 1,000 bytes. Count the segments. Must the receiving program read them in those same sizes?'
+            'TCP delivers an ordered byte stream. One application write can span several segments, and one read can combine bytes from several segments.',
+            'TCP numbers bytes. A segment’s sequence number locates its first data byte here. A cumulative ACK names the next byte needed in order.',
+            'Split 5,000 bytes into payloads of 1,250 or 1,000 bytes. Does changing segment size change the app’s reads?'
         ),
         'handshake': (
-            'A TCP connection carries two streams, one in each direction. Either end can finish sending while it continues to receive.',
-            'SYN, SYN-ACK and ACK synchronize the starting sequence numbers. FIN closes one sending direction after its data. A reset (RST) aborts the connection.',
-            'The client finishes its request. Try a half-close, then an abort. Can the server still send a reply in both cases?'
+            'TCP carries bytes in both directions. Each side chooses its own starting sequence number and can finish sending independently.',
+            'Each SYN uses one sequence number. The peer acknowledges the next number it expects. The third message confirms the server’s SYN.',
+            'A FIN ends one sending direction. A reset (RST) aborts the connection. In which case can the server still reply?'
         ),
         'congestion': (
-            'A sender can overwhelm either the receiver or the network. Flow control protects the receiver’s buffer. Congestion control adjusts to conditions along the path.',
-            'Take the smaller of the receive window (rwnd) and congestion window (cwnd). Subtract the bytes still in flight. If the result is zero or less, wait before sending more.',
-            'With 12 KB in flight and a 20 KB limit, how much more can you send? Switch to a clear path and see which limit takes over.'
+            'Flow control protects the receiver’s buffer. Congestion control limits how much data the sender puts into the network.',
+            'The sender uses the smaller of the receive window (rwnd) and congestion window (cwnd). Subtract bytes in flight to find room for new data.',
+            'The limit is 20 KB with 12 KB in flight. How much more can you send? Which window limits a clear path?'
         ),
         'evolution': (
-            'With Explicit Congestion Notification (ECN), a router can mark an ECN-capable packet to warn of congestion while still forwarding the data.',
-            'With classic TCP ECN, the receiver echoes the mark in an ACK. The sender reduces its congestion window. This example halves it. Other algorithms can reduce it by a different amount.',
-            'Start with room for eight segments and three already in flight. Compare the sender’s remaining allowance with and without an ECN mark.'
-        )
+            'Explicit Congestion Notification (ECN) lets a router warn of congestion by marking a packet it still forwards.',
+            'With classic TCP ECN, the receiver echoes the mark in an ACK. The sender reduces its congestion window. This example halves it.',
+            'Eight segments fit and three are in flight. How many more fit with and without an ECN mark?'
+        ),
     },
     4: {
         'overview': (
-            'Every router makes a local decision. It checks the packet’s destination and uses its forwarding table to choose the next link. This work belongs to the data plane.',
-            'A prefix is a sequence of leading address bits. If several installed routes match the destination, the longest prefix wins because it describes the smallest matching block.',
-            'Follow two packets that match the same network prefix. Now fail a link. After the table updates, does the next packet take the same exit?'
+            'The data plane forwards packets. At each router, the destination IP address selects an outgoing link from the forwarding table.',
+            'A prefix is a set of leading address bits. The longest matching prefix wins because it describes the most specific destination block.',
+            'Two packets match the same prefix. After a link fails and the table updates, which exit does the next packet use?'
         ),
         'router': (
-            'A router reads a packet’s destination and chooses an output port. If packet A already needs that port, can the new packet leave immediately?',
-            'Inside the router, a switching fabric connects inputs to outputs. Packets heading to different outputs may cross together. Two packets that need the same busy exit must take turns.',
-            'Send A and B to the same output, then to separate outputs. Count how many turns they need. Where does B wait when A goes first?'
+            'A router sends each packet toward an output port. If another packet is using that output, the new arrival may have to wait.',
+            'The switching fabric connects inputs to outputs. In this crossbar, each input has a row and each output has a column. Their intersection connects them.',
+            'Send A and B to the same output, then to separate outputs. How many turns does each case take?'
         ),
         'queues': (
-            'A router holds packets in a queue when they arrive faster than the outgoing link can send them. A short burst can fit. A lasting overload eventually fills the available space.',
-            'A scheduler picks the next packet to send. It can serve the oldest packet first or divide turns among traffic classes. The link still has a fixed capacity.',
-            'Feed a 100 Mb/s link at 150 Mb/s, then at 80 Mb/s. Watch the queue for one second. When can the router catch up?'
+            'A queue holds packets when arrivals outpace the outgoing link. A short burst may fit. Sustained overload eventually fills the buffer.',
+            'First in, first out (FIFO) serves packets in arrival order. Round robin alternates among active queues. Neither changes the link rate.',
+            'Feed a 100 Mb/s link at 150 Mb/s, then 80 Mb/s. When can the queue drain?'
         ),
         'ipv4': (
-            'An IPv4 address has 32 bits, usually written as four numbers separated by dots. A packet carries both a source address and a destination address.',
-            'The slash counts fixed bits from the left. In a /24, the first 24 bits identify the network. The last eight can vary, giving 2⁸ = 256 addresses.',
-            'Keep the address fixed and change /24 to /16. Which part of the address stops identifying the network?'
+            'An IPv4 address has 32 bits, written as four decimal numbers separated by dots. An IP packet carries source and destination addresses.',
+            'The slash gives the number of network bits. A /24 leaves eight host bits, or 256 addresses. A /26 leaves six, giving 64 addresses.',
+            'Switch from /24 to /16 without changing the IP address. Which eight bits stop identifying the network?'
         ),
         'nat-ipv6': (
-            'Several home devices can share one public IPv4 address through network address translation (NAT). IPv6 offers a much larger address space, reducing the need to share.',
-            'A home gateway can replace a private address and port with a public pair. It records the mapping so it can send each reply back to the right device.',
-            'Two replies arrive at the same public IP address. Change the port from 40001 to 40002. Which device receives the second reply?'
+            'Network address translation (NAT) lets home devices share a public IPv4 address. IPv6’s larger address space reduces the need for sharing.',
+            'The gateway replaces a private source IP and port with a public pair. It saves the mapping to reverse the translation for replies.',
+            'Keep the public IP fixed. Switch the reply port from 40001 to 40002. Which device receives it?'
         ),
         'match-action': (
-            'A network device can inspect more than the destination address. A match-action rule names the fields to check and the action to take when they match.',
-            'Rules can check the incoming port, protocol or destination service. The winning rule might forward the packet, change a field or drop it.',
-            'Keep the destination fixed. Try SSH on TCP port 22 and web traffic on port 443. Which rule decides whether each request gets through?'
+            'A match-action rule tells a device which packet fields to check and what to do when they match.',
+            'A rule can check the protocol, port or address, then forward, edit or drop a packet. A match can also increment a counter.',
+            'Try SSH on TCP port 22 and web traffic on port 443. Which rule handles each request?'
         ),
         'architecture': (
-            'A file can cross Wi-Fi, fiber and Ethernet on one trip. IP gives these links a shared way to carry packets, so an app can work across all three.',
-            'A Wi-Fi ACK confirms one local delivery. The receiving application checks whether the whole file arrived intact.',
-            'Lose the second piece after the first hop. Which checks can still pass? Restore it and see when the receiver can confirm the complete file.'
-        )
+            'IP lets one packet travel across different types of links. Each link carries the packet in its own frame.',
+            'A Wi-Fi acknowledgment confirms one hop. If it never arrives, the sender may retry. Only the destination can check the entire received file.',
+            'Lose part 2 after the first hop. Which checks still pass? Restore it and compare the two photos.'
+        ),
     },
     5: {
         'overview': (
-            'When a link breaks, routers need a new path. The control plane learns about network changes and decides which routes to install. The data plane uses those routes.',
-            'Routers exchange routes or receive updates from a controller. While updates spread, routers may briefly disagree. They converge when their routing decisions settle.',
-            'Break the link through B, then restore it. Compare the direct path from A to C with the route through B. When does A change its next hop?'
+            'The control plane learns which paths are available and installs routes. The data plane uses those routes to forward packets.',
+            'Routers share updates and recalculate their next hops. They may briefly disagree. Routing converges when their decisions settle.',
+            'Break the link from B to C, then restore it. When does A change its next hop?'
         ),
         'algorithms': (
-            'How can a router find a low-cost path? Link-state routing builds a map of the network. Distance-vector routing uses cost estimates from neighbors.',
-            'In distance-vector routing, add the cost to a neighbor to its advertised cost to the destination. Compare the totals. The neighbor with the lowest total is the next hop.',
-            'B first reports a cost of 4, then 9. Include the cost of reaching B. At which value does the direct route become cheaper?'
+            'Link-state routing builds a network map. Distance-vector routing uses neighbors’ estimates of the cost to a destination.',
+            'To evaluate a route through B, add the cost of reaching B to B’s advertised cost. Compare that sum with the alternatives.',
+            'B reports a cost of 4, then 9. Include the link to B. When is the direct route cheaper?'
         ),
         'routing-lab': (
-            'A direct link can cost more than two short links combined. Dijkstra’s algorithm finds the lowest total cost from one starting point when all link costs are nonnegative.',
-            'Start at cost zero. Pick the unvisited node with the lowest known cost. Mark that cost final, then check whether going through this node shortens any neighbor’s path. Repeat.',
-            'A to B costs 2. Change B to C from 3 to 9. Add the two costs and compare them with the direct route to C.'
+            'A route with more hops can cost less. Dijkstra’s algorithm finds minimum-cost paths from one source when link costs are nonnegative.',
+            'Start at cost zero. Finalize the nearest unsettled node. Update its neighbors if going through it costs less. Repeat for reachable nodes.',
+            'A–B costs 2. Raise B–C from 3 to 9. How does the route through B compare with the direct route?'
         ),
         'ospf': (
-            'OSPF is a link-state routing protocol. Routers in an area share a map of links and costs. Each computes the lowest-cost paths from its own position.',
-            'A router advertises changes to its links. Other routers in the area pass the update along, refresh their maps and run the shortest-path calculation again.',
-            'Raise the link cost from 3 to 9. Watch which router announces the change and when the next hop changes.'
+            'OSPF routers in an area share a map of links and costs. Each router calculates the cheapest paths from its own location.',
+            'A router advertises link changes in numbered updates. Neighbors pass newer information along and ignore stale copies. A changed map can trigger a new calculation.',
+            'Raise the B–C cost from 3 to 9. Which router announces the change, and where does A send traffic next?'
         ),
         'bgp': (
-            'An autonomous system (AS) is a network under a shared routing policy. BGP lets systems advertise reachable address prefixes and choose which routes to use.',
-            'Here, higher local preference wins. If the preferences tie, the shorter AS path wins. One AS can contain many routers.',
-            'Compare a customer route crossing three systems with a provider route crossing two. Try equal preference, then favor the customer. Which route wins each time?'
+            'An autonomous system (AS) is a network with a common routing policy. BGP lets these networks advertise routes to IP prefixes.',
+            'A router normally rejects a path containing its own AS. Among eligible routes here, higher local preference wins. A shorter AS path breaks a tie.',
+            'Compare a three-AS customer path with a two-AS provider path. What changes when both get equal preference?'
         ),
         'sdn': (
-            'Suppose a campus wants the same guest access policy on many switches. Software-defined networking (SDN) lets a controller coordinate those decisions.',
-            'The controller turns policy into rules for each switch. A switch can then handle matching packets locally without asking the controller about every arrival.',
-            'Allow web traffic, then isolate the guest. Look for the first rule that changes. Does the same policy require identical output ports on every switch?'
+            'Software-defined networking (SDN) lets a controller coordinate policies across switches, such as which services campus guests may reach.',
+            'The controller translates policy into rules for each switch. Switches then handle matching packets locally.',
+            'Allow web traffic, then isolate the guest. Do both switches need identical rules to enforce the same policy?'
         ),
         'icmp': (
-            'When a router cannot forward a packet, it may send a message explaining why. The Internet Control Message Protocol (ICMP) carries this feedback.',
-            'A router decrements IPv4 time to live (TTL) and drops a packet that reaches zero. An ICMP Time Exceeded reply can identify that router. Traceroute sends probes with increasing TTLs.',
-            'Send three Echo Requests with increasing TTLs. Make router 2 stay silent. Does the probe with TTL 3 still get a reply?'
+            'The Internet Control Message Protocol (ICMP) carries diagnostic messages. A router can use it to explain why a packet could go no farther.',
+            'Each router reduces IPv4 time to live (TTL). At zero, it drops the packet and can return ICMP Time Exceeded. Traceroute increases TTL to reveal successive hops.',
+            'Send three probes with increasing TTLs. If router 2 stays silent, can the third probe still get a reply?'
         ),
         'management': (
-            'A router reports thousands of dropped packets. Are packets still being lost? A total records past events. Two readings show what changed in between.',
-            'Configuration sets behavior. Telemetry reports observations. Subtract the first drop count from the second. Divide by the ten seconds between readings to find drops per second.',
-            'Read port 3 at zero and ten seconds. How many new drops occurred? Repeat after the fix and compare the rates.'
-        )
+            'A drop counter includes past losses. To see whether loss continues, compare readings taken at different times.',
+            'Configuration changes device behavior. Telemetry reports what happened. Divide the increase in drops by elapsed seconds to find the drop rate.',
+            'Read port 3 ten seconds apart. How many packets were lost per second before and after the fix?'
+        ),
     },
     6: {
         'service': (
-            'A link connects neighboring devices. To carry an IP packet across one link, the sender places it inside a local unit called a frame.',
-            'The frame adds information such as local addresses and an error check. A router removes the incoming frame, checks the IP packet and builds a frame for the next link.',
-            'Compare a Wi-Fi frame with an Ethernet frame. Which fields describe this hop? Which address still points to the final destination?'
+            'A frame carries an IP packet across one link between neighboring devices.',
+            'The sender adds a local header and an error check. A router removes the incoming frame and builds a new one for the next link.',
+            'Compare Wi-Fi and Ethernet frames. Which addresses describe the hop, and which identify the final destination?'
         ),
         'errors': (
-            'If one bit changes in transit, how can a receiver tell? Ethernet adds a frame check sequence (FCS), a short value calculated from the frame data.',
-            'The sender computes a cyclic redundancy check (CRC). The receiver checks the incoming bits using the same rule. A mismatch reveals damage, though some error patterns can escape detection.',
-            'Send an intact frame, then flip bit 4. Compare the received and calculated checks. What happens to the damaged frame?'
+            'The sender adds check bits so a receiver can detect damage. Ethernet stores the result of a cyclic redundancy check (CRC) in the frame check sequence (FCS).',
+            'Even parity adds one bit to make the number of ones even. Flipping one bit breaks parity. Flipping two can go undetected.',
+            'Now try Ethernet’s CRC. Flip bit 4 and compare the received and calculated FCS. What happens to the frame?'
         ),
         'access': (
-            'Two devices can interfere if they transmit on a shared channel at the same time. A multiple access protocol sets the rules for sharing that channel.',
-            'Some systems assign turns. Others let devices compete for a turn. After a collision, choosing different random delays makes another collision less likely.',
-            'Start both senders in the same slot. Watch their retry times. Then stagger their starts and count how many attempts each one needs.'
+            'Two devices transmitting at once can interfere on a shared channel. A multiple access protocol sets the rules for taking turns.',
+            'Fixed slots reserve turns for each sender. A token grants permission to transmit. An idle sender can pass the token along.',
+            'After a collision, senders wait a random time before retrying. How many attempts do they need if they start in separate slots?'
         ),
         'ethernet': (
-            'A packet for a distant server carries the server’s IP address. On the first Ethernet link, the frame needs the local MAC address of the next hop.',
-            'Your routing table identifies the next hop. If its MAC address is missing from the cache, ARP broadcasts a question on the LAN. The owner of that IPv4 address normally replies.',
-            'Choose a remote server, then a local device. Whose MAC address goes on the frame for each trip?'
+            'For a remote server, the IP packet names the server. The Ethernet frame names the next device on the local network.',
+            'Routing selects the next hop. If its MAC address is unknown, ARP broadcasts a request on the LAN. The owner of that IPv4 address normally replies.',
+            'Choose a remote server, then a local peer. Whose MAC address goes on each frame?'
         ),
         'switch-lab': (
-            'An Ethernet switch learns where devices are connected by watching frames arrive. Its table pairs each source MAC address with the port where it appeared.',
-            'The switch learns from the source and looks up the destination. An unknown unicast goes to other eligible ports in the VLAN. A known one goes only to its port, unless it came from there.',
-            'Send a frame from A to B, then let B reply. Why does the third port see the first frame but miss the reply?'
+            'A switch learns where devices are by pairing each frame’s source MAC address with its arrival port.',
+            'The switch looks up the destination. It floods an unknown unicast to other eligible VLAN ports. A known destination on another port gets one copy.',
+            'A sends to B, then B replies. Why does the third port see only the first frame?'
         ),
         'virtualization': (
-            'Two teams can use one physical switch and still have separate local networks. A virtual LAN (VLAN) defines which ports belong to each group.',
-            'A shared trunk link can carry frames for several VLANs. A tag identifies the group. The switch uses that group to decide which ports may receive the frame.',
-            'Send a broadcast tagged VLAN 10, then VLAN 20. Which ports receive a copy? Watch how one tag changes the audience.'
+            'A virtual LAN (VLAN) groups switch ports into one broadcast domain. Different groups can share a physical switch.',
+            'A VLAN tag identifies a group on a shared trunk. An overlay carries a frame inside another packet across an underlying network.',
+            'Change the broadcast tag from VLAN 10 to VLAN 20. Which ports get a copy each time?'
         ),
         'datacenter': (
-            'A search request can trigger many servers to reply to one collector. Even if each reply is small, the combined burst can overwhelm the last link. This is called incast.',
-            'A data center can spread traffic over parallel paths. If those paths meet at one busy output, replies still compete for the same queue.',
-            'Compare four workers replying together with two. When does the queue start to grow? Would more waiting space solve a lasting overload?'
+            'Many servers may reply to one request at once. This burst, called incast, can overwhelm the final link to the collector.',
+            'Parallel paths can spread the load. If too many flows take the same path, one link can fill while another sits idle.',
+            'Compare four workers replying at once with two. Can a larger queue solve a lasting overload?'
         ),
         'journey': (
-            'Opening a website depends on several earlier steps. Your device joins the network, obtains an address, looks up the site name and makes a connection.',
-            'On this network, DHCP supplies an IPv4 address, gateway and DNS settings. DNS looks up the website’s address. The browser opens a secure connection and requests the page.',
-            'Make DNS fail while Wi-Fi stays connected. Find the first step that cannot finish. Restore DNS and follow the request to the website.'
-        )
+            'To open a website, your device needs network access, IP settings, the server’s address and a connection to it.',
+            'Here DHCP provides IPv4 settings. DNS supplies the website’s address. The browser then requests the page over HTTPS.',
+            'Make DNS fail while Wi-Fi stays connected. Where does loading stop? Restore DNS and follow the request.'
+        ),
     },
     7: {
         'wireless': (
-            'A laptop can lose signal when a door closes, even if the laptop stays still. Wireless describes how data travels. Mobility describes a device changing location or its connection point.',
-            'Distance, obstacles and reflections affect the signal that reaches a receiver. Nearby transmitters can add interference. A receiver has to distinguish the intended signal from this background.',
-            'Keep the laptop still and add an obstacle. Watch the reading in dBm. A more negative number means less received power.'
+            'Closing a door can weaken Wi-Fi even if the laptop stays still. Wireless describes the link. Mobility describes movement or a change of access point.',
+            'Distance, obstacles and reflections affect received power. Noise and interference make it harder to distinguish the intended signal.',
+            'Keep the laptop still and add an obstacle. How does received power change? A more negative dBm reading means less power.'
         ),
         'physical': (
-            'A radio symbol is one signal pattern. Two possible patterns can encode one bit. Four patterns can encode two bits, with one pattern for each pair from 00 to 11.',
-            'Modulation maps bits to signal patterns. Coding adds extra information to help recover from errors. When noise rises, a radio can choose patterns that are easier to tell apart.',
-            'Move the phone away from the tower. Count the signal levels before and after the change. How many bits does each symbol carry now?'
+            'A symbol is a signal pattern. Two possible patterns encode one bit per symbol. Four patterns can encode two bits, from 00 to 11.',
+            'Modulation maps bits to signal patterns. Here the receiver reads positive samples as 1 and negative samples as 0. Noise can push a sample across zero.',
+            'Move the phone farther away. Count the signal levels. How many bits can each symbol carry now?'
         ),
         'wifi': (
-            'Joining Wi-Fi connects your phone to an access point. Loading a remote site by name also needs IP settings, a route and name resolution.',
-            'When competing for airtime, a station listens and counts down a random backoff during idle slots. It freezes the counter when the channel gets busy and resumes after the required idle interval.',
-            'Join Wi-Fi but withhold the DHCP lease that supplies IPv4 settings. What still works? Grant the lease and look for the next step that succeeds.'
+            'Joining Wi-Fi connects your phone to an access point. Opening a remote site by name also requires IP settings, a route and name resolution.',
+            'A station listens and counts down a random backoff during idle slots. It freezes the counter on a busy channel and resumes after the required idle interval.',
+            'Join Wi-Fi without a DHCP lease. What works before the phone gets its IPv4 settings?'
         ),
         'ran': (
-            'Phones in the same cell share radio resources. A 5G base station schedules which phone can use each block of time and radio frequencies.',
-            'The scheduler considers demand and channel quality. A phone with a clearer signal may carry more bits in one block than a phone near the edge of the cell.',
-            'Give A and B equal time and count the bits each receives. Then give A an extra block. What happens to the total and to B’s share?'
+            'Phones in a cell share radio resources. A 5G base station assigns each phone blocks of time and frequencies.',
+            'A scheduler considers demand and channel quality. A phone with a clearer signal may carry more bits per block.',
+            'Give A and B equal time, then give A an extra block. How do total bits and B’s share change?'
         ),
         'core': (
-            'Before a phone can stream video over 5G, the mobile network checks its identity and sets up a data session. The 5G core coordinates these steps behind the radio link.',
-            'Control functions handle registration, access and session setup. The User Plane Function (UPF) forwards application traffic between the radio network and external networks.',
-            'Compare an authorized session with a denied one. At which step does the second attempt stop? Find the function that carries the video.'
+            'Before streaming over 5G, a phone registers with the network and requests a data session. The mobile core coordinates these steps.',
+            'Control functions manage access and set up the session. The User Plane Function (UPF) forwards application traffic between the radio network and other networks.',
+            'Compare an authorized session with a denied one. Which step stops the video from reaching the phone?'
         ),
         'mobility': (
-            'During a call, your phone may leave one cell and enter another. A handover transfers the radio connection so the call can continue.',
-            'The phone reports signal measurements. The network prepares the next cell and redirects traffic. Thresholds and timers help prevent rapid switching near a cell boundary.',
-            'Move from tower A toward B. Which signal becomes stronger first? In this simplified model, watch when the call changes towers.'
+            'A handover moves a phone’s radio connection to another cell so a call can continue as the user moves.',
+            'Measurements help the network choose a new cell. A mobility anchor can keep the phone’s IP address stable while traffic switches paths.',
+            'Move toward tower B. Does the call switch towers as soon as B’s signal becomes stronger?'
         ),
         'other': (
-            'A temperature sensor may send one reading an hour. A headset needs a steady supply of audio. Their radios have very different demands for power, range and delay.',
-            'A sensor can wake briefly to send a reading and sleep between updates. A headset needs frequent opportunities to receive audio before playback runs out.',
-            'Count the active slots for each device. If the headset slept as long as the sensor, what would you hear?'
-        )
+            'An hourly temperature reading can wait. Headset audio needs steady delivery. Each device balances power use against delay.',
+            'A sleeping radio saves energy. An incoming message may have to wait until the radio wakes.',
+            'Compare active slots. What would you hear if the headset slept as long as the sensor?'
+        ),
     },
     8: {
         'goals': (
-            'Think of an online gradebook. Confidentiality limits who can read marks. Integrity protects them from unauthorized changes. Availability keeps the service accessible when needed.',
-            'Authentication checks who signed in. Authorization checks what that person can do. A student can view a grade while only the instructor can edit it.',
-            'Sign in as a student, then as a teacher. Both accounts are valid. Which one has permission to open the answer key?'
+            'In a gradebook, confidentiality limits who can read grades. Integrity protects grades from unauthorized changes. Availability keeps the service accessible.',
+            'Encryption protects private records. Message authentication helps detect edits. Access controls determine who may read or change a record.',
+            'Authentication checks identity. Authorization checks permissions. Both users can sign in. Who can open the answer key?'
         ),
         'crypto': (
-            'Two parties can use a shared secret key to protect messages. A public and private key pair also lets someone prove they signed a message while keeping the signing key private.',
-            'A signer uses a private key to create a digital signature. A reader checks the signature against the message using a trusted public key. Encryption is a separate step that keeps content private.',
-            'The reader has the publisher’s public key. Try to verify a signature, then try to sign. Which operation needs the publisher’s private key?'
+            'A shared secret can protect messages. A signing key pair lets one party sign with a private key and others verify with a trusted public key.',
+            'A server can prove its identity with a digital signature. Shared session keys then protect the data exchanged over the connection.',
+            'You have the publisher’s public key. Can you verify a signature? Can you create one for the publisher?'
         ),
         'integrity': (
-            'A digest is a short value computed from a file. Comparing it with a trusted reference helps detect changes. The source of that reference matters.',
-            'If the file and digest come from the same untrusted source, they can agree even when the file is wrong. A publisher’s signature gives you evidence you can check with a trusted public key.',
-            'Verify the same download with a digest alone and then with a trusted key. Which check ties the file to its publisher?'
+            'A digest is a short value computed from a file. Comparing it with a trusted reference helps detect changes.',
+            'A changed file can come with its own matching digest. A signature checked with the publisher’s trusted public key ties the signed data to that key.',
+            'Compare a digest from the download site with a verified publisher signature. Which gives evidence of origin?'
         ),
         'authentication': (
-            'A service needs evidence that you control your credential now. How can it distinguish a fresh sign-in from an old response sent again?',
-            'The service sends a fresh challenge. The device uses its credential to produce a response tied to that challenge. The service verifies the proof for this session.',
-            'The service issues challenge R2. Compare a saved reply to R1 with a fresh reply to R2. Which one belongs to this sign-in?'
+            'A login must prove you control your credential now. A saved response from an earlier login should fail.',
+            'The service sends a fresh challenge. The device uses its credential to produce a response bound to that challenge and session.',
+            'The current challenge is R2. Compare a saved reply to R1 with a fresh reply to R2. Which passes?'
         ),
         'email': (
-            'Email can sit on a server long after the sender disconnects. To know who can read it, check where encryption begins and ends.',
-            'Transport Layer Security (TLS) protects a connection to a mail server. With end-to-end encryption, the sender protects the message itself for the intended reader.',
-            'Pause at the mailbox. Compare transport protection with an encrypted message. Which version keeps the message body private from the mail provider?'
+            'Email can remain on a server for years. Who can read a stored message depends on where encryption begins and ends.',
+            'A signature helps verify the sender and detect changes. Encryption keeps content private. A message can use both.',
+            'Mail TLS protects a connection. End-to-end encryption protects the message itself. Which keeps the stored body private from the mail provider?'
         ),
         'tls': (
-            'HTTPS uses TLS to protect a connection to a website. The browser checks whether the server can prove its identity for the hostname you requested.',
-            'The browser checks the certificate’s trust chain, validity and site name. The server proves it holds the matching private key. The handshake establishes keys to protect application data.',
-            'Request news.example. Compare a certificate for another site with one for the requested name. Why should the browser stop on a mismatch?'
+            'HTTPS uses TLS to protect web traffic. The browser checks the server’s identity for the requested hostname.',
+            'The browser checks the certificate chain, validity period and hostname. The server proves it holds the matching private key. Both sides establish traffic keys.',
+            'Request news.example. What should the browser do if the certificate names a different site?'
         ),
         'ipsec': (
-            'A site-to-site VPN can connect two offices over the internet. With IPsec, gateways can protect packets while they cross the network between offices.',
-            'The sending gateway wraps the original packet in a protected packet for the remote gateway. That gateway checks it, removes the wrapper and forwards the original packet locally.',
-            'Find the endpoints of the tunnel. Now add HTTPS. Which parts of the trip from the computer to the site gain protection?'
+            'An IPsec tunnel can connect two offices. Their gateways protect packets as they cross the internet.',
+            'The sending gateway checks its policy and wraps matching packets for the remote gateway. The receiving gateway verifies and unwraps them before forwarding.',
+            'Find both tunnel endpoints. Add HTTPS. Which parts of the trip gain protection?'
         ),
         'wireless-security': (
-            'A protected Wi-Fi or cellular link secures the radio hop. Your request usually crosses more links before reaching the website. Which protection travels farther?',
-            'The access network checks credentials and sets up radio protection. HTTPS adds a separate encrypted connection between your browser and the website.',
-            'Follow the request past the Wi-Fi access point. Switch on HTTPS. Which protection continues all the way to the website?'
+            'Wi-Fi and cellular security protect the radio link. A request may cross several more links before reaching a website.',
+            'The access network checks credentials and establishes radio protection. HTTPS protects a separate connection between browser and website.',
+            'Follow the request beyond the Wi-Fi access point. What changes when you add HTTPS?'
         ),
         'operations': (
-            'A guest should be able to visit a public website without gaining access to the campus administration network. Segmentation separates services with different access needs.',
-            'A firewall applies rules to traffic crossing a boundary. Monitoring helps operators notice unusual activity and investigate which rule allowed or blocked a request.',
-            'Keep the same guest device and change the destination from the admin network to the public web. Find the rule that changes the outcome.'
-        )
-    }
+            'Segmentation separates services with different access needs. A campus can give guests web access while keeping administrative systems private.',
+            'A firewall applies rules to traffic crossing a boundary. Logs help operators identify the rule that allowed or blocked a request.',
+            'Keep the guest device fixed. Switch from the admin network to the public web. Which rule changes the outcome?'
+        ),
+    },
 }

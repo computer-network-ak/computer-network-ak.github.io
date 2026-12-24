@@ -1,6 +1,26 @@
 // Short explanations stay beside the sentence that prompted the question.
 const networkTerms=(()=>{
   const entries=[
+    ['transmission time','How long it takes to put all the bits onto a link. Divide the number of bits by the link rate.'],
+    ['propagation time','How long one bit takes to cross a link. Divide the distance by the signal speed.'],
+    ['Mb/s','Megabits per second. A 4 Mb/s link can carry 8 megabits in 2 seconds. Eight bits make one byte.'],
+    ['QUIC','A secure transport protocol over UDP. It can deliver one complete stream while another waits for missing data.'],
+    ['checksum|checksums','A value calculated from data to help detect errors. A mismatch indicates corruption.'],
+    ['FIN','A TCP flag that tells the peer this side has finished sending. The peer can still send its own data.'],
+    ['RST','A reset flag that abruptly ends a TCP connection.'],
+    ['OSPF','Open Shortest Path First. Each router uses a shared map of its area to calculate paths with the lowest total cost.'],
+    ['FCS|frame check sequence','An error check at the end of a frame. Ethernet uses a 32-bit CRC for this field.'],
+    ['CRC|cyclic redundancy check','An error-detection calculation. Ethernet receivers use it to check whether a frame was damaged in transit.'],
+    ['parity','Whether the number of ones is even or odd. With even parity, a single flipped bit changes the total to odd.'],
+    ['CDN|content delivery network','Servers that keep copies of files near users, reducing how far a request must travel.'],
+    ['trunk|trunks','A link that carries traffic for multiple VLANs. A tag identifies which VLAN a frame belongs to.'],
+    ['dBm','A power level relative to one milliwatt. A drop of 10 dB means one tenth as much received power.'],
+    ['UPF|user plane function','The 5G core function that forwards user traffic between the radio network and other networks.'],
+    ['handover|handovers','Moving an active connection from one cell to another so a call or data session can continue.'],
+    ['digest|digests','A short value computed from data. A mismatch with a trusted digest means the data differs.'],
+    ['TLS','Transport Layer Security. It protects data in transit and lets a browser verify the identity of a website.'],
+    ['VPN','A virtual private network connects devices or networks across another network, often through an encrypted tunnel.'],
+    ['firewall|firewalls','A device or program that applies rules to allow or block traffic.'],
     ['Wi-Fi','A wireless link to a local network. Your laptop and printer can keep using it during an internet outage.'],
     ['buffer|buffers','Temporary storage for data waiting to be used. A printer can collect pieces of a photo before it starts printing.'],
     ['link|links','A connection between neighboring devices. A single trip to a website may cross Wi-Fi, fiber and other links.'],
@@ -53,6 +73,10 @@ const networkTerms=(()=>{
     ['LAN|LANs','A local area network connects nearby devices, such as computers and printers in a classroom.'],
     ['ISP|ISPs','An internet service provider connects customers to the internet. Your home router usually reaches other networks through an ISP.']
   ];
+  const videoSegment={
+    term:'video segment',
+    meaning:'A short stretch of video downloaded as one file or part of a file. A 2-second segment at 3 Mb/s contains 6 megabits.'
+  };
   const lookup=new Map();
   for(const [names,meaning] of entries){
     const forms=names.split('|');
@@ -60,7 +84,7 @@ const networkTerms=(()=>{
   }
   const match=new RegExp('\\b('+[...lookup.keys()].sort((a,b)=>b.length-a.length).join('|')+')\\b','gi');
   let serial=0;
-  return function annotate(section){
+  return function annotate(section,slug){
     if(!section)return;
     const seen=new Set();
     const id='meaning-'+(++serial);
@@ -87,7 +111,8 @@ const networkTerms=(()=>{
         const fragment=document.createDocumentFragment();
         let start=0;
         for(const result of node.data.matchAll(match)){
-          const word=result[0],entry=lookup.get(word.toLowerCase());
+          const word=result[0],base=lookup.get(word.toLowerCase());
+          const entry=slug==='streaming'&&base.term==='segment'?videoSegment:base;
           if(seen.has(entry.term)||seen.size>=2)continue;
           seen.add(entry.term);
           const button=document.createElement('button');

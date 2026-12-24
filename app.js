@@ -54,7 +54,7 @@
     for (const lesson of lessons) {
       const reading = document.getElementById(lesson.slug)?.querySelector('.reading');
       if (!reading) continue;
-      networkTerms($('.reading-text',reading));
+      networkTerms($('.reading-text',reading),lesson.slug);
       const player = document.createElement('figure');
       player.className = 'reading-figure';
       const intro = lesson.number===1;

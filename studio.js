@@ -125,7 +125,7 @@ function createStudio(kit){
         failed?'The remote server receives no request.':'The server finds the page and returns 200 OK.',
         failed?'There is no page to return.':'The response crosses the gateway back to Wi-Fi.',
         failed?'Try printing locally with the internet still off.':'The browser receives the page and displays it.']:
-      ['The laptop divides the photo into three parts here.',offline?'Local Wi-Fi works even without an internet link.':'The access point relays each part over local Wi-Fi.',
+      ['The laptop splits the photo into three parts.',offline?'Local Wi-Fi works even without an internet link.':'The access point relays each part over local Wi-Fi.',
         'The printer stores the first part in its buffer.','Two parts are ready. The right side is still missing.',
         'All three parts fit together to form the picture.','The photo prints without using the internet.'],layer+(web?webFlow:job));
   }
@@ -493,7 +493,7 @@ function createStudio(kit){
     const cwnd=mark?(b?8:4):b?80:20,rwnd=mark?9:64,inFlight=mark?3:12;
     const limit=Math.min(cwnd,rwnd),scale=mark?10:80;
     const unit=mark?'segments':'KB',remaining=mark&&limit-inFlight===1?'segment':unit;
-    const art=guide(35,mark?'Early congestion warning':'How much more can the sender send?',mark?'The sender begins with a window of 8 segments.':'12 KB is already in flight.')+
+    const art=guide(35,mark?'Early congestion warning':'How much more data can fit?',mark?'The sender begins with a window of 8 segments.':'12 KB is already in flight.')+
       each(3,i=>{
         const y=132+i*80,value=[cwnd,rwnd,limit][i];
         return label(123,y,['Congestion','Receiver','Allowed'][i],21,ink,170)+round(226,y-22,382,44,'#a9b2cf3b',9)+
@@ -507,8 +507,10 @@ function createStudio(kit){
       mark&&!b?'This example halves the congestion window.':'The receiver reports its available space.',
       'Take the smaller of the two windows.',inFlight+' '+unit+' already in flight.',
       'Subtract data already sent but unacknowledged.',
-      'The sender may send up to '+(limit-inFlight)+' more '+remaining+'.'
-    ],art);
+      (limit-inFlight)+' more '+remaining+' can be sent.'
+    ],art,(mark?(b?'The window stays at 8.':'The mark halves the window to 4.'):
+      b?'The receiver limits the total to 64 KB.':'Congestion limits the total to 20 KB.')+
+      ' Room for '+(limit-inFlight)+' more '+remaining+'.');
   }
   // Select a matching record, then light only the path opened by that record.
   function lookup(n,b){
@@ -777,7 +779,7 @@ function createStudio(kit){
     const notes={
       22:['The destination 10.1.2.7 matches the installed /24.','Use B as the next hop for this prefix.',b?'B loses its connection to C.':'The route is still valid.',b?'Control software installs the direct route.':'No route calculation is needed for every arrival.','10.1.2.8 matches the same /24.','The next packet uses '+(via?'B.':'the updated next hop C.')],
       29:[b?'A currently uses the direct link to C.':'A originally reaches C through B.',down?'The B–C link fails.':'The B–C link comes back.',down?'Remove the broken edge from the map.':'B advertises its restored connection.','Recompute the lowest available path cost.','Forward using the new next hop.',via?'The restored path costs 5.':'Only the direct route remains.'],
-      30:['A knows its local cost to B is 2.','B reports a distance of '+weight+' to C.','Add the local cost and the reported distance.','Compare the sum with the direct cost of 8.','Select the smaller estimate.',via?'Use B with an estimated total of 6.':'Use C directly. 8 beats 11.'],
+      30:['A knows its local cost to B is 2.','B reports a distance of '+weight+' to C.','Add the local cost and the reported distance.','Compare the sum with the direct cost of 8.','Select the smaller estimate.',via?'Use B with an estimated total of 6.':'The direct route costs 8. Going via B costs 11.'],
       32:['The old path via B costs 5.','B reports the current B–C link cost.','Flood the updated information.','Each router computes its own shortest paths.','A updates its forwarding entry if needed.',via?'Cost 5 still beats the direct route.':'The direct route now beats cost 11.'],
       34:['An application asks for a policy change.','The controller creates a rule for switch 1.','It creates the corresponding rule for switch 2.','Install both rules.','The switches handle traffic locally.',b?'Both switches enforce guest isolation.':'Different output ports implement one policy.'],
       36:['Read the cumulative drop counter.','Record 120 drops on the monitored interface.','Sample that same interface 10 seconds later.','Subtract the earlier value.','A rising count calls for investigation.',b?'3 drops in 10 s is 0.3 drops per second.':'48 drops in 10 s is 4.8 drops per second.']

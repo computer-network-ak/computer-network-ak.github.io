@@ -244,7 +244,8 @@ const cutaways=(()=>{
       excess?'The full buffer cannot store the new excess.':'The output keeps up through the third second.',
       excess?state(3).dropped+' Mb lost over three seconds.':'No drops. There is still room for more traffic.',
       excess?'A larger buffer delays loss but cannot fix overload.':'The spare 20 Mb/s can absorb other traffic.'
-    ],art);
+    ],art,excess?'The queue grows by '+excess+' Mb in the first second. After 3 seconds, '+state(3).dropped+' Mb have been lost.':
+      'The link carries all 80 Mb/s with 20 Mb/s to spare.');
   }
   function ethernet(k,b){
     const reply=k===2&&b,src=reply?'B':'A',dst=reply?'A':'B',inputPort=reply?2:1;

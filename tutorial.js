@@ -41,29 +41,29 @@
   const symbols=['home','apps','transport','network','route','link','wifi','shield'];
   const intro = [
     ['Your home network','What a computer network is',
-      'A <b>computer network</b> lets devices share data. Your home Wi-Fi is one example.',
-      'The printer’s <b>buffer</b> collects the photo in three parts. Turn off <b>Internet</b>. Which still works, printing or opening the remote website?',
-      'Your home network connects nearby devices. The internet connects networks worldwide.'],
-    ['Devices at the edge','How clients and servers interact',
-      'When you open a website, your browser acts as a <b>client</b>. It asks a <b>server</b> for a page. The server finds the page and sends the data back.',
-      'Both devices are <b>hosts</b>. They run applications that create or use data at the edge of the network.',
-      'One computer can serve files to a neighbor while browsing the web as a client.'],
-    ['Wires and radio waves','What connects devices',
-      'A <b>link</b> carries signals between neighboring devices. An Ethernet cable carries electrical signals, fiber carries light, and Wi-Fi uses radio waves.',
-      'A home gateway can bridge a wireless phone and a wired desktop so they can communicate.',
-      'A single message can cross several kinds of links on the way to its destination.'],
-    ['Sending packets','Why data travels in packets',
-      'Sending a large photo as one continuous transmission would make everyone else wait. Instead, the network carries the data in small units called <b>packets</b>.',
-      'Each IP packet has a header with addressing information. Routers read the destination to decide where to forward it.',
-      'Packets from different conversations can take turns on the same link.'],
-    ['Speaking the same language','How protocols define the rules',
-      'A <b>protocol</b> defines what a message looks like, when to send it and how to respond.',
-      'The browser requests a photo with HTTP GET. The server returns <b>200 OK</b> and the image. If caching is allowed, the browser can save a copy.',
-      'Even a 404 Not Found response means the request reached a server and a reply came back.'],
-    ['A network of networks','How the Internet fits together',
-      'Your local network reaches other networks through a <b>router</b>. Your Internet provider connects to more networks, which in turn can reach many others.',
-      'Together they form the <b>Internet</b>. Routers forward each packet one hop at a time using its destination IP address.',
-      'A short request to a website can pass through several independently operated networks.']
+      'A <b>computer network</b> lets devices share data. Here the printer’s <b>buffer</b> collects three parts of a photo.',
+      'Turn off <b>Internet</b>. Try printing, then open the website.',
+      'The printer is on your Wi-Fi. The website is outside your home network.'],
+    ['Clients and servers','Requesting a page',
+      'Your browser is a <b>client</b>. It asks a <b>server</b> for a page. The server looks up the file and replies.',
+      'Both computers are <b>hosts</b> because they run network applications.',
+      'One host can serve files while browsing another site.'],
+    ['Signals on a link','Radio waves and light',
+      'A <b>link</b> carries signals between neighboring devices. Wi-Fi uses radio waves, copper uses electrical signals and fiber uses light.',
+      'Switch between radio and light. Follow the same six bits.',
+      'The signal changes with the medium. The receiver recovers the same bits.'],
+    ['Sharing a link','Why data travels in packets',
+      'Dividing a photo into <b>packets</b> lets other traffic use the link between pieces.',
+      'Each IP packet carries a destination address. Routers use it to choose the next hop.',
+      'Add the call and count its turns between photo packets.'],
+    ['What protocols do','An HTTP exchange',
+      'A <b>protocol</b> defines the format and order of messages and how to respond.',
+      'Here the browser sends HTTP GET. The server returns <b>200 OK</b> with the photo or 404 if the file is missing.',
+      'A 404 still means a server received the request and replied.'],
+    ['A network of networks','Local and remote paths',
+      'Your <b>router</b> connects your home network to your provider’s network. Providers connect to other networks to form the <b>internet</b>.',
+      'Routers forward packets one hop at a time using the destination IP address.',
+      'A local website can also work without internet access.']
   ];
   const pad = n => String(n).padStart(2,'0');
   const key = l => l.chapter+'-'+l.slug;
@@ -306,11 +306,7 @@
     const first=lesson.number===1;
     const lab=networkLabs.find(lesson);
     if(labDialog.open&&mode!=='lab')labDialog.close();
-    const guidance={
-      22:'Change the destination. A longer matching prefix wins even when several entries match.',
-      41:'The switch learns from the source, then looks up the destination. Compare an empty table with a known address.'
-    };
-    const tips=[guidance[lesson.number]||lesson.prompt,lesson.example];
+    const tips=[lesson.prompt,lesson.example];
     steps=first?intro:lesson.captions.map((h,i)=>[h,h,lesson.text[i],'',tips[i]]);
     position=Math.max(0,Math.min(steps.length-1,parseInt(n,10)-1||0));
     if(id===key(lesson)||!read('last')) save('last',{key:key(lesson),step:position});
@@ -321,17 +317,17 @@
     $('connection').hidden=!home;
     $('connection').setAttribute('aria-checked',String(!offline));
     const [heading,,text,more,insight]=home && offline ? (web?[
-      'The request stops here','','Your laptop can still reach your <b>Wi-Fi router</b>. The connection from your home to the internet provider is down.',
-      'Switch to <b>Print a photo</b> with the internet still off. Will the photo get through?',
-      'Wi-Fi connects you to your router. Reaching this server takes another connection.'
+      'The request stops here','','Your laptop can reach the <b>Wi-Fi router</b>, but the link to your provider is down.',
+      'Keep <b>Internet</b> off and try <b>Print a photo</b>.',
+      'A Wi-Fi connection alone cannot reach this remote server.'
     ]:[
-      'The print job still works','','Both devices are on your home Wi-Fi. The router relays the photo to the printer even with the <b>internet off</b>.',
-      'Try <b>Open a website</b> to see where the request stops.',
-      'The photo never has to leave your local network.'
+      'Local printing still works','','The router relays the photo over home Wi-Fi. The printer’s <b>buffer</b> fills as each part arrives.',
+      'Try <b>Open a website</b> with <b>Internet</b> off.',
+      'The photo stays on your local network.'
     ]) : home && web ? [
-      'Beyond your home','','Your browser asks a remote server for a page. Your home router sends the request to your <b>internet provider</b>.',
-      'Choose <b>Inside</b> to see why the website needs a gateway. Try switching off <b>Internet</b>.',
-      'Wi-Fi can keep working even if your connection to the wider internet fails.'
+      'Beyond your home','','Your browser requests a page. The router forwards the request through your <b>internet provider</b> to a remote server.',
+      'Choose <b>Inside</b> and turn off <b>Internet</b>. Where does the request stop?',
+      'Wi-Fi can still work when your provider’s link is down.'
     ] : steps[position];
     document.title=lesson.title+' · Computer Networks';
     $('title').textContent=lesson.title;
@@ -365,20 +361,20 @@
     const tip=prediction
       ? `<details class="insight prediction" ${reveal?'open':''}><summary>${icon('right')}Check your prediction</summary>
            ${cutaways.outcomes(lesson)}</details>`
-      : `<div class="insight">${icon('bulb')}<div><b>${changed?'Your experiment':first?'Remember':position===0?'Look closely':'Example'}</b> ${changed?svg.dataset.result:insight}</div></div>`;
+      : `<div class="insight">${icon('bulb')}<div><b>${changed?'Your experiment':first?'Remember':position===0?'Look closely':'Try it'}</b> ${changed?svg.dataset.result:insight}</div></div>`;
     $('step').innerHTML=`<div class="row"><strong>Step ${position+1} of ${steps.length}</strong><div class="segments" aria-hidden="true">${steps.map((_,i)=>`<span class="${i<=position?'filled':''}"></span>`).join('')}</div></div>
       <h2>${heading}</h2><p>${text}</p>${more?`<p>${more}</p>`:''}
       ${tip}
       ${home?'<a class="more live-link" href="#/4-router/1">'+icon('network')+'Inside a router'+icon('right')+'</a>':''}
       ${lab?'<a class="more lab-link" href="'+labUrl(lesson,position)+'">'+icon('play')+'Try the experiment'+icon('right')+'</a>':''}
       <a class="more" href="${reference(lesson)}">${icon('book')}Read full lesson${icon('right')}</a>`;
-    networkTerms($('step'));
+    networkTerms($('step'),lesson.slug);
     quiz();
     $('guide').scrollTop=0;
     const short=first?['The network','Devices','Links','Packets','Protocols','Internet']:['Concept','How it works','Live example'];
     const last=position===steps.length-1;
     $('controls').innerHTML=`<button class="summary" data-panel="Lesson steps" aria-label="Show lesson steps">${icon('list')}Lesson steps${icon('up')}</button>
-      <div class="steps">${steps.map((s,i)=>`<a href="${url(lesson,i)}" title="${s[0]}" aria-label="Step ${i+1}, ${s[0]}" ${i===position?'aria-current="step"':''} class="${i<position?'past':''}"><span>${i<position?icon('check'):i+1}</span>${i===position?'<b>'+short[i]+'</b>':''}</a>`).join('')}</div>
+      <div class="steps">${steps.map((s,i)=>`<a href="${url(lesson,i)}" title="${s[0]}" aria-label="Step ${i+1}, ${s[0]}" ${i===position?'aria-current="step"':''} class="${i<position?'past':''}"><span>${i<position?icon('check'):i+1}</span>${(!first||i===position)?'<b>'+short[i]+'</b>':''}</a>`).join('')}</div>
       <button id="prev" aria-label="Previous" title="Previous (←)" ${lesson.number===1 && !position?'disabled':''}>${icon('left')}</button>
       <button id="next" title="Next (→)">${last?'Finish':'Next'}${icon(last?'check':'right')}</button>`;
     $('prev').onclick=()=>move(-1);
