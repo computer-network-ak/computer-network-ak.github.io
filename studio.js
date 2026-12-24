@@ -504,11 +504,10 @@ function createStudio(kit){
   function conversation(n,b){
     const config={
       16:[['Reply lost','Reply arrives'],'DNS over UDP','Resolver','DNS server',['Query 41',b?'Answer 41':'Reply lost',b?'Finish':'Retry query'],['Start timer',b?'Matched':'Timed out',b?'Complete':'App retries'],b?'The reply matches the pending question.':'The resolver chooses to retry. UDP does not.'],
-      19:[['Half-close','Abort'],'Can the server still reply?','Client','Server',['Request bytes',b?'RST':'FIN',b?'No reply':'Reply bytes'],['Open',b?'Aborted':'Send closed',b?'Reset':'Can receive'],b?'A reset ends the whole connection.':'FIN closes one sending direction only.'],
       55:[['Old response','Fresh response'],'A challenge for this sign-in','Device','Service',['New challenge R2',b?'Reply for R2':'Reply for R1','Check freshness'],['Expect R2',b?'R2 = R2':'R1 ≠ R2',b?'Match':'Reject'],b?'The verified reply matches this session.':'An earlier reply fails the fresh challenge.']
     }[n];
     const [opts,title,left,right,actions,status,summary]=config;
-    const dir=n===19?[1,1,b?0:-1]:n===16?[1,-1,b?0:1]:[-1,1,0];
+    const dir=n===16?[1,-1,b?0:1]:[-1,1,0];
     const art=label(380,35,title,28)+device(n===55?'phone':'laptop',107,217,144,left)+device('server',650,217,142,right)+
       each(3,i=>{
         const t=i*1.67,yy=104+80*i,d=dir[i];
@@ -522,7 +521,6 @@ function createStudio(kit){
       rail(362,[[0,'Start','gray'],...status.map((s,i)=>[1+i*1.67,s,['Reset','Reject','Timed out','* timeout'].includes(s)?no:yes])]);
     const prompts={
       16:['Send one DNS question in a UDP datagram.','The application starts its timer.',b?'The reply returns.':'The reply is lost.',b?'The reply matches the server, ID and question.':'The timer expires.',b?'Stop the timer.':'The app sends a new datagram.'],
-      19:['Send a request over a TCP connection.','The server receives the last request bytes.',b?'The client aborts using RST.':'The client sends FIN.',b?'The connection is gone.':'The client can still receive bytes.',b?'The server can no longer send its response.':'The response uses the other direction.'],
       55:['The service issues a fresh challenge.','This session expects R2.','Check the response in this session.',b?'This reply is bound to R2.':'The saved reply was bound to R1.','Check the authenticated response and context.']
     };
     return record(opts,['Start','Record','Compare','Decide','Apply','Result'],[...prompts[n],summary],art);
@@ -861,7 +859,8 @@ function createStudio(kit){
   add([28],(_,b)=>demo.file(b));
   add([10],(_,b)=>demo.quic(b));
   add([9,12],cache);
-  add([16,19,55],conversation);
+  add([16,55],conversation);
+  add([19],(_,b)=>demo.close(b));
   add([35],traceroute);
   add([13],(_,b)=>streaming(b));
   add([14,18],bytes);

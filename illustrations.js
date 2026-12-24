@@ -54,56 +54,156 @@ function createIllustrations(kit,tools){
   }
 
   function bytes(inOrder){
-    const late=!inOrder;
-    const gap=late?4.17:1.5;
-    const art=label(380,29,'TCP counts bytes, starting here at 1000',26,ink,703)+
+    const gap=inOrder?1.32:4.15;
+    const art=label(380,29,'TCP numbers each byte',26,ink)+
       label(100,88,'Byte no.',20,muted,138)+label(100,151,'Buffer',21,ink)+
-      label(100,250,'App reads',21,ink,144)+each(5,i=>{
-        const x=231+109*i,t=i<2?.27:i<4?gap:2.29,read=late&&i>=2?4.6:t+.34;
+      label(100,250,'App data',21,ink,144)+each(5,i=>{
+        const x=231+109*i,t=i<2?.18:i<4?gap:2.21;
+        // This app reads HE first, then asks for the remaining three bytes.
+        const read=i<2?.74:inOrder?4.8:5.04;
         const tile=tag(0,0,'HELLO'[i],i<2?'purple':i<4?'green':'dark',85,54);
         return label(x,88,String(1000+i),21,ink)+round(x-43,124,86,54,'#a8bad32b',10,border)+
-          (late&&i>=2&&i<4?during(1.08,gap,tag(x,151,'?', 'red',85,54)):'')+
-          during(t,6,group(x,151,tile))+line('M'+x+' 180v39',border,2,'4 4')+
-          slide(tile,[[read-.28,x,151],[read,x,250],[6,x,250]]);
+          round(x-43,223,86,54,'none',10,border)+line('M'+x+' 180v39',border,2,'4 4')+
+          (!inOrder&&i>=2&&i<4?during(1.08,gap,tag(x,151,'?', 'red',85,54)):'')+
+          slide(tile,[[t,x,151],[read,x,151],[read+.39,x,250],[6,x,250]]);
       })+
-      events([[0,0],[.27,2],...(late?[[4.17,5]]:[[1.5,4],[2.29,5]])],i=>
+      events([[0,0],[.18,2],...(inOrder?[[gap,4],[2.21,5]]:[[gap,5]])],i=>
         (i<5?shape('M'+(231+109*i)+' 117l-10 -13h20Z',purple):'')+
         tag(380,311,'Next byte needed   →   ACK '+(1000+i),i===5?'green':'purple',414))+
-      rail(369,[[0,'H and E fill positions 1000 and 1001','gray'],[1.08,late?'Two bytes missing':'Both L bytes arrive next',late?'red':'green'],
-        [2.29,late?'O waits behind the gap':'O completes the word',late?'gold':'green'],
-        [4.17,late?'The gap closes → release LLO':'All five bytes arrived in order','green']]);
-    return record(['Out of order','In order'],['HE','LL','O','ACK','Release','Read'],[
-      'H and E occupy positions 1000 and 1001.',late?'Bytes 1002 and 1003 are still missing.':'Both L bytes follow E.',
-      late?'O arrives early at position 1004.':'O arrives at position 1004.',late?'ACK 1002 still asks for the first missing byte.':'ACK 1005 covers all five bytes.',
-      late?'The two L bytes fill the hole before O.':'All five bytes are available in order.',
-      late?'One ACK now covers both L bytes and O.':'The app reads HELLO in sequence.'
+      rail(369,[[0,'H and E fill positions 1000 and 1001','gray'],[.74,'First read → HE','purple'],
+        [1.32,inOrder?'Both L bytes arrive next':'Two bytes missing',inOrder?'green':'red'],
+        [2.21,inOrder?'O completes the word':'O waits behind the gap',inOrder?'green':'gold'],
+        [inOrder?4:gap,inOrder?'All five bytes arrived in order':'The gap closes → LLO is ready','green'],
+        [5.43,'Second read → LLO. The buffer is empty.','green']]);
+    return record(['Out of order','In order'],['HE','LL','O','ACK','Ready','Read'],[
+      'H and E arrive first. The app reads these two bytes.',inOrder?'Both L bytes follow E.':'Bytes 1002 and 1003 are still missing.',
+      inOrder?'O arrives at position 1004.':'O arrives early at position 1004.',inOrder?'ACK 1005 covers all five bytes.':'ACK 1002 still asks for the first missing byte.',
+      inOrder?'All five bytes are in order. The last three await a read.':'The two L bytes fill the gap. ACK advances to 1005.',
+      'The app reads LLO. Reading bytes does not advance the ACK.'
     ],art);
   }
 
   function handshake(lost){
-    const endpoint=(x,client)=>picture(client?'laptop':'server',x,84,119)+label(x,155,client?'Client':'Server',24)+
-      line('M'+x+' 179v104',border,4)+badge(x,313,client?[[0,'Closed','gray'],[.42,'SYN sent','purple'],[2.78,'Established','green']]:
-        [[0,'Listening','gray'],[1.33,'SYN received','purple'],...(lost?[]:[[4.46,'Established','green']])],176);
-    const signal=(i,from,to,start,end,signal,c)=>{
-      const y=71+i*105;
-      return during(start,6,label(380,y-27,signal,23,ink,375)+arrow(from,y,to+(to>from?-19:19),c))+
-        pulse([[start,from,y],[end,to+(to>from?-19:19),y]],c)+during(end,6,mark(to,y,!(lost&&i===2)));
+    const endpoint=(x,client)=>picture(client?'laptop':'server',x,78,107)+label(x,143,client?'Client':'Server',23)+
+      line('M'+x+' 165v113',border,4)+badge(x,311,client?[[0,'Closed','gray'],[.22,'SYN sent','purple'],[2.37,'Established','green']]:
+        [[0,'Listening','gray'],[1.18,'SYN received','purple'],[lost?5.47:4.26,'Established','green']],176);
+    const signal=(y,from,to,start,end,name,c,ok=true,until=6)=>{
+      const tip=to+(to>from?-19:19);
+      return during(start,until,label(380,y-27,name,23,ink,375)+arrow(from,y,tip,c))+
+        pulse([[start,from,y],[end,tip,y]],c)+during(end,until,mark(to,y,ok));
     };
+    const until=lost?4.12:6;
     const art=endpoint(115,true)+endpoint(645,false)+
-      signal(0,205,555,.42,1.33,'SYN   ·   Seq 10',purple)+
-      signal(1,612,148,1.64,2.78,'SYN + ACK   ·   Seq 50, ACK 11',teal)+
-      signal(2,115,lost?460:645,3.22,lost?3.96:4.46,'ACK   ·   Seq 11, ACK 51',lost?coral:purple)+
-      (lost?during(3.96,6,line('M478 281H633',border,3,'6 7')):'')+
-      rail(372,[[0,'Each SYN uses one sequence number','gray'],[1.33,'Client SYN 10 → server expects 11','purple'],
-        [2.78,'Server SYN 50 → client expects 51','green'],[3.96,lost?'Final ACK lost → server still waits':'The ACK confirms the server’s SYN',lost?'red':'purple'],
-        [4.92,lost?'On timeout the server retries SYN + ACK':'Both sides agree on the next bytes',lost?'gold':'green']]);
-    return record(['ACK arrives','ACK lost'],['SYN','Receive','SYN-ACK','ACK','Server','Outcome'],[
+      signal(62,205,555,.22,1.18,'SYN   ·   Seq 10',purple,true,until)+
+      signal(164,612,148,1.49,2.37,'SYN + ACK   ·   Seq 50, ACK 11',teal,true,until)+
+      signal(260,115,lost?460:645,3.1,lost?3.73:4.26,'ACK   ·   Seq 11, ACK 51',lost?coral:purple,!lost,until)+
+      (lost?during(3.73,until,line('M478 260H633',border,3,'6 7'))+
+        during(until,6,tag(380,55,'Timeout after lost ACK','gold',316,46))+
+        signal(164,612,148,4.21,4.85,'Retry   ·   Seq 50, ACK 11',teal)+
+        signal(260,115,645,4.92,5.47,'ACK again   ·   Seq 11, ACK 51',purple):'')+
+      rail(372,[[0,'Each SYN uses one sequence number','gray'],[1.18,'Client SYN 10 → server expects 11','purple'],
+        [2.37,'Server SYN 50 → client expects 51','green'],...(lost?[
+          [3.73,'Final ACK lost → server still waits','red'],[4.12,'On timeout the server retries SYN + ACK','gold'],
+          [4.92,'The client repeats ACK 51','purple'],[5.47,'The new ACK reaches the server','green']]:
+          [[3.1,'The ACK confirms the server’s SYN','purple'],[4.26,'Both sides agree on the next bytes','green']])]);
+    return record(['ACK arrives','ACK lost'],['SYN','Receive','SYN-ACK','ACK',lost?'Retry':'Server','Open'],[
       'The client chooses sequence number 10.','The server expects 11 and chooses 50.',
-      'ACK 11 confirms the client’s SYN.','The client sends ACK 51 for the server’s SYN.',
-      lost?'The last ACK never reaches the server.':'The server receives ACK 51.',
-      lost?'The server can retry its SYN + ACK on timeout.':'Both endpoints have entered ESTABLISHED.'
+      'ACK 11 confirms the client’s SYN.',lost?'ACK 51 is lost. Only the client is established.':'The client sends ACK 51 for the server’s SYN.',
+      lost?'No data follows. On timeout the server retries SYN + ACK.':'The server receives ACK 51.',
+      lost?'The client repeats ACK 51. Both sides are now established.':'Both endpoints have entered ESTABLISHED.'
     ],art);
   }
+
+  function close(abort){
+    const state=(x,client)=>picture(client?'laptop':'server',x,83,117)+label(x,158,client?'Client':'Server',24)+
+      badge(x,300,[[0,'Established','green'],[client?1.2:2.21,abort?'Closed':client?'FIN-WAIT-1':'CLOSE-WAIT',abort?'red':'gold'],
+        ...(!abort&&client?[[3.38,'FIN-WAIT-2','purple']]:[])],185);
+    const art=state(112,true)+state(648,false)+
+      label(380,38,'Last request bytes',22)+arrow(194,68,566,purple)+pulse([[.08,194,68],[.91,566,68]])+
+      during(1.2,6,tag(380,115,abort?'RST · abort':'FIN · done sending',abort?'red':'gold',255)+
+        arrow(201,149,559,abort?coral:purple))+pulse([[1.2,201,149],[2.21,559,149]],abort?coral:purple)+
+      (abort?during(2.21,6,line('M128 229H632',border,3,'5 7')+mark(380,229,false)+
+          tag(380,300,'No reply possible','red',239)):
+        during(2.58,6,label(380,191,'ACK of FIN',22)+arrow(630,216,130,teal))+
+        pulse([[2.58,630,216],[3.38,130,216]],teal)+
+        during(4,6,tag(380,300,'Reply bytes','green',208)+arrow(630,260,130,teal))+
+        pulse([[4,630,260],[5.32,130,260]],teal))+
+      rail(367,[[0,'Both ends can send and receive','gray'],[1.2,abort?'Client resets the connection':'Client finishes sending',abort?'red':'purple'],
+        [2.21,abort?'Server accepts the reset':'Server sees the end of the request',abort?'red':'gold'],
+        [3.38,abort?'Both directions are closed':'Server can still send data',abort?'red':'green'],
+        [5.32,abort?'A reply would need a new connection':'Client reads the server’s reply',abort?'red':'green']]);
+    return record(['Half-close','Abort'],['Request',abort?'Reset':'FIN','Server',abort?'Closed':'ACK','Reply','Result'],[
+      'The client sends its last request bytes.',abort?'The client aborts with RST.':'The client sends FIN to end its byte stream.',
+      abort?'The server accepts the reset.':'The server receives FIN and acknowledges it.',
+      abort?'Both ends discard the connection state.':'The ACK confirms the client’s FIN.',
+      abort?'The server cannot send a reply on this connection.':'The server sends its reply in the open direction.',
+      abort?'A reset ends the whole connection.':'FIN closes one sending direction only.'
+    ],art);
+  }
+
+  function recovery(clean){
+    // Classic Reno, no limited transmit or new data. Initial ACK = 1000.
+    const art=label(380,30,'TCP Reno   ·   four 1,000-byte segments',25)+
+      label(96,89,'First byte',20,muted)+label(96,154,'Receiver',21)+label(96,224,'ACK sent',20)+
+      each(4,i=>{
+        const x=234+i*136,seq=1000*(i+1),at=.88+i*.69;
+        const missing=!clean&&i===0;
+        return label(x,89,seq,22)+round(x-60,128,120,52,'#a8bad32b',10,border)+
+          during(at,clean?6:4.21,tag(x,154,missing?'Lost':clean?'In order':'Buffered',missing?'red':clean?'green':'purple',120,52))+
+          (clean?'':during(4.21,6,tag(x,154,missing?'Repaired':'In order','green',120,52)))+
+          (missing?'':during(at+.1,clean?6:4.21,tag(x,224,clean?seq+1000:1000,clean?'green':'gold',118,43)));
+      })+
+      (clean?pulse([[.86,234,113],[2.95,642,113]],teal):
+        pulse([[3.48,642,258],[3.91,234,258],[4.21,234,182]],purple)+
+        during(4.32,6,tag(438,224,'5000   ·   All 4,000 bytes received','green',522,43)))+
+      label(111,305,'Window',21)+
+      events(clean?[[0,4],[5.14,5]]:[[0,4],[3.35,5],[4.85,2]],size=>
+        each(5,i=>round(181+i*65,285,57,40,i<size?purple:'#a8bad32b',7,border))+
+        label(617,305,size+' segments',21,ink,193))+
+      rail(368,[[0,'Receiver expects byte 1000','gray'],
+        ...(clean?[[.88,'The first 1,000 bytes arrive','green'],[1.57,'ACK advances with each arrival','green'],
+          [3.1,'ACK 5000 covers all four segments','green'],[5.14,'Growth ≈ 1 segment per round','purple']]:
+          [[.88,'The first segment is lost','red'],[1.67,'ACK 1000   ·   first duplicate','gold'],[2.36,'ACK 1000   ·   second duplicate','gold'],
+          [3.35,'3 duplicate ACKs → fast retransmit','purple'],[4.32,'ACK 5000 covers all four segments','green'],[4.85,'After recovery → 4 ÷ 2 = 2 segments','green']])]);
+    return record(['Loss','No loss'],['Start','First','ACKs',clean?'Confirm':'Retry',clean?'Round':'Fill','Window'],[
+      'The last ACK was 1000. Four full segments are in flight.',
+      clean?'Bytes 1000–1999 arrive. The receiver sends ACK 2000.':'Bytes 1000–1999 go missing.',
+      clean?'Each arrival moves the cumulative ACK forward.':'Each later segment triggers another ACK 1000.',
+      clean?'ACK 5000 covers all four segments.':'Three duplicate ACKs trigger a retry. The window temporarily rises to five.',
+      clean?'The sender completes one round without a loss.':'The retry fills the gap. ACK 5000 returns to the sender.',
+      clean?'In congestion avoidance, the window can grow by about one segment per round.':'ACK 5000 ends recovery. The window settles at two segments.'
+    ],art);
+  }
+
+  function feedback(clear){
+    const path=(y,reverse,c)=>arrow(reverse?651:109,y,reverse?109:651,c)+
+      pulse(reverse?[[2.48,651,y],[3.42,109,y]]:[[4.32,109,y],[5.28,651,y]],c);
+    const art=each(3,i=>{
+      const x=[108,380,652][i];
+      return picture(['laptop','router','server'][i],x,69,115)+label(x,138,['Sender','Router','Receiver'][i],22);
+    })+
+      label(237,51,'ECT(0) · 10',21,ink,142)+arrow(173,78,306,purple)+pulse([[.08,173,78],[.93,306,78]])+
+      during(1.06,6,label(521,51,clear?'ECT(0) · 10':'CE · 11',21,ink,138)+arrow(454,78,583,clear?teal:coral))+
+      pulse([[1.06,454,78],[1.98,583,78]],clear?teal:coral)+
+      during(2.48,6,label(380,177,clear?'ACK   ·   ECE = 0':'ACK   ·   ECE = 1',22)+path(202,true,clear?teal:coral))+
+      during(4.32,6,label(380,239,clear?'Next data   ·   CWR = 0':'Next data   ·   CWR = 1',22)+path(264,false,purple))+
+      badge(161,310,[[0,'Window · 8 segments','purple'],[3.42,clear?'No reduction':'Window · 4 segments',clear?'green':'gold']],270)+
+      badge(599,310,[[0,'ECN enabled','gray'],[1.98,clear?'Unmarked data':'Echo CE in ACKs',clear?'green':'gold'],
+        [5.28,clear?'No mark to echo':'Stop echoing CE','green']],270)+
+      rail(368,[[0,'Classic ECN   ·   inspect the two IP bits','gray'],[1.06,clear?'Router leaves 10 unchanged':'Router changes 10 to 11','purple'],
+        [1.98,'The data arrives intact','green'],[2.48,clear?'Ordinary ACK':'Receiver sets ECE in TCP','gold'],
+        [3.42,clear?'No ECN signal to act on':'Sender halves its window here','purple'],
+        [4.32,clear?'No reduction to report':'CWR reports the reduction','green']]);
+    return record(['Marked','Unmarked'],['ECT','Router','Echo','Sender','CWR','Result'],[
+      'The sender uses IP bits 10 to allow congestion marking.',
+      clear?'The router forwards the packet unchanged.':'The router sets CE (11) and forwards the packet.',
+      clear?'The receiver acknowledges the data without ECE.':'The receiver sets ECE on the ACK to report congestion.',
+      clear?'The sender sees no ECN signal.':'This sender reduces its window from eight segments to four.',
+      clear?'The next data segment carries no CWR signal.':'The sender sets CWR on the next new data segment.',
+      clear?'Neither endpoint needs to signal congestion.':'On receiving CWR, the receiver stops echoing this mark.'
+    ],art);
+  }
+
 
   function nat(b){
     const i=+b,port='4000'+(i+1),ip='10.0.0.'+(i+7),y=138+131*i;
@@ -488,5 +588,5 @@ function createIllustrations(kit,tools){
       b?'The staff server gets a copy. The printer does not.':'The printer gets a copy. The staff server does not.'
     ],art);
   }
-  return {quic,multiplex,translate,teams,delay,queue,playback,file,connections,dispatch,arp,journey,nat,vlan,bytes,handshake};
+  return {quic,multiplex,translate,teams,delay,queue,playback,file,connections,dispatch,arp,journey,nat,vlan,bytes,handshake,close,recovery,feedback};
 }

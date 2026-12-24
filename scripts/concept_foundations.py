@@ -105,12 +105,12 @@ FOUNDATIONS = {
         ),
         'congestion': (
             'Flow control protects the receiver’s buffer. Congestion control limits how much data the sender puts into the network.',
-            'The sender uses the smaller of the receive window (rwnd) and congestion window (cwnd). Subtract bytes in flight to find room for new data.',
-            'The limit is 20 KB with 12 KB in flight. How much more can you send? Which window limits a clear path?'
+            'TCP Reno retries after three duplicate ACKs. Here, half the four segments in flight gives a target of two. Reno temporarily adds one per duplicate ACK, allowing five during recovery.',
+            'Take the smaller of the receive window and congestion window. Subtract the 12 KB in flight. How much more can you send?'
         ),
         'evolution': (
             'Explicit Congestion Notification (ECN) lets a router warn of congestion by marking a packet it still forwards.',
-            'With classic TCP ECN, the receiver echoes the mark in an ACK. The sender reduces its congestion window. This example halves it.',
+            'A router sets CE on a packet. The receiver echoes it with ECE. The sender reduces its window and sets CWR on the next new data segment.',
             'Eight segments fit and three are in flight. How many more fit with and without an ECN mark?'
         ),
     },

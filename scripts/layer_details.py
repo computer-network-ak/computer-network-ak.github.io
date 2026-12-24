@@ -71,7 +71,7 @@ LAYER_DETAILS = {
  ('Why the advertised Wi-Fi rate is not download speed', 'The PHY rate describes a selected signaling mode, not useful application throughput. Preambles, MAC headers, security overhead, interframe spacing, contention, acknowledgments, and retries consume airtime. Channel width, modulation/coding, spatial streams, and signal conditions affect the rate. Aggregation amortizes overhead; slow or repeatedly retried transmissions occupy airtime that others cannot use simultaneously.'),
  ('Why a Wi-Fi ACK is not a TCP ACK', 'A Wi-Fi acknowledgment confirms a local wireless reception under that link protocol; a TCP ACK concerns end-to-end byte receipt. Local retries can hide some radio loss from TCP, while also increasing delay. Neither acknowledgment establishes that a server committed an application transaction. Roaming between access points and changing an IP subnet are also different events.')],
  'example': ('A payload-only airtime lower bound', 'Sending 1500 bytes at a constant 54 Mb/s takes 1500 × 8 / 54,000,000 ≈ 222 μs for those bits alone. Real airtime is longer because PHY framing, MAC overhead, contention, and feedback must be included. Do not compute a reliable download rate by treating 54 Mb/s as pure application data.'),
- 'sources': [('IEEE 802.11 standards','https://www.ieee802.org/11/'),('Cisco wireless protocol guide','https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/config-guide/b_cg810.pdf')]
+ 'sources': [('IEEE 802.11 standards','https://www.ieee802.org/11/'),('Cisco wireless controller guide','https://www.cisco.com/c/en/us/td/docs/wireless/controller/8-10/config-guide/b_cg810.html')]
 },
 8: {
  'title': 'Presentation and session functions: TLS records and state',

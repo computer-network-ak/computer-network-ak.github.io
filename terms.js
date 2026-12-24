@@ -50,6 +50,11 @@ const networkTerms=(()=>{
     ['TTL|time to live','In DNS, TTL sets the normal cache lifetime in seconds. In IPv4, routers reduce the packet’s TTL as it travels to limit forwarding loops.'],
     ['DHCP','The Dynamic Host Configuration Protocol can lease a device an IPv4 address and supply other settings, such as a gateway and DNS resolver.'],
     ['SYN','A TCP flag used to synchronize sequence numbers. A SYN with sequence number 10 uses one position, so the next number is 11.'],
+    ['duplicate ACK|duplicate ACKs','An acknowledgment that repeats the same next byte number while data is outstanding. Later segments arriving ahead of a gap can trigger these repeats.'],
+    ['TCP Reno','A TCP congestion control algorithm. After three duplicate ACKs it retries the missing segment and enters fast recovery.'],
+    ['CE','Congestion Experienced. A router can set the two ECN bits in an eligible IP packet to 11 to warn of congestion.'],
+    ['ECE','ECN Echo. In classic TCP ECN, the receiver uses this flag in acknowledgments to tell the sender about congestion.'],
+    ['CWR','Congestion Window Reduced. In classic TCP ECN, this flag tells the receiver that the sender has acted on its warning.'],
     ['ECN','Explicit Congestion Notification lets a router signal congestion by marking a packet that supports it. The packet can still arrive intact.'],
     ['VLAN|VLANs','A virtual LAN separates traffic into distinct local networks on shared switches. A broadcast stays inside its VLAN.'],
     ['BGP','The Border Gateway Protocol exchanges reachability information between routing systems. A network can use policy to choose which routes to prefer.'],
@@ -113,7 +118,9 @@ const networkTerms=(()=>{
         for(const result of node.data.matchAll(match)){
           const word=result[0],base=lookup.get(word.toLowerCase());
           const entry=slug==='streaming'&&base.term==='segment'?videoSegment:base;
-          if(seen.has(entry.term)||seen.size>=2)continue;
+          // Keep the three related ECN signals discoverable together.
+          const signal=slug==='evolution'&&['CE','ECE','CWR'].includes(entry.term);
+          if(seen.has(entry.term)||(!signal&&seen.size>=2))continue;
           seen.add(entry.term);
           const button=document.createElement('button');
           button.className='word-help';
