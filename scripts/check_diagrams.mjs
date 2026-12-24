@@ -6,7 +6,7 @@ const site = new URL(existsSync(new URL('../dist/index.html',import.meta.url))?'
 const asset = name => readFileSync(new URL(name,site),'utf8');
 for(const [,file] of asset('index.html').matchAll(/<script src="([^.]+\.js)/g))new Script(asset(file),{filename:file});
 const {lessons,diagram,lookup} = runInNewContext(
-  asset('lessons.js')+'\n'+asset('illustrations.js')+'\n'+asset('studio.js')+'\n'+asset('cutaways.js')+'\n'+asset('mechanisms.js')+'\n'+asset('diagrams.js')+'\n({ lessons: courseLessons, diagram: networkDiagram, lookup: cutaways.lookup })'
+  asset('lessons.js')+'\n'+asset('illustrations.js')+'\n'+asset('neighborhood.js')+'\n'+asset('studio.js')+'\n'+asset('cutaways.js')+'\n'+asset('mechanisms.js')+'\n'+asset('diagrams.js')+'\n({ lessons: courseLessons, diagram: networkDiagram, lookup: cutaways.lookup })'
 );
 let count=0, live=0;
 function validateTimeline(svg,route){
@@ -59,6 +59,11 @@ function checkAssets(svg, route) {
   }
 }
 checkAssets(remote,'website');
+assert(home.includes('Print buffer') && home.includes('paperSlot') && home.includes('Printed'));
+assert(remote.includes('Page loaded') && !remote.includes('Print buffer'));
+const call=diagram.render(lessons[0],3,false,false,true);
+assert(call.includes('Waiting to send') && call.includes('Transmission order') && call.includes('Audio'));
+
 const localOffline = diagram.render(lessons[0],0,false,true);
 const webOffline = diagram.render(lessons[0],0,true,true);
 assert(localOffline.includes('Local Wi-Fi works') && localOffline.includes('Explore Printer'));
@@ -234,6 +239,30 @@ for(const l of lessons) {
     assert.equal(answerButtons[right].className,'right',question);
   }
 }
+// Visiting steps out of order must not fill the intervening checklist items.
+const elements = {};
+const visits = new Map();
+const checklist=runInNewContext(tutorial.slice(tutorial.indexOf('  function studyTools('),tutorial.indexOf('  function render() {'))+
+  '\n((l,k,reset)=>{lesson=l;position=k;steps=lesson.captions;studyTools(false,reset)})',{
+    key:l=>l.chapter+'-'+l.slug, icon:()=>'',url:(l,k)=>l.slug+'/'+k,
+    read:id=>visits.get(id),save:(id,value)=>visits.set(id,value),
+    $:id=>elements[id]??={setAttribute(){}}
+  });
+checklist(lessons[1],0,true);
+assert.equal(elements['view-count'].textContent,'1/3');
+assert(elements.quiz.hidden && !elements.goals.hidden);
+elements['show-check'].onclick();
+checklist(lessons[1],0,false);
+assert(!elements.quiz.hidden && elements.goals.hidden);
+checklist(lessons[1],2,true);
+assert.equal(elements['view-count'].textContent,'2/3');
+assert(!elements.quiz.hidden);
+elements['show-goals'].onclick();
+assert(elements.quiz.hidden && !elements.goals.hidden);
+checklist(lessons[2],1,true);
+assert.equal(elements['view-count'].textContent,'1/3');
+checklist(lessons[1],1,true);
+assert.equal(elements['view-count'].textContent,'3/3');
 const bankText=asset('critical-questions.js');
 const bank=runInNewContext(bankText.slice(bankText.indexOf('const BANK'),bankText.indexOf('const escapeId'))+'\nBANK');
 for(let n=1;n<=8;n++){

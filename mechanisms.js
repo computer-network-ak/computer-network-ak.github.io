@@ -3,9 +3,9 @@ const mechanisms = (() => {
   'use strict';
   const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
   const ink='var(--ink)', muted='var(--muted)',line='var(--line)',paper='var(--card)';
-  const purple='#6552d9',green='#07836f',red='#c63653',gray='#8895ae';
+  const purple='#b2572c',green='#07836f',red='#c63653',gray='#8895ae';
   const colors={
-    p:['#e7e2ff','#4934b1'],g:['#cff5e8','#00654e'],r:['#ffe0e6','#a32140'],
+    p:['#ffdfc9','#823515'],g:['#cff5e8','#00654e'],r:['#ffe0e6','#a32140'],
     b:['#d7ebff','#15518f'],o:['#ffebc6','#854603'],s:['#e9edf5','#485878'],
     w:[paper,ink],d:['#232947','#fff']
   };
@@ -17,7 +17,7 @@ const mechanisms = (() => {
     const unit=[...String(s)].reduce((w,a)=>w+(' il.,:!|'.includes(a) ? .32 : 'MW@%→✓×'.includes(a) ? .94 : .615),0);
     return `<text x="${x}" y="${y}" dy=".34em" text-anchor="middle" font-size="${Math.min(size,max/Math.max(1,unit))}" font-weight="${weight}" fill="${c}">${esc(s)}</text>`;
   };
-  const image=(kind,x,y,w)=>`<image href="art/${kind}.webp" x="${x-w/2}" y="${y-w*.45}" width="${w}" height="${w*.9}"/>`;
+  const image=cutaways.picture;
   function box(x,y,w,h,s,t='w',focus=false,size=22) {
     const [bg,fg]=colors[t];
     return rect(x-w/2,y-h/2,w,h,bg,10,focus?purple:t==='w'?line:'none',focus?3:1.5)+text(x,y,s,size,fg,w-13);

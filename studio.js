@@ -6,16 +6,15 @@ function createStudio(kit){
   const violet='var(--brand,#6046ca)',green='var(--ok,#007863)',red='var(--bad,#b3314f)';
   const events=(points,draw)=>changes(points.map(([t,...args])=>[t,draw(...args)]));
   const tag=(x,y,s,c='gray',w=0,h=38)=>{
-    const [bg,fg]=({gray:['#edf0f9','#394460'],purple:['#e7e0ff','#4a2caf'],green:['#d1f6e9','#006449'],red:['#ffe1e6','#a82243'],gold:['#ffedc5','#854406'],dark:[navy,'#fff']})[c];
+    const [bg,fg]=({gray:['#edf0f9','#394460'],purple:['#ffdcc1','#853b1c'],green:['#d1f6e9','#006449'],red:['#ffe1e6','#a82243'],gold:['#ffedc5','#854406'],dark:[navy,'#fff']})[c];
     w=w||Math.max(64,s.length*12+32);
     return round(x-w/2,y-h/2,w,h,bg,h*.32)+label(x,y,s,22,fg,w-14);
   };
-  const picture=(kind,x,y,w)=>`<image href="art/${kind}.webp" x="${x-w/2}" y="${y-w*.45}" width="${w}" height="${w*.9}"/>`;
   const oval=(x,y,rx,ry,c)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}"/>`;
-  function platform(x,y,w,c='#9174ec'){
+  function platform(x,y,w,c='#d99069'){
     const a=w/2,b=w*.145;
-    return oval(x,y+17,a+3,b+4,'#25347c11')+oval(x,y+14,a,b,c)+oval(x,y+9,a,b,'#98a4c4')+
-      oval(x,y+4,a,b,'#d4dcef')+oval(x,y,a,b,'#fafbff')+oval(x,y-1,a-7,b-4,'#edf1fd')+
+    return oval(x,y+17,a+3,b+4,'#25347c11')+oval(x,y+14,a,b,c)+oval(x,y+9,a,b,'#bd9074')+
+      oval(x,y+4,a,b,'#e9cdb5')+oval(x,y,a,b,'#fffbf3')+oval(x,y-1,a-7,b-4,'#f7e8d9')+
       oval(x,y+2,a*.79,b*.65,'#50679a1a');
   }
   function device(kind,x,y,w,name,description){
@@ -53,82 +52,7 @@ function createStudio(kit){
     return part<0?mountain:`<svg x="${40*part}" y="0" width="40" height="75" viewBox="${40*part} 0 40 75" overflow="hidden">${mountain}</svg>`;
   }
   const enlarged=(x,y,scale,body)=>`<g transform="translate(${x} ${y}) scale(${scale})">${body}</g>`;
-  function laptopScreen(web,failed){
-    const stripes=each(3,i=>during(.88*i,.88*i+.8,round(i*40+1,1,38,73,'#ffffff26',1,'#fff',2)));
-    const page=round(0,0,120,75,'#fbfdff',0)+round(0,0,120,11,'#d8def7',0)+
-      each(3,i=>dot(6+i*6,5,2,['#ff8195','#ffb045','#2dc198'][i]))+round(28,3,76,5,'white',2);
-    const loaded=enlarged(5,20,.63,snapshot())+each(5,i=>round(85,21+i*9,i===4?17:29,4,i?'#bac8df':purple,2));
-    const unavailable=dot(60,41,20,coral)+line('M53 34l14 14m0-14L53 48','white',5);
-    const connection=
-      round(11,39,98,6,'#c9cff0',3)+slide(dot(0,0,5,purple),[[0,13,42],[5,106,42]]);
-    return '<g transform="matrix(1.086 .202 0 1.06 96 155)">'+(web?page+changes([[0,connection],[failed?1.85:5.12,failed?unavailable:loaded]]):
-      snapshot()+during(0,2.7,line('M40 0V75M80 0V75','white',2,'4 3'))+stripes)+'</g>';
-  }
-  function home(web,offline){
-    const failed=web&&offline;
-    const coords=[[162,162],[162,93],[281,93],[478,93],[602,93],[602,156]];
-    const path='M162 162V93H281',last='M478 93H602V156';
-    const callout=(x,y,title)=>round(x-85,y-20,170,40,paper,15,'var(--line)',1.6)+label(x,y,title,23,ink,155);
-    const printer=group(611,266,
-      shape('M-92 -19 -69 -65 106 -65 85 -19Z','#99a2c4')+
-      round(-99,-20,189,70,'url(#shell)',6,'#c0c9e1')+shape('M90 -20 107 -65V12L90 50Z','#7887ae')+
-      round(-99,-26,191,37,'url(#chip)',9)+shape('M-98 -24 -77 -67H105L91 -24Z','#b4abff')+
-      line('M-59 -56H71',navy,7)+each(4,i=>line('M-89 '+(21+i*6)+'h9','#96a2c1',2))+round(-73,20,145,29,navy,5)+dot(67,-8,6,'#85efcb')+dot(48,-8,4,'#ffe5a9')+round(-84,-17,82,19,navy,5)+each(3,i=>round(-78+i*24,-12,20,9,'#566182',2)+during(2.48+i*.88,6,round(-78+i*24,-12,20,9,'#82f7d2',2)))+
-      '<defs><clipPath id="paperSlot"><rect x="-67" y="-148" width="148" height="92"/></clipPath></defs><g clip-path="url(#paperSlot)">'+
-        slide(round(-65,-84,136,88,'white',4,'#91a3c6',1.2)+group(-57,-78,snapshot()),[[4.55,0,30],[5.41,0,-57],[6,0,-57]])+'</g>' +
-      shape('M-61 36H55L37 57H-79Z','#657197'));
-    const layer=trace(path,.08,web?1.32:2.74)+trace(last,web?1.83:1.5,web?2.85:4.24,failed?coral:teal)+
-      (web&&!failed?during(3.25,4.21,line(last,teal,4,'9 7'))+during(4.3,5.12,line(path,teal,4,'9 7')):'')+
-      events(web&&!failed?[[0,false],[3.25,true]]:[[0,false]],reply=>{
-        const c=reply?teal:purple;
-        return shape(reply?'M185 93l15 -10v20Z':'M267 93l-15 -10v20Z',c)+
-          (failed?'':shape(reply?'M489 93l15 -10v20Z':'M583 93l-15 -10v20Z',web?c:teal));
-      })+
-      inspect('Laptop','The laptop prepares a print job or asks for a web page.',
-        platform(145,304,242)+picture('laptop',145,224,222)+laptopScreen(web,failed)+callout(145,377,'Laptop'))+
-      inspect('Router','The access point bridges local traffic. Remote traffic uses the gateway and the provider link.',
-        platform(380,161,195,'#fcaf57')+picture('router',380,94,185)+callout(380,218,'Wi-Fi router'))+
-      inspect(web?'Server':'Printer',web?'A server must be reachable across the internet.':'The printer buffers the job and reconstructs the picture.',
-        platform(612,304,234,'#16b39b')+(web?picture('server',612,226,206):printer)+callout(612,377,web?'Web server':'Printer'))+
-      (web?tag(134,36,'Home Wi-Fi','purple',190):tag(134,36,'Split into 3 parts','purple',213))+
-      (web?tag(613,36,offline?'ISP offline':'Via ISP',failed?no:yes,177):
-        badge(613,36,[[0,offline?'Local Wi-Fi works':'Local Wi-Fi',yes],[2.48,'Collect parts','purple'],[4.24,'Reassemble',yes],[4.78,'Print photo',yes]],205));
-    const job=group(380,310,round(-102,-64,204,142,navy,17)+
-      label(0,-42,'Printer buffer',20,'#f5f6ff')+each(3,i=>round(-60+i*40,-23,38,75,'#505a7b',4))+
-      each(3,i=>during(2.48+i*.88,6,group(-60,-23,snapshot(i))))+
-      events([[0,0],[2.48,1],[3.36,2],[4.24,3],[5.41,4]],n=>label(0,63,n===4?'Printed ✓':n===3?'Ready to print':n+' of 3 received',18,n>=3?'#81ffd6':'white')))+
-      each(3,i=>{
-        const t=i*.88;
-        const part=round(-24,-29,48,61,'white',5,'#737fc2',1.5)+
-          `<g transform="translate(-16 -23) scale(.8 .65) translate(${-40*i} 0)">${snapshot(i)}</g>`+
-          dot(16,-22,13,purple)+label(16,-22,i+1,16,'#fff');
-        return slide(part,[[t+.08,...coords[0]],[t+.45,...coords[1]],[t+.98,...coords[2]]])+
-          slide(part,[[t+1.5,...coords[3]],[t+2.06,...coords[4]],[t+2.47,...coords[5]]]);
-      });
-    const page=round(-91,-26,182,76,'#fff',6)+
-      '<g transform="translate(-85 -17) scale(.8 .78)">'+snapshot()+'</g>'+
-      round(20,-15,58,9,'#6654dc',4)+each(3,i=>round(20,4+13*i,56-i*7,5,'#c5cbe1',2));
-    const browser=group(380,318,round(-106,-72,212,137,'url(#screen)',15)+
-      each(3,i=>dot(-87+i*13,-51,4,['#ff9ca8','#ffdc93','#7befd6'][i]))+
-      label(22,-52,'Browser',19,'#e4e7fb')+
-      events(failed?[[0,'Requesting'],[1.84,'Offline']]:[[0,'Requesting'],[2.81,'Waiting'],[5.12,'Page']],status=>
-        status==='Page'?page:round(-91,-26,182,76,'#38445f',7)+
-        label(0,10,status,23,status==='Offline'?'#ffbcc7':'#b7ebff')));
-    const webFlow=slide(tag(0,0,'GET','purple',74),[[.1,...coords[0]],[.62,...coords[1]],[1.32,...coords[2]]])+
-      (failed?during(1.84,6,dot(548,93,23,coral)+label(548,92,'×',32,'white')):
-        slide(tag(0,0,'GET','purple',74),[[1.83,...coords[3]],[2.45,...coords[4]],[2.85,...coords[5]]])+
-        slide(tag(0,0,'200 OK','green',99),[[3.25,...coords[5]],[3.68,...coords[4]],[4.21,...coords[3]]])+
-        slide(tag(0,0,'200 OK','green',99),[[4.3,...coords[2]],[4.76,...coords[1]],[5.12,...coords[0]]]))+browser;
-    return record(['Live view','Inside'],web?failed?['Request','Route','Stop','Server','Timeout','Try print']:['Request','Route','Forward','Reply','Return','Display']:['Split','Relay','Buffer','Collect','Assemble','Print'],
-      web?['The browser sends an HTTP GET request over Wi-Fi.','The gateway sees a destination outside the LAN.',
-        failed?'The provider link is down. The request stops.':'The provider forwards the request toward the server.',
-        failed?'The remote server receives no request.':'The server finds the page and returns 200 OK.',
-        failed?'There is no page to return.':'The response crosses the gateway back to Wi-Fi.',
-        failed?'Try printing locally with the internet still off.':'The browser receives the page and displays it.']:
-      ['The laptop splits the photo into three parts.',offline?'Local Wi-Fi works even without an internet link.':'The access point relays each part over local Wi-Fi.',
-        'The printer stores the first part in its buffer.','Two parts are ready. The right side is still missing.',
-        'All three parts fit together to form the picture.','The photo prints without using the internet.'],layer+(web?webFlow:job));
-  }
+  const {home,sharing,picture}=createNeighborhood(kit,{snapshot,enlarged,events});
   // Time and capacity. Each block has a measurable size or duration.
   function capacity(b){
     const first=b?12:100,second=50;
@@ -302,31 +226,6 @@ function createStudio(kit){
       'Two consecutive ones repeat the same signal pattern.',
       light?'The intensity falls again for zero.':'The phase reverses for zero.',
       'The receiver reconstructs the six bits 101100.'
-    ],art);
-  }
-  function sharing(call){
-    const order=call?[0,-1,1,-1,2]:[0,1,2],width=650/order.length;
-    const photo=enlarged(35,75,1.64,snapshot()+line('M40 0V75M80 0V75','white',2,'3 4'));
-    const voice=each(9,i=>line('M'+(-28+7*i)+' -'+[5,10,20,8,16,25,9,13,5][i]+'v'+[10,20,40,16,32,50,18,26,10][i],'#067b68',4));
-    const art=label(133,35,'Original · 3,000 B',23)+photo+
-      line('M255 135H318m-13 -12 13 12-13 12',purple,5)+label(528,35,'Three photo payloads',23)+
-      each(3,i=>group(395+i*134,134,round(-58,-70,116,142,'url(#deck)',12,'#c4cfe7',1.6)+
-        enlarged(-26-i*52,-57,1.3,snapshot(i))+label(0,54,'1,000 B',18,navy)+
-        during(1,6,dot(36,-48,17,purple)+label(36,-48,i+1,19,'white'))))+
-      label(380,245,'Transmission order   →',21,muted)+
-      order.map((part,i)=>{
-        const x=55+width*(i+.5),start=1+i*4/order.length;
-        return group(x,317,round(5-width/2,-48,width-10,96,'#8598cf16',12,'#a7b4dc',1.4)+
-          during(start,6,round(5-width/2,-48,width-10,96,part<0?'#d0f8e9':'#e9e6ff',12)+
-            (part<0?group(0,-12,voice):enlarged(-12-part*24,-38,.6,snapshot(part)))+
-            label(0,26,part<0?'Audio':'Photo '+(part+1),20,part<0?'#006859':'#5031ad')));
-      }).join('')+cursor(373,order.map((_,i)=>[1+i*4/order.length,55+width*(i+.5)]));
-    return record(['Photo only','Add a call'],['Photo','Split','Start','Share','Finish','Order'],[
-      'The photo contains 3,000 bytes in this model.','Three packets carry 1,000 photo bytes each.',
-      call?'Audio can take a turn after photo packet 1.':'The second packet follows the first.',
-      call?'The next photo packet uses the same link.':'The remaining photo data follows.',
-      call?'The last photo part follows the second audio packet.':'The three parts can now be reassembled.',
-      call?'Audio gets two turns before the photo finishes.':'All three transmissions carry the photo.'
     ],art);
   }
   function encapsulation(n,b){
@@ -973,5 +872,5 @@ function createStudio(kit){
   add([39,48,51],airtime);
   add([49,52,53,54],gates);
   add([45,46,50],radio);
-  return {demo,home,resource,httpMessage,internetRoute,physical,sharing,pressure,routeCost,example:(n,b)=>examples.get(n)?.(n,b)};
+  return {demo,picture,home,resource,httpMessage,internetRoute,physical,sharing,pressure,routeCost,example:(n,b)=>examples.get(n)?.(n,b)};
 }

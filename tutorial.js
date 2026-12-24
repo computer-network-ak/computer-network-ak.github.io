@@ -87,7 +87,7 @@
   const panel=$('panel'), drawer=matchMedia('(max-width: 1100px), (max-height: 580px)');
   const lessonsFor = i=>courseLessons.filter(l=>l.chapter===i+1);
   const total=courseLessons.length;
-  $('count').textContent=total+' lessons ↗';
+  $('count').textContent=total+' lessons';
 
   function course() {
     $('contents').innerHTML=chapters.map((chapter,i)=>{
@@ -212,8 +212,7 @@
   const review=new Set((Array.isArray(storedReview)?storedReview:[]).filter(id=>deck.some(c=>c.id===id)));
   function progress(){
     $('progress').innerHTML=`<button data-panel="Progress" aria-haspopup="dialog">
-      <span class="row"><strong>Progress</strong><small>${completed.size} / ${total} ${icon('right')}</small></span>
-      <progress aria-label="Completed lessons" value="${completed.size}" max="${total}"></progress>
+      <span class="row"><strong>Progress</strong><progress aria-label="Completed lessons" value="${completed.size}" max="${total}"></progress><small>${completed.size} / ${total}</small></span>
       ${review.size?'<span class="retry-count">'+review.size+' to review</span>':''}</button>`;
   }
   function drawQuestion(root,card,label,practice=false,onAnswer){
@@ -298,6 +297,30 @@
       render();
     };
   });
+  // A seen step is a visit, not a quiz score. Finish still marks the full lesson.
+  function studyTools(first,reset){
+    const id='steps-'+key(lesson);
+    const visited=(Number(read(id))||0)|(1<<position);
+    save(id,visited);
+    const names=first?['Local connections and the internet','How a client requests a page','Radio, copper and fiber','How packets share a link','What an HTTP reply means','How routers reach other networks']:lesson.captions;
+    const seen=i=>Boolean(visited&(1<<i));
+    const totalSeen=names.filter((_,i)=>seen(i)).length;
+    $('show-goals').setAttribute('aria-label','You’ll learn, '+totalSeen+' of '+names.length+' steps viewed');
+    $('view-count').textContent=totalSeen+'/'+names.length;
+    $('goals').innerHTML=
+      names.map((name,i)=>`<a href="${url(lesson,i)}" ${i===position?'aria-current="step"':''}>
+        <i class="${seen(i)?'seen':''}" aria-hidden="true">${seen(i)?icon('check'):''}</i>${name}</a>`).join('');
+    function show(check){
+      $('study').scrollTop=0;
+      $('quiz').hidden=!check;
+      $('goals').hidden=check;
+      $('show-check').setAttribute('aria-pressed',check);
+      $('show-goals').setAttribute('aria-pressed',!check);
+    }
+    $('show-check').onclick=()=>show(true);
+    $('show-goals').onclick=()=>show(false);
+    show(reset?position===steps.length-1:!$('quiz').hidden);
+  }
   function render() {
     const [,id,n,mode]=location.hash.split('/');
     const old=lesson,oldPosition=position;
@@ -331,9 +354,16 @@
     ] : steps[position];
     document.title=lesson.title+' · Computer Networks';
     $('title').textContent=lesson.title;
-    $('subtitle').textContent=lesson.subtitle;
+    $('subtitle').textContent=first?[
+      web?'Where does a web request leave your home network?':lesson.subtitle,
+      'How can the browser tell whether the server found the page?',
+      'How can radio waves and light carry the same six bits?',
+      'How can a voice call continue while a photo is uploading?',
+      'What can a browser learn from the server’s reply?',
+      'How does a router decide whether a request needs the internet?'
+    ][position]:lesson.subtitle;
     $('chapter').innerHTML=icon(symbols[lesson.chapter-1])+chapters[lesson.chapter-1];
-    $('lesson-pos').textContent='Lesson '+pad(lesson.number)+' of '+total;
+
     $('detail').hidden=true;
     $('scenario').hidden=!home;
     $('figure-name').hidden=home;
@@ -362,19 +392,24 @@
       ? `<details class="insight prediction" ${reveal?'open':''}><summary>${icon('right')}Check your prediction</summary>
            ${cutaways.outcomes(lesson)}</details>`
       : `<div class="insight">${icon('bulb')}<div><b>${changed?'Your experiment':first?'Remember':position===0?'Look closely':'Try it'}</b> ${changed?svg.dataset.result:insight}</div></div>`;
-    $('step').innerHTML=`<div class="row"><strong>Step ${position+1} of ${steps.length}</strong><div class="segments" aria-hidden="true">${steps.map((_,i)=>`<span class="${i<=position?'filled':''}"></span>`).join('')}</div></div>
+    const modeName=first?['Concept','How it works','How it works','How it works','Example','Overview'][position]:['Concept','How it works','Live example'][position];
+    const example=home&&!choice?
+      `<div class="route-note"><span>${offline?'Provider offline':'Connection paths'}</span><div class="${!web?'selected':''}">Laptop → Wi-Fi → Printer</div><div class="${web?'selected':''}">Laptop → Router ${offline?'× Offline':'→ ISP → Web'}</div></div>`:'';
+    $('step').innerHTML=`<div class="row"><strong>Step ${position+1} of ${steps.length}</strong><span class="step-type">${modeName}</span></div>
       <h2>${heading}</h2><p>${text}</p>${more?`<p>${more}</p>`:''}
-      ${tip}
+      ${example||tip}
+      <div class="study-links">
       ${home?'<a class="more live-link" href="#/4-router/1">'+icon('network')+'Inside a router'+icon('right')+'</a>':''}
       ${lab?'<a class="more lab-link" href="'+labUrl(lesson,position)+'">'+icon('play')+'Try the experiment'+icon('right')+'</a>':''}
-      <a class="more" href="${reference(lesson)}">${icon('book')}Read full lesson${icon('right')}</a>`;
+      <a class="more" href="${reference(lesson)}">${icon('book')}Read full lesson${icon('right')}</a></div>`;
     networkTerms($('step'),lesson.slug);
     quiz();
-    $('guide').scrollTop=0;
+    studyTools(first,old!==lesson||position!==oldPosition);
+    for(const panel of ['guide','step','study'])$(panel).scrollTop=0;
     const short=first?['The network','Devices','Links','Packets','Protocols','Internet']:['Concept','How it works','Live example'];
     const last=position===steps.length-1;
-    $('controls').innerHTML=`<button class="summary" data-panel="Lesson steps" aria-label="Show lesson steps">${icon('list')}Lesson steps${icon('up')}</button>
-      <div class="steps">${steps.map((s,i)=>`<a href="${url(lesson,i)}" title="${s[0]}" aria-label="Step ${i+1}, ${s[0]}" ${i===position?'aria-current="step"':''} class="${i<position?'past':''}"><span>${i<position?icon('check'):i+1}</span>${(!first||i===position)?'<b>'+short[i]+'</b>':''}</a>`).join('')}</div>
+    $('controls').innerHTML=`<button class="summary" data-panel="Lesson steps" aria-label="Show lesson steps">${icon('list')}<span><small>Lesson ${lesson.number} of ${total}</small><b>${lesson.title}</b></span></button>
+      <div class="steps">${steps.map((s,i)=>`<a href="${url(lesson,i)}" title="${s[0]}" aria-label="Step ${i+1}, ${s[0]}" ${i===position?'aria-current="step"':''} class="${i<position?'past':''}"><span>${i+1}</span>${i===position?'<b>'+short[i]+'</b>':''}</a>`).join('')}</div>
       <button id="prev" aria-label="Previous" title="Previous (←)" ${lesson.number===1 && !position?'disabled':''}>${icon('left')}</button>
       <button id="next" title="Next (→)">${last?'Finish':'Next'}${icon(last?'check':'right')}</button>`;
     $('prev').onclick=()=>move(-1);

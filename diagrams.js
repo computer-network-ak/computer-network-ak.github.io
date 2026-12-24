@@ -1,7 +1,7 @@
 const networkDiagram = (() => {
-  const iris='#6150d7',teal='#068976',orange='#ea6e27',red='#cf4056';
+  const iris='#b2572c',teal='#068976',orange='#ea6e27',red='#cf4056';
   const ink='var(--ink)',muted='var(--muted)',line='var(--line)',paper='var(--card)';
-  const lavender='#e4e1ff',mint='#caf1e6',peach='#ffdfbe',rose='#ffe1e5',ice='#d5ebff';
+  const lavender='#ffdcc2',mint='#caf1e6',peach='#ffdfbe',rose='#ffe1e5',ice='#d5ebff';
   const palette=[lavender,mint,ice,peach,'#f4e2ff'];
   const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
   const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
@@ -34,9 +34,7 @@ const networkDiagram = (() => {
   function inspect(name,note,art) {
     return `<g class="device" data-device="${escape(name)}" data-note="${escape(note)}" role="button" tabindex="0" aria-label="Explore ${escape(name)}">${art}</g>`;
   }
-  function image(kind,x,y,w) {
-    return `<image href="art/${kind}.webp" x="${x-w/2}" y="${y-.45*w}" width="${w}" height="${.9*w}" />`;
-  }
+  const image=(kind,x,y,w)=>cutaways.picture(kind,x,y-w*.035,w*.9);
   function base(x,y,w) {
     return `<ellipse cx="${x}" cy="${y}" rx="${w*.46}" ry="${w*.07}" fill="url(#device-shadow)"/>`;
   }

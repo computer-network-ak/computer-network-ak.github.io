@@ -67,3 +67,46 @@ html:has(.site-header) {scroll-padding-top:var(--reader-offset,96px)}
   .site-header .nav-links {gap:4px}
   .site-header .nav-links a {padding-inline:7px}
 }
+
+/* Shared copper accents and paper surfaces */
+:root:not(.dark):has(.site-header) {
+  --paper:#fff5ed;--card:#fffaf6;--ink:#27201e;--ink-soft:#544841;--muted:#6f6059;--line:#ecd8c9;--grid:#f5e9de;
+  --map-pale:#fff0e4;--soft:#f9eadd;--brand:#a44624;--bright:#c15a33;--active:#ffdbc4;--accent:#a44624;
+  --accent-soft:#ffe6d3;--accent-dark:#873618;--code-bg:#302521;--code-text:#fff2e8;
+}
+:root:not(.dark) .site-header {background:var(--paper)}
+.trail button {padding:5px 9px;background:var(--card);color:var(--accent);border:1px solid var(--line);border-radius:8px;font-size:12.5px}
+.trail #chapter {background:var(--active)}
+#canvas:not(.large) .player {background:transparent;border-top:0;padding:4px 8px 1px;min-height:38px;gap:12px}
+#canvas .live-caption {background:var(--soft);color:var(--ink);font-size:clamp(13px,2.3cqw,17px);padding:2px}
+#canvas .nudge {color:var(--brand);background:none}
+#canvas .nudge:hover {background:var(--active)}
+.experiment .caption-stack b {background:var(--bright)}
+.experiment .moments button:has(~ [aria-pressed=true])::before {background:var(--brand);opacity:.42}
+.experiment .moments button[aria-pressed=true]::before {background:linear-gradient(90deg,var(--bright) var(--stage-played,0%),var(--line) 0)}
+#canvas .experiment {background:none;border:none;padding:1px 7px;gap:6px 9px}
+#canvas .figure-head {background:transparent}
+#canvas:not(.large) .figure-head {padding:2px 6px 0}
+#canvas #figure-name {font-size:13px}
+#canvas #detail {z-index:1}
+#canvas .conditions [aria-pressed=true],#scenario [aria-pressed=true] {background:var(--active);color:var(--accent);box-shadow:none}
+#canvas #scenario {background:var(--card)}
+@media(min-width:801px) and (min-height:700px) {
+  .stage:has(#canvas .experiment:not([hidden])) .intro p {display:block}
+}
+@media(max-width:520px) {
+  #canvas:not(.large) .figure-head {padding:6px 0}
+  #canvas .experiment {padding:2px 0}
+  #canvas:not(.large) .player {padding-inline:0;gap:7px}
+}
+
+:root.dark:has(.site-header) {
+  --paper:#211e20;--card:#2d2728;--ink:#fff5ec;--ink-soft:#e7d7cd;--muted:#dac8bb;--line:#51433f;--grid:#443c38;
+  --soft:#3e3331;--brand:#ffb08b;--bright:#bb512d;--accent:#ffb08b;--active:#56352d;--accent-soft:#56352d;--accent-dark:#ffceac
+}
+.site-header .author-link {color:var(--brand)}
+.map-page #map-start {background:var(--bright)}
+.map-page #map-start:hover {background:#9d4422}
+.map-page .map-chapter:hover {border-color:var(--brand)}
+:root:not(.dark) .map-page .atlas {background:linear-gradient(105deg,#ffeadb,#ffefda 44%,#dceafa 68%);border-color:var(--line);color:var(--ink)}
+:root:not(.dark) .map-page .map-eyebrow {color:var(--brand)}

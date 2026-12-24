@@ -4,7 +4,7 @@ const cutaways=(()=>{
   'use strict';
   const duration=15, beats=6;
   const paper='var(--card)',ink='var(--ink)',muted='var(--muted)';
-  const navy='#202941',purple='#6846d8',teal='#00866d',coral='#ce435a';
+  const navy='#202941',purple='#ba552a',teal='#00866d',coral='#ce435a';
   const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
   const each=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
   const group=(x,y,body)=>`<g transform="translate(${x} ${y})">${body}</g>`;
@@ -21,7 +21,7 @@ const cutaways=(()=>{
     return `<linearGradient id="${id}" x2="0" y2="1">${stops.map((c,i)=>`<stop offset="${i/(stops.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
   }
   const defs='<defs>'+gradient('photoSky','#559af2','#addefe','#ffe9ba')+gradient('photoLake','#66dfcf','#328fd4')+gradient('deck','#f8fbff','#dce3f3')+gradient('edge','#4c5573','#222b45')+
-    gradient('chip','#9878ff','#6746d9')+gradient('shell','#fff','#f4f6fc')+gradient('screen','#303956','#1e253d')+
+    gradient('chip','#fec398','#d37a4c')+gradient('shell','#fff','#f4f6fc')+gradient('screen','#303956','#1e253d')+
     '<pattern id="board-grid" width="42" height="21" patternUnits="userSpaceOnUse"><path d="M0 0H42M0 21 21 0" stroke="#7385be" stroke-opacity=".17" fill="none"/></pattern></defs>';
   const time=t=>+(t/beats).toFixed(6);
   function during(a,z,art){
@@ -44,7 +44,7 @@ const cutaways=(()=>{
     return group(x,y,round(0,5,w,h,'#121b34',15)+round(0,0,w,h,'url(#screen)',15,'#444f6b',1.7)+body);
   }
   const paint={
-    violet:['#baa6ff','#7956e1','#5033ad'],mint:['#8ceacf','#15a688','#08725d'],
+    violet:['#ffcea2','#ed935f','#a34122'],mint:['#8ceacf','#15a688','#08725d'],
     gold:['#ffdf97','#eda046','#b05e1d'],blue:['#a6d8ff','#549cef','#295fb9'],
     gray:['#dde5f8','#9faac2','#747f9c'],red:['#ffc1c8','#e8596e','#b33049'],
     metal:['url(#deck)','url(#edge)','#8591b3'],chip:['url(#chip)','#5234b7','#47279c']
@@ -567,7 +567,7 @@ const cutaways=(()=>{
     const offsets={Queue:.36,Choose:.79,Drain:.88,Transmit:.76,Confirm:.82,Count:.82,Send:.84,'2 seconds':.78,'3 seconds':.94,ACK:.95,Decide:.84};
     const stops=steps.map((name,i)=>((i+(offsets[name]??.56))*duration/beats).toFixed(2));
     const description=lesson.title+'. '+options[+b]+'. '+notes.join(' ');
-    return `<svg class="mechanism cutaway" viewBox="0 0 760 405" data-notes="${esc(notes.join('|'))}" data-duration="${duration}" data-stops="${stops.join(',')}" data-steps="${esc(steps.join('|'))}" data-options="${esc(options.join('|'))}" data-choice="${+b}" data-result="${esc(result)}" role="group" aria-label="${esc(description)}" stroke-linecap="round" stroke-linejoin="round">${defs}${art}</svg>`;
+    return `<svg class="mechanism cutaway" viewBox="0 0 760 ${model.height||405}" data-notes="${esc(notes.join('|'))}" data-duration="${duration}" data-stops="${stops.join(',')}" data-steps="${esc(steps.join('|'))}" data-options="${esc(options.join('|'))}" data-choice="${+b}" data-result="${esc(result)}" role="group" aria-label="${esc(description)}" stroke-linecap="round" stroke-linejoin="round">${defs}${art}</svg>`;
   }
-  return {render,lookup,outcomes};
+  return {render,lookup,outcomes,picture:studio.picture};
 })();

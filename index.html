@@ -7,21 +7,21 @@
   <script>try{document.documentElement.classList.toggle('dark',localStorage.getItem('cn-dark')==='true')}catch{}</script>
 <title>Computer Networks</title>
   <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="tutorial.css?v=13">
+  <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="tutorial.css?v=14">
   <script src="course-search.js?v=2" defer></script><script src="lessons.js?v=11" defer></script>
-  <script src="illustrations.js?v=1" defer></script><script src="studio.js?v=10" defer></script><script src="cutaways.js?v=10" defer></script><script src="terms.js?v=3" defer></script><script src="mechanisms.js?v=9" defer></script><script src="diagrams.js?v=13" defer></script>
+  <script src="illustrations.js?v=1" defer></script><script src="neighborhood.js?v=1" defer></script><script src="studio.js?v=11" defer></script><script src="cutaways.js?v=11" defer></script><script src="terms.js?v=3" defer></script><script src="mechanisms.js?v=10" defer></script><script src="diagrams.js?v=14" defer></script>
   <link rel="stylesheet" href="network-labs.css?v=1">
   <script src="network-labs.js?v=1" defer></script>
   <script src="answers.js?v=1" defer></script>
-  <script src="tutorial.js?v=21" defer></script>
+  <script src="tutorial.js?v=22" defer></script>
   <link rel="stylesheet" href="mechanisms.css?v=7">
-<link rel="stylesheet" href="header.css?v=4"></head>
+<link rel="stylesheet" href="header.css?v=5"></head>
 <body>
   <a href="#main" class="skip">Skip to lesson</a>
   <header class="top">
     <button class="square mobile" id="menu" aria-label="Open course menu" aria-expanded="false" data-icon="menu"></button>
-    <a class="logo" href="index.html"><img width="34" height="34" src="favicon.svg" alt=""><span>Computer Networks</span></a>
+    <a class="logo" href="index.html"><img width="34" height="34" src="favicon.svg?v=2" alt=""><span>Computer Networks</span></a>
     <nav class="tabs" aria-label="Study areas">
       <button class="active" data-icon="book" data-action="course">Tutorials</button>
       <button data-icon="play" data-panel="Playground">Playground</button>
@@ -35,7 +35,7 @@
   </header>
   <div class="curtain" hidden></div>
   <aside id="course" aria-label="Course">
-    <div class="row course-title"><strong data-icon="book">Course outline</strong><small><a id="count" title="Browse the course map" href="topics.html">Course map</a></small><button class="mobile" data-icon="close" aria-label="Close course menu"></button></div>
+    <div class="row course-title"><strong data-icon="book">Course</strong><small><a id="count" title="Browse the course map" href="topics.html">Course map</a></small><button class="mobile" data-icon="close" aria-label="Close course menu"></button></div>
     <nav class="mobile" id="mobile-tabs" aria-label="Study areas"></nav>
     <nav id="contents" aria-label="Lessons"></nav>
     <div id="progress" class="card"></div>
@@ -44,9 +44,8 @@
     <section class="stage" aria-labelledby="title">
       <div class="intro">
         <div class="trail">
+          <button data-action="course" data-icon="book">Tutorials</button>
           <button data-action="course" id="chapter"></button>
-          <span data-icon="right"></span>
-          <span id="lesson-pos"></span>
         </div>
         <h1 id="title">What Is a Computer Network?</h1>
         <p id="subtitle"></p>
@@ -82,7 +81,14 @@
     </section>
     <aside id="guide" aria-label="Step details">
       <article class="card" id="step" aria-live="polite"></article>
-      <section class="card" id="quiz" aria-label="Quick check"></section>
+      <section class="card" id="study">
+        <div class="study-tabs" role="group" aria-label="Study tools">
+          <button id="show-goals" aria-controls="goals" data-icon="target">You’ll learn <small id="view-count"></small></button>
+          <button id="show-check" aria-controls="quiz" data-icon="check">Quick check</button>
+        </div>
+        <div id="goals"></div>
+        <section id="quiz" aria-label="Quick check" hidden></section>
+      </section>
     </aside>
     <nav class="card" id="controls" aria-label="Lesson navigation"></nav>
     <noscript>Enable JavaScript for interactive tutorials or <a href="topics.html">browse all eight chapters</a>.</noscript>
