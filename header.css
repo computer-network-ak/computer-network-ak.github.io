@@ -68,13 +68,20 @@ html:has(.site-header) {scroll-padding-top:var(--reader-offset,96px)}
   .site-header .nav-links a {padding-inline:7px}
 }
 
-/* Shared copper accents and paper surfaces */
-:root:not(.dark):has(.site-header) {
-  --paper:#fff5ed;--card:#fffaf6;--ink:#27201e;--ink-soft:#544841;--muted:#6f6059;--line:#ecd8c9;--grid:#f5e9de;
-  --map-pale:#fff0e4;--soft:#f9eadd;--brand:#a44624;--bright:#c15a33;--active:#ffdbc4;--accent:#a44624;
-  --accent-soft:#ffe6d3;--accent-dark:#873618;--code-bg:#302521;--code-text:#fff2e8;
+/* Shared reading surfaces. Copper is reserved for actions and progress. */
+:root:not(.dark) {
+  --paper:#f5f7fa;--card:#fff;--ink:#202936;--ink-soft:#3d4b5c;--muted:#536174;
+  --line:#d9e0e8;--grid:#e7edf3;--map-pale:#edf3fa;--soft:#e9eef4;
+  --brand:#9c4020;--bright:#b34a24;--active:#ffe5d5;--accent:#923817;
+  --accent-soft:#ffecdf;--accent-dark:#813214;--code-bg:#253042;--code-text:#f0f4fa;
 }
-:root:not(.dark) .site-header {background:var(--paper)}
+:root.dark {
+  --paper:#171d26;--card:#202936;--ink:#edf1f6;--ink-soft:#d5dee9;--muted:#b7c3d3;
+  --line:#394658;--grid:#303c4b;--soft:#293545;--map-pale:#293545;
+  --brand:#ffb48e;--bright:#b74d27;--active:#52362e;--accent:#ffbd99;
+  --accent-soft:#52362e;--accent-dark:#ffd2b5;
+}
+:root .site-header {background:var(--card)}
 .trail button {padding:5px 9px;background:var(--card);color:var(--accent);border:1px solid var(--line);border-radius:8px;font-size:12.5px}
 .trail #chapter {background:var(--active)}
 #canvas:not(.large) .player {background:transparent;border-top:0;padding:4px 8px 1px;min-height:38px;gap:12px}
@@ -100,13 +107,9 @@ html:has(.site-header) {scroll-padding-top:var(--reader-offset,96px)}
   #canvas:not(.large) .player {padding-inline:0;gap:7px}
 }
 
-:root.dark:has(.site-header) {
-  --paper:#211e20;--card:#2d2728;--ink:#fff5ec;--ink-soft:#e7d7cd;--muted:#dac8bb;--line:#51433f;--grid:#443c38;
-  --soft:#3e3331;--brand:#ffb08b;--bright:#bb512d;--accent:#ffb08b;--active:#56352d;--accent-soft:#56352d;--accent-dark:#ffceac
-}
 .site-header .author-link {color:var(--brand)}
 .map-page #map-start {background:var(--bright)}
 .map-page #map-start:hover {background:#9d4422}
 .map-page .map-chapter:hover {border-color:var(--brand)}
-:root:not(.dark) .map-page .atlas {background:linear-gradient(105deg,#ffeadb,#ffefda 44%,#dceafa 68%);border-color:var(--line);color:var(--ink)}
+:root:not(.dark) .map-page .atlas {background:linear-gradient(105deg,#f1f5fa,#e9f1fb 44%,#dceafa 68%);border-color:var(--line);color:var(--ink)}
 :root:not(.dark) .map-page .map-eyebrow {color:var(--brand)}

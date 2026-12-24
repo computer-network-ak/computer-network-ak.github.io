@@ -1,16 +1,13 @@
 @font-face {font-family:DM Sans;src:url(fonts/dm-sans.woff2) format('woff2');font-weight:100 1000;font-display:swap}
 :root {
-  --paper:#fff5ed;--card:#fff9f4;--ink:#27201e;--muted:#6f6059;--line:#ecd8c9;
-  --soft:#f9eadd;--brand:#a44624;--bright:#c15a33;--active:#ffdbc4;--accent:#873618;
-  --gold:#8d401f;--warm:#fceadc;--ok:#18634f;--okbg:#e0f3e5;--bad:#ad3344;--badbg:#ffedf1;
+  --gold:#8d401f;--warm:#fff2e6;--ok:#18634f;--okbg:#e0f3e5;--bad:#ad3344;--badbg:#ffedf1;
   --rail:clamp(247px,20.2vw,310px);--top:64px;--gap:clamp(15px,1.24vw,22px);
-  --shadow:0 2px 8px #78381804;
+  --shadow:0 2px 8px #18273f06;
   font:15px/1.52 'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   color:var(--ink);background:var(--paper);font-synthesis:none;
 }
 .dark {
-  color-scheme:dark;--paper:#211e20;--card:#2d2728;--ink:#fff5ec;--muted:#dac8bb;--line:#51433f;
-  --soft:#3e3331;--brand:#ffb08b;--bright:#bb512d;--active:#56352d;--accent:#ffceac;
+  color-scheme:dark;
   --gold:#ffd791;--warm:#382f29;--ok:#8be4c4;--okbg:#143a39;--bad:#ffb4c5;--badbg:#422733;
 }
 * {box-sizing:border-box}
@@ -29,7 +26,7 @@ button:not(:disabled):active {transform:translateY(1px)}
 small {color:var(--muted);font-size:12.5px;font-weight:500}
 .skip {position:fixed;top:-100px;left:10px;background:var(--card);padding:12px;z-index:10}
 .skip:focus {top:10px}
-.top {grid-column:1/-1;display:flex;align-items:center;gap:12px;padding-right:var(--gap);background:var(--paper);border-bottom:1px solid var(--line)}
+.top {grid-column:1/-1;display:flex;align-items:center;gap:12px;padding-right:var(--gap);background:var(--card);border-bottom:1px solid var(--line)}
 .logo {display:flex;align-items:center;gap:11px;padding-left:24px;width:calc(var(--rail) - 12px);font-size:20px;font-weight:800;letter-spacing:-.85px;line-height:1.16}
 .logo img {width:38px;height:38px}
 .tabs {display:flex;gap:clamp(2px,.4vw,10px);height:40px}
@@ -368,8 +365,8 @@ body.drawer {overflow:hidden}
 #step h2 {font-size:1.38em}
 #step .study-links {display:flex;align-items:flex-start;flex-wrap:wrap;gap:7px 14px}
 .study-links a {font-size:13px}
-.route-note {background:#302521;color:#f1dacf;border-radius:11px;padding:13px 15px;font:500 clamp(12px,.97vw,15px)/1.7 ui-monospace,monospace;margin:15px 0}
-.route-note span {display:block;color:#d8b6a3;font:600 12px 'DM Sans',sans-serif;margin-bottom:6px}
+.route-note {background:#253042;color:#eff4fa;border-radius:11px;padding:13px 15px;font:500 clamp(12px,.97vw,15px)/1.7 ui-monospace,monospace;margin:15px 0}
+.route-note span {display:block;color:#c4cfdd;font:600 12px 'DM Sans',sans-serif;margin-bottom:6px}
 .route-note .selected {color:#ffba81;font-weight:700}
 #study {flex:none}
 .study-tabs {display:flex;justify-content:space-between;align-items:center;gap:6px}
@@ -394,7 +391,7 @@ body.drawer {overflow:hidden}
 .steps a {height:36px;border:1px solid var(--line);background:var(--card);border-radius:8px}
 .steps .past {background:var(--active);color:var(--accent);border-color:var(--line)}
 .steps [aria-current],.steps a[aria-current]:hover {background:var(--bright);border-color:var(--bright);color:white;box-shadow:0 3px 7px #8d422d25}
-.steps [aria-current] span {background:#ffffff35;color:white}
+.steps [aria-current] span {background:#0002;color:white}
 #prev,#next {border-radius:10px;height:40px}
 #prev {border:1px solid var(--line);background:var(--soft)}
 #next {background:var(--bright)}
